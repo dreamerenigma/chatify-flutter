@@ -1,1 +1,1 @@
-enum ChatTargetType { user, group, community, newsletter }
+enum ChatTargetType { user, group, community, newsletter, bot }

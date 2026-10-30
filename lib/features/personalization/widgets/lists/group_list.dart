@@ -38,8 +38,7 @@ class GroupListState extends State<GroupList> {
     return Column(
       children: sortedGroups.map((group) {
         final isSelected = widget.selectedGroupIds.contains(group.id);
-
-
+        
         return GroupCard(
           group: group,
           users: widget.users,

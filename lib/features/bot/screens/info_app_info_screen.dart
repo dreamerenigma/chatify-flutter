@@ -106,7 +106,7 @@ class _InfoAppInfoScreenState extends State<InfoAppInfoScreen> {
         const SizedBox(height: 10),
         GestureDetector(
           onTap: () {
-            Navigator.push(context, createPageRoute(BotImageViewerScreen(imageAsset: ChatifyVectors.appLogoLight, title: 'Chatify')));
+            Navigator.push(context, createPageRoute(BotImageViewerScreen(imageAsset: ChatifyVectors.appLogoLight, title: 'Chatify', containerColor: ChatifyColors.greenSlate)));
           },
           child: Container(
             width: 120,
@@ -173,7 +173,7 @@ class _InfoAppInfoScreenState extends State<InfoAppInfoScreen> {
                           const SizedBox(width: 60),
                           GestureDetector(
                             onTap: () {
-                              Navigator.push(context, createPageRoute(BotImageViewerScreen(imageAsset: ChatifyVectors.appLogoLight, title: 'Chatify')));
+                              Navigator.push(context, createPageRoute(BotImageViewerScreen(imageAsset: ChatifyVectors.appLogoLight, title: 'Chatify', containerColor: ChatifyColors.greenSlate)));
                             },
                             child: Container(
                               width: 42,

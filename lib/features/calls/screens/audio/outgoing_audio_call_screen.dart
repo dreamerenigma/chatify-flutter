@@ -142,7 +142,7 @@ class OutgoingAudioCallScreenState extends State<OutgoingAudioCallScreen> {
 
     _callTimer = Timer.periodic(
       const Duration(seconds: 1),
-          (_) {
+      (_) {
         _updateCallDuration();
       },
     );

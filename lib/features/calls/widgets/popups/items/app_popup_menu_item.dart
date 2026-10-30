@@ -9,6 +9,7 @@ class AppPopupMenuItem extends StatelessWidget {
   final Widget? icon;
   final Color? color;
   final double? fontSize;
+  final Widget? trailing;
 
   const AppPopupMenuItem({
     super.key,
@@ -17,6 +18,7 @@ class AppPopupMenuItem extends StatelessWidget {
     this.icon,
     this.color,
     this.fontSize,
+    this.trailing,
   });
 
   @override
@@ -43,6 +45,7 @@ class AppPopupMenuItem extends StatelessWidget {
                 const SizedBox(width: 10),
               ],
               Expanded(child: Text(text, textAlign: TextAlign.left, style: TextStyle(color: itemColor, fontSize: fontSize ?? 17, fontWeight: FontWeight.w400))),
+              if (trailing != null) trailing!,
             ],
           ),
         ),

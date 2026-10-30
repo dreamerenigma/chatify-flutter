@@ -103,7 +103,17 @@ class _InfoAppCardState extends State<InfoAppCard> {
                       GestureDetector(
                         behavior: HitTestBehavior.opaque,
                         onTap: () {
-                          showDialog(context: context, builder: (_) => BotInfoDialog(infoApp: widget.infoApp, support: null, isInfoApp: true, title: 'Chatify'));
+                          showDialog(
+                            context: context,
+                            builder: (_) => BotInfoDialog(
+                              infoApp: widget.infoApp,
+                              support: null,
+                              isInfoApp: true,
+                              title: 'Chatify',
+                              imageAsset: ChatifyVectors.appLogoLight,
+                              containerColor: ChatifyColors.greenSlate,
+                            ),
+                          );
                         },
                         child: CircleAvatar(
                           radius: 24,

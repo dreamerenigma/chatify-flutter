@@ -53,7 +53,6 @@ class _RecipientVideoMessageState extends State<RecipientVideoMessage> {
   @override
   void didUpdateWidget(covariant RecipientVideoMessage oldWidget) {
     super.didUpdateWidget(oldWidget);
-
     if (oldWidget.isExpanded != widget.isExpanded) {
       _updateVideoVolume();
     }
@@ -187,25 +186,26 @@ class _RecipientVideoMessageState extends State<RecipientVideoMessage> {
   Widget _buildVideoCircleMessage() {
     final controller = _videoController;
 
-    if (controller == null || !controller.value.isInitialized) {
-      return Container(
-        width: 195,
-        height: 195,
-        decoration: BoxDecoration(shape: BoxShape.circle, color: context.isDarkMode ? ChatifyColors.greenMessageBorderDark : ChatifyColors.greenMessageLight),
-      );
-    }
-
-    return VideoCircleMessage(
-      message: widget.message,
-      isSender: false,
-      user: APIs.me,
-      controller: controller,
-      progress: videoProgress,
-      isPlaying: isVideoPlaying,
-      isFrontCamera: isFrontCamera,
-      onTap: _playVideo,
-      isExpanded: widget.isExpanded,
-      backgroundColor: context.isDarkMode ? ChatifyColors.greenMessageBorderDark : ChatifyColors.greenMessageLight,
+    return Padding(
+      padding: const EdgeInsets.only(right: 12),
+      child: controller == null || !controller.value.isInitialized
+        ? Container(
+            width: widget.isExpanded ? 260 : 200,
+            height: widget.isExpanded ? 260 : 200,
+            decoration: BoxDecoration(shape: BoxShape.circle, color: context.isDarkMode ? ChatifyColors.greenMessageBorderDark : ChatifyColors.greenMessageLight),
+          )
+        : VideoCircleMessage(
+            message: widget.message,
+            isSender: false,
+            user: APIs.me,
+            controller: controller,
+            progress: videoProgress,
+            isPlaying: isVideoPlaying,
+            isFrontCamera: isFrontCamera,
+            onTap: _playVideo,
+            isExpanded: widget.isExpanded,
+            backgroundColor: context.isDarkMode ? ChatifyColors.greenMessageBorderDark : ChatifyColors.greenMessageLight,
+          ),
     );
   }
 
@@ -218,7 +218,7 @@ class _RecipientVideoMessageState extends State<RecipientVideoMessage> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
-            if (!Platform.isWindows)
+            if (!Platform.isWindows) ...[
               Container(
                 width: 35,
                 height: 35,
@@ -232,8 +232,9 @@ class _RecipientVideoMessageState extends State<RecipientVideoMessage> {
                   icon: SvgPicture.asset(ChatifyVectors.arrowBendDoubleUpRight, width: 25, height: 25, colorFilter: const ColorFilter.mode(ChatifyColors.white, BlendMode.srcIn)),
                 ),
               ),
-            const SizedBox(width: 16),
-            Padding(padding: const EdgeInsets.only(right: 10), child: _buildVideoCircleMessage()),
+              const SizedBox(width: 16),
+            ],
+            _buildVideoCircleMessage(),
           ],
         ),
         const SizedBox(height: 4),

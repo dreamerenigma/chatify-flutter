@@ -81,6 +81,8 @@ class _MessageCardState extends State<MessageCard> with SingleTickerProviderStat
     switch (widget.message.type) {
       case MessageType.text:
         return screenWidth * (isWindows ? 0.5 : 0.8);
+      case MessageType.videoMessage:
+        return screenWidth * 0.95;
       case MessageType.document:
         return screenWidth * 0.9;
       case MessageType.contact:
@@ -91,6 +93,8 @@ class _MessageCardState extends State<MessageCard> with SingleTickerProviderStat
         return screenWidth * 0.9;
       case MessageType.event:
         return screenWidth * 0.9;
+      case MessageType.image:
+        return screenWidth * (widget.message.mediaPaths.length > 1 ? 0.9 : 0.8);
       case MessageType.video:
         return screenWidth * 0.85;
       case MessageType.audio:
@@ -325,7 +329,12 @@ class _MessageCardState extends State<MessageCard> with SingleTickerProviderStat
                   padding: EdgeInsets.only(bottom: isDifferentMessageType() && hasReaction ? 15 : 0),
                   child: Align(
                     alignment: isMe ? Alignment.centerRight : Alignment.centerLeft,
-                    child: IntrinsicWidth(child: ConstrainedBox(constraints: BoxConstraints(maxWidth: _getMessageMaxWidth()), child: _buildMessageBubble(isMe: isMe))),
+                    child: widget.message.type == MessageType.video
+                      ? Align(
+                          alignment: isMe ? Alignment.centerRight : Alignment.centerLeft,
+                          child: ConstrainedBox(constraints: BoxConstraints(maxWidth: _getMessageMaxWidth()), child: _buildMessageBubble(isMe: isMe)),
+                        )
+                      : IntrinsicWidth(child: ConstrainedBox(constraints: BoxConstraints(maxWidth: _getMessageMaxWidth()), child: _buildMessageBubble(isMe: isMe))),
                   ),
                 ),
               ),

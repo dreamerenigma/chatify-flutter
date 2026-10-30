@@ -95,7 +95,7 @@ class _ThemeChatScreenState extends State<ThemeChatScreen> {
                 offset: const Offset(-8, 0),
                 menuPadding: EdgeInsets.symmetric(vertical: 4),
                 constraints: const BoxConstraints(minWidth: 0, maxWidth: 190),
-                icon: const Icon(Icons.more_vert, size: 25),
+                icon: const Icon(Icons.more_vert_rounded, size: 25),
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
                 style: ButtonStyle(
                   backgroundColor: WidgetStateProperty.resolveWith((states) {

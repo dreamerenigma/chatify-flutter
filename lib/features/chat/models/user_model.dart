@@ -1,11 +1,12 @@
 import 'dart:developer';
 import 'dart:io';
+import 'package:chatify/core/enums/chat_target_type.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import '../../../api/chat_api.dart';
 import '../../../common/entities/base_chat_entity.dart';
 import '../../../core/enums/message_type.dart';
 import '../../../utils/helper/date_util.dart';
-import '../../../domain/entities/chat_target.dart';
+import '../../../domain/targets/chat_target.dart';
 import '../../personalization/models/social_link_model.dart';
 import 'mention_data_model.dart';
 
@@ -172,6 +173,13 @@ class UserModel implements ChatTarget, BaseChatEntity {
   }
 
   @override
+  Future<void> sendImages(List<File> files, {String? caption, String? replyToMessageId}) async {
+    if (files.isEmpty) return;
+
+    await ChatApi.sendChatImages(this, files, caption: caption, replyToMessageId: replyToMessageId);
+  }
+
+  @override
   Future<void> sendVideo(File file, {String? fileName, String? fileSize, int? videoDuration, String? replyToMessageId}) async {
     await ChatApi.sendVideoMessage(this, file.path, fileName: fileName, fileSize: fileSize, videoDuration: videoDuration, replyToMessageId: replyToMessageId);
   }
@@ -185,4 +193,12 @@ class UserModel implements ChatTarget, BaseChatEntity {
   Future<void> sendAudio(File file, String fileName, {int? audioDuration, String? replyToMessageId}) async {
     await ChatApi.sendChatAudio(this, file, fileName, audioDuration: audioDuration, replyToMessageId: replyToMessageId);
   }
+
+  @override
+  Future<void> sendVoice(File file, {int? audioDuration, String? replyToMessageId, List<double>? waveform}) async {
+    await ChatApi.sendVoiceMessage(this, file.path, fileName: 'voice.m4a', audioDuration: audioDuration, replyToMessageId: replyToMessageId, waveform: waveform);
+  }
+
+  @override
+  ChatTargetType get type => ChatTargetType.user;
 }

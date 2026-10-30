@@ -24,6 +24,7 @@ import '../../../community/widgets/shimmers/shimmer_effect.dart';
 import '../../../home/widgets/dialogs/edit_settings_chat_dialog.dart';
 import '../../../home/widgets/dialogs/profile_dialog.dart';
 import '../../../personalization/widgets/dialogs/light_dialog.dart';
+import '../../controllers/chat_draft_controller.dart';
 import '../../models/message_model.dart';
 import '../../screens/chat_screen.dart';
 
@@ -50,9 +51,18 @@ class ChatUserCard extends StatefulWidget {
 class ChatUserCardState extends State<ChatUserCard> {
   bool isLoadingProfileImage = false;
   bool isLongPressed = false;
+  int _profileImageRequestId = 0;
   String? profileImageUrl;
 
-  String _formatDuration(int milliseconds) {
+  String _formatDuration(int seconds) {
+    final duration = Duration(seconds: seconds);
+    final minutes = duration.inMinutes;
+    final remindSeconds = duration.inSeconds % 60;
+
+    return '$minutes:${remindSeconds.toString().padLeft(2, '0')}';
+  }
+
+  String _formatAudioDuration(int milliseconds) {
     final duration = Duration(milliseconds: milliseconds);
     final minutes = duration.inMinutes;
     final seconds = duration.inSeconds % 60;
@@ -66,23 +76,37 @@ class ChatUserCardState extends State<ChatUserCard> {
     _loadProfileImage();
   }
 
+  @override
+  void didUpdateWidget(covariant ChatUserCard oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.user.image != widget.user.image) {
+      profileImageUrl = null;
+      _loadProfileImage();
+    }
+  }
+
   Future<void> _loadProfileImage() async {
+    final requestId = ++_profileImageRequestId;
     final imagePath = widget.user.image.trim();
 
     if (imagePath.isEmpty) {
+      if (!mounted) return;
+
+      setState(() {
+        profileImageUrl = null;
+        isLoadingProfileImage = false;
+      });
       return;
     }
 
-    if (mounted) {
-      setState(() {
-        isLoadingProfileImage = true;
-      });
-    }
+    setState(() {
+      isLoadingProfileImage = true;
+    });
 
     try {
       final url = await APIs.getMediaUrl(imagePath);
 
-      if (!mounted) return;
+      if (!mounted || requestId != _profileImageRequestId) return;
 
       setState(() {
         profileImageUrl = url;
@@ -91,7 +115,7 @@ class ChatUserCardState extends State<ChatUserCard> {
     } catch (e, stackTrace) {
       log('PROFILE IMAGE URL ERROR: $e', stackTrace: stackTrace);
 
-      if (!mounted) return;
+      if (!mounted || requestId != _profileImageRequestId) return;
 
       setState(() {
         profileImageUrl = null;
@@ -195,6 +219,7 @@ class ChatUserCardState extends State<ChatUserCard> {
 
                                   return ClipOval(
                                     child: CachedNetworkImage(
+                                      key: ValueKey(profileImageUrl),
                                       width: size,
                                       height: size,
                                       imageUrl: profileImageUrl!,
@@ -247,6 +272,8 @@ class ChatUserCardState extends State<ChatUserCard> {
                             final unreadCount = snapshot.data ?? 0;
                             final hasUnread = unreadCount > 0;
                             final accentColor = colorsController.getColor(colorsController.selectedColorScheme.value);
+                            final bool isSelf = APIs.user.uid == widget.user.id;
+                            final bool showUnread = hasUnread && !isSelf;
 
                             return Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
@@ -260,8 +287,7 @@ class ChatUserCardState extends State<ChatUserCard> {
                                         style: TextStyle(
                                           fontSize: isWindows ? ChatifySizes.fontSizeSm : ChatifySizes.fontSizeMd,
                                           fontFamily: 'Helvetica',
-                                          fontWeight:
-                                          isWindows ? FontWeight.w400 : FontWeight.bold,
+                                          fontWeight: isWindows ? FontWeight.w400 : FontWeight.bold,
                                         ),
                                         overflow: TextOverflow.ellipsis,
                                       ),
@@ -271,12 +297,11 @@ class ChatUserCardState extends State<ChatUserCard> {
                                       Text(
                                         DateUtil.getLastMessageTime(context: context, time: message.sent.toDate(), formatType: DateFormatType.numeric),
                                         style: TextStyle(
-                                          color: hasUnread
+                                          color: showUnread
                                             ? accentColor : isWindows ? context.isDarkMode ? ChatifyColors.grey : ChatifyColors.black
                                             : context.isDarkMode ? ChatifyColors.darkGrey : ChatifyColors.textSecondary,
                                           fontSize: ChatifySizes.fontSizeLm,
-                                          fontWeight:
-                                          hasUnread ? FontWeight.w500 : FontWeight.w400,
+                                          fontWeight: hasUnread ? FontWeight.w500 : FontWeight.w400,
                                         ),
                                       ),
                                   ],
@@ -286,32 +311,46 @@ class ChatUserCardState extends State<ChatUserCard> {
                                   crossAxisAlignment: CrossAxisAlignment.center,
                                   children: [
                                     Expanded(
-                                      child: message != null
-                                        ? message.type == MessageType.call ? _buildCallPreview(context, message)
-                                        : message.msg.isNotEmpty ? _buildMessagePreview(context, message)
-                                        : Text(
-                                            widget.user.about,
-                                            style: TextStyle(
-                                              color: context.isDarkMode ? ChatifyColors.darkGrey : ChatifyColors.textSecondary,
-                                              fontSize: ChatifySizes.fontSizeSm,
-                                              fontWeight: FontWeight.w400,
-                                            ),
+                                      child: Obx(() {
+                                        final draftKey = '${widget.user.type.name}_${widget.user.id}';
+                                        final draft = Get.find<ChatDraftController>().drafts[draftKey];
+
+                                        if (draft != null && draft.trim().isNotEmpty) {
+                                          return RichText(
                                             maxLines: 1,
                                             overflow: TextOverflow.ellipsis,
-                                          )
-                                        : Text(
-                                            widget.user.about,
-                                            style: TextStyle(
-                                              color: context.isDarkMode ? ChatifyColors.darkGrey : ChatifyColors.textSecondary,
-                                              fontSize: ChatifySizes.fontSizeSm,
-                                              fontWeight: FontWeight.w400,
+                                            text: TextSpan(
+                                              children: [
+                                                TextSpan(text: 'Черновик: ', style: TextStyle(color: ChatifyColors.greenSlate, fontSize: 15, fontWeight: FontWeight.w400)),
+                                                TextSpan(
+                                                  text: draft,
+                                                  style: TextStyle(color: context.isDarkMode ? ChatifyColors.darkGrey : ChatifyColors.textSecondary, fontSize: 15, fontWeight: FontWeight.w400),
+                                                ),
+                                              ],
                                             ),
-                                            maxLines: 1,
-                                            overflow: TextOverflow.ellipsis,
-                                          ),
+                                          );
+                                        }
+
+                                        if (message != null) {
+                                          if (message.type == MessageType.call) {
+                                            return _buildCallPreview(context, message);
+                                          }
+
+                                          if (message.msg.isNotEmpty) {
+                                            return _buildMessagePreview(context, message);
+                                          }
+                                        }
+
+                                        return Text(
+                                          widget.user.about,
+                                          style: TextStyle(color: context.isDarkMode ? ChatifyColors.darkGrey : ChatifyColors.textSecondary, fontSize: 15, fontWeight: FontWeight.w400),
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                        );
+                                      }),
                                     ),
                                     const SizedBox(width: 8),
-                                    if (hasUnread)
+                                    if (showUnread)
                                       Container(
                                         constraints: const BoxConstraints(minWidth: 20, minHeight: 20),
                                         padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
@@ -319,7 +358,7 @@ class ChatUserCardState extends State<ChatUserCard> {
                                         alignment: Alignment.center,
                                         child: Text(
                                           unreadCount > 99 ? '99+' : '$unreadCount',
-                                          style: const TextStyle(color: ChatifyColors.black, fontSize: 10, fontWeight: FontWeight.w700),
+                                          style: TextStyle(color: ChatifyColors.black, fontSize: ChatifySizes.fontSizeXs, fontWeight: FontWeight.w700),
                                         ),
                                       ),
                                   ],
@@ -397,11 +436,7 @@ class ChatUserCardState extends State<ChatUserCard> {
                   width: 18,
                   height: 18,
                   colorFilter: ColorFilter.mode(
-                    message.read.isNotEmpty
-                        ? ChatifyColors.blue
-                        : context.isDarkMode
-                        ? ChatifyColors.darkGrey
-                        : ChatifyColors.textSecondary,
+                    message.read.isNotEmpty ? ChatifyColors.blue : context.isDarkMode ? ChatifyColors.darkGrey : ChatifyColors.textSecondary,
                     BlendMode.srcIn,
                   ),
                 ),
@@ -463,7 +498,7 @@ class ChatUserCardState extends State<ChatUserCard> {
                   ),
                 ),
               ] else if (message.type == MessageType.audio) ...[
-                Icon(Icons.audiotrack, color: context.isDarkMode ? ChatifyColors.darkGrey : ChatifyColors.textSecondary),
+                Icon(Icons.audiotrack, size: 21, color: context.isDarkMode ? ChatifyColors.darkGrey : ChatifyColors.textSecondary),
                 const SizedBox(width: 5),
                 Flexible(
                   child: Text(
@@ -478,7 +513,7 @@ class ChatUserCardState extends State<ChatUserCard> {
                 const SizedBox(width: 5),
                 Flexible(
                   child: Text(
-                    'Голосовое сообщение (${message.audioDuration != null ? _formatDuration(message.audioDuration!) : '0:00'})',
+                    'Голосовое сообщение (${message.audioDuration != null ? _formatAudioDuration(message.audioDuration!) : '0:00'})',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(color: context.isDarkMode ? ChatifyColors.darkGrey : ChatifyColors.textSecondary, fontSize: 15, fontWeight: FontWeight.w400),

@@ -152,6 +152,7 @@ class GroupApi {
       mentions: [],
       reactions: {},
       deletedAt: null,
+      mediaPaths: [],
     );
 
     final ref = firestore.collection('Groups/${group.id}/messages/');
@@ -218,7 +219,7 @@ class GroupApi {
     });
   }
 
-  /// -- Send chat audio.
+  /// -- Send group audio.
   static Future<void> sendGroupAudio(GroupModel group, File file, String fileName, {int? audioDuration}) async {
     final ext = file.path.split('.').last.toLowerCase();
     log('Extension: $ext');
@@ -233,6 +234,42 @@ class GroupApi {
 
       await sendGroupMessage(group, audioUrl, MessageType.audio);
     });
+  }
+
+  /// -- Send group voice message.
+  static Future<String> sendVoiceMessage(
+    GroupModel group,
+    String localPath, {
+    String? fileName,
+    String? fileSize,
+    int? audioDuration,
+    String? replyToMessageId,
+    List<double>? waveform,
+  }) async {
+    final file = File(localPath);
+
+    if (!await file.exists()) {
+      throw Exception('Voice file does not exist: $localPath');
+    }
+
+    final actualFileSize = await file.length();
+    if (actualFileSize == 0) {
+      throw Exception('Voice file is empty: $localPath');
+    }
+
+    final conversationId = ChatApi.getConversationId(group.id);
+    final messageId = DateTime.now().millisecondsSinceEpoch.toString();
+    final actualFileName = fileName ?? 'voice.m4a';
+    final ext = actualFileName.contains('.') ? actualFileName.split('.').last.toLowerCase() : 'm4a';
+    final ref = storage.ref().child('voices/$conversationId/$messageId.$ext');
+
+    await ref.putFile(file, SettableMetadata(contentType: 'audio/$ext'));
+
+    final voiceUrl = await ref.getDownloadURL();
+
+    await sendGroupMessage(group, voiceUrl, MessageType.voice);
+
+    return messageId;
   }
 
   /// -- Send group document.

@@ -1,12 +1,14 @@
 import 'dart:io';
+import 'package:chatify/core/enums/chat_target_type.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import '../../../api/group_api.dart';
 import '../../../core/enums/message_type.dart';
 import '../../../utils/helper/date_util.dart';
-import '../../../domain/entities/chat_target.dart';
+import '../../../domain/targets/chat_target.dart';
 import '../../chat/models/mention_data_model.dart';
 
 class GroupModel implements ChatTarget {
+  @override
   late String id;
   late String ownerId;
   late String groupName;
@@ -103,6 +105,11 @@ class GroupModel implements ChatTarget {
   }
 
   @override
+  Future<void> sendImages(List<File> files, {String? caption, String? replyToMessageId}) {
+    throw UnsupportedError('Отправка нескольких изображений в группу пока не реализована.');
+  }
+
+  @override
   Future<void> sendVideo(File file, {String? fileName, String? fileSize, int? videoDuration, String? replyToMessageId}) async {
     await GroupApi.sendGroupVideo(this, members, file);
   }
@@ -116,4 +123,12 @@ class GroupModel implements ChatTarget {
   Future<void> sendAudio(File file, String fileName, {int? audioDuration, String? replyToMessageId}) async {
     await GroupApi.sendGroupAudio(this, file, fileName, audioDuration: audioDuration);
   }
+
+  @override
+  Future<void> sendVoice(File file, {int? audioDuration, String? replyToMessageId, List<double>? waveform}) async {
+    await GroupApi.sendVoiceMessage(this, file.path, fileName: 'voice.m4a', audioDuration: audioDuration, replyToMessageId: replyToMessageId, waveform: waveform);
+  }
+
+  @override
+  ChatTargetType get type => ChatTargetType.group;
 }

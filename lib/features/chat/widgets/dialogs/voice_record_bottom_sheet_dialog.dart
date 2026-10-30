@@ -1,16 +1,36 @@
 import 'dart:async';
 import 'dart:developer';
 import 'dart:io';
+import 'package:audio_waveforms/audio_waveforms.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get_utils/src/extensions/context_extensions.dart';
 import 'package:just_audio/just_audio.dart';
 import '../../../../core/services/voice/voice_recorder_service.dart';
-import '../../../../domain/entities/chat_target.dart';
+import '../../../../domain/targets/chat_target.dart';
 import '../../../../utils/constants/app_colors.dart';
+import '../../models/user_model.dart';
 import '../controls/voice_recording_control.dart';
 import '../widget/voice_record_track_widget.dart';
 
-void showVoiceRecordBottomSheetDialog(BuildContext context, ChatTarget chatTarget,) {
+Future<List<double>> extractVoiceWaveform(String localPath) async {
+  final controller = WaveformExtractionController();
+
+  try {
+    final amplitudes = await controller.extractWaveformData(path: localPath, noOfSamples: 40);
+    final waveform = amplitudes.map((value) => value.clamp(0.0, 1.0).toDouble()).toList();
+
+    log('🎙️ Waveform samples: ${waveform.length}');
+    log('🎙️ Waveform data: $waveform');
+
+    return waveform;
+  } catch (e, stackTrace) {
+    log('⚠️ WAVEFORM EXTRACTION ERROR: $e');
+    log('$stackTrace');
+    return const [];
+  }
+}
+
+void showVoiceRecordBottomSheetDialog(BuildContext context, UserModel user, ChatTarget chatTarget) {
   showModalBottomSheet(
     context: context,
     isScrollControlled: true,
@@ -24,7 +44,9 @@ void showVoiceRecordBottomSheetDialog(BuildContext context, ChatTarget chatTarge
       return VoiceRecordBottomSheetContent(
         chatTarget: chatTarget,
         onRecordingFinished: (String localPath, int audioDuration) async {
-          await chatTarget.sendAudio(File(localPath), 'voice.m4a', audioDuration: audioDuration);
+          final amplitudes = await extractVoiceWaveform(localPath);
+
+          await chatTarget.sendVoice(File(localPath), audioDuration: audioDuration, waveform: amplitudes);
         },
       );
     },
@@ -115,11 +137,9 @@ class _VoiceRecordBottomSheetContentState extends State<VoiceRecordBottomSheetCo
 
   void _startRecordTimer() {
     _recordTimer?.cancel();
-
     _recordStartedAt = DateTime.now();
     _pausedDuration = Duration.zero;
     _recordDuration = Duration.zero;
-
     _recordTimer = Timer.periodic(
       const Duration(milliseconds: 200),
           (_) {
@@ -183,10 +203,7 @@ class _VoiceRecordBottomSheetContentState extends State<VoiceRecordBottomSheetCo
 
       log('Record timer started');
     } catch (e, stack) {
-      log(
-        'START RECORDING ERROR: $e',
-        stackTrace: stack,
-      );
+      log('START RECORDING ERROR: $e', stackTrace: stack);
 
       if (mounted) {
         Navigator.pop(context);
@@ -232,10 +249,7 @@ class _VoiceRecordBottomSheetContentState extends State<VoiceRecordBottomSheetCo
 
       log('UI state changed: _isPaused = true');
     } catch (e, stack) {
-      log(
-        'PAUSE RECORDING ERROR: $e',
-        stackTrace: stack,
-      );
+      log('PAUSE RECORDING ERROR: $e', stackTrace: stack);
     }
 
     log('====================================');
@@ -287,10 +301,7 @@ class _VoiceRecordBottomSheetContentState extends State<VoiceRecordBottomSheetCo
 
       log('UI state changed: _isPaused = false');
     } catch (e, stack) {
-      log(
-        'RESUME RECORDING ERROR: $e',
-        stackTrace: stack,
-      );
+      log('RESUME RECORDING ERROR: $e', stackTrace: stack);
     }
 
     log('======================================');

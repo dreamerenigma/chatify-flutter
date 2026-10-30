@@ -34,6 +34,8 @@ class MessageModel {
   late final String? caption;
   late final String? uploadStatus;
   late final String? localPath;
+  late final List<double> waveform;
+  late final List<String> mediaPaths;
 
   MessageModel({
     required this.id,
@@ -61,6 +63,8 @@ class MessageModel {
     this.caption,
     this.uploadStatus,
     this.localPath,
+    this.waveform = const [],
+    this.mediaPaths = const [],
   });
 
   bool get isMe => fromId == APIs.user.uid;
@@ -71,6 +75,7 @@ class MessageModel {
     caption = json['caption']?.toString();
     uploadStatus = json['uploadStatus']?.toString();
     localPath = null;
+    mediaPaths = (json['mediaPaths'] as List<dynamic>?)?.map((path) => path.toString()).where((path) => path.isNotEmpty).toList() ?? [];
     read = json['read'].toString();
     fromId = json['fromId'].toString();
 
@@ -141,6 +146,7 @@ class MessageModel {
     replyToMessageId = json['replyToMessageId']?.toString();
     deletedBy = List<String>.from(json['deletedBy'] ?? []);
     mentions = (json['mentions'] as List<dynamic>? ?? []).map((e) => MentionDataModel.fromJson(Map<String, dynamic>.from(e as Map))).toList();
+    waveform = (json['waveform'] as List<dynamic>?)?.map((value) => (value as num).toDouble()).toList() ?? const [];
 
     final reactionsJson = json['reactions'];
 
@@ -293,6 +299,14 @@ class MessageModel {
 
     if (uploadStatus != null) {
       data['uploadStatus'] = uploadStatus;
+    }
+
+    if (waveform.isNotEmpty) {
+      data['waveform'] = waveform;
+    }
+
+    if (mediaPaths.isNotEmpty) {
+      data['mediaPaths'] = mediaPaths;
     }
 
     return data;

@@ -13,10 +13,10 @@ import '../../../calls/widgets/popups/items/app_popup_menu_item.dart';
 import '../../../chat/models/chat_theme_target.dart';
 import '../../../chat/models/user_model.dart';
 import '../../../personalization/screens/chats/theme_chat_screen.dart';
-import '../../../personalization/widgets/dialogs/light_dialog.dart';
 import '../../models/bot_model.dart';
 import '../../models/info_app_model.dart';
 import '../../models/support_model.dart';
+import '../../screens/bot_info_screen.dart';
 import '../../screens/info_app_info_screen.dart';
 import '../../screens/support_info_screen.dart';
 
@@ -44,6 +44,29 @@ class BotAppBar extends StatefulWidget implements PreferredSizeWidget {
 class BotAppBarState extends State<BotAppBar> with SingleTickerProviderStateMixin {
   bool showRealStatus = false;
   String? imagePath;
+
+  String _formatUsersCount(int count) {
+    if (count >= 1000000) {
+      return '${(count / 1000000).toStringAsFixed(1).replaceAll('.', ',')} млн пользователей';
+    }
+
+    if (count >= 1000) {
+      return '${(count / 1000).toStringAsFixed(1).replaceAll('.', ',')} тыс. пользователей';
+    }
+
+    return '$count ${_usersWord(count)}';
+  }
+
+  String _usersWord(int count) {
+    final n = count.abs() % 100;
+    final lastDigit = n % 10;
+
+    if (n >= 11 && n <= 14) return 'пользователей';
+    if (lastDigit == 1) return 'пользователь';
+    if (lastDigit >= 2 && lastDigit <= 4) return 'пользователя';
+
+    return 'пользователей';
+  }
 
   @override
   void initState() {
@@ -189,7 +212,7 @@ class BotAppBarState extends State<BotAppBar> with SingleTickerProviderStateMixi
 
     if (widget.bot != null) {
       name = widget.bot!.name;
-      description = '@${widget.bot!.username}';
+      description = 'Бот · ${_formatUsersCount(widget.bot!.usersCount)}';
       isVerified = widget.bot!.isVerified;
       avatar = widget.bot!.avatar;
     } else if (widget.infoApp != null) {
@@ -223,6 +246,14 @@ class BotAppBarState extends State<BotAppBar> with SingleTickerProviderStateMixi
             return;
           }
 
+          if (widget.bot != null) {
+            final bot = widget.bot!;
+
+            Navigator.push(context, createPageRoute(BotInfoScreen(bot: bot, user: widget.user)));
+
+            return;
+          }
+
           final support = widget.support;
 
           if (support == null) {
@@ -237,11 +268,11 @@ class BotAppBarState extends State<BotAppBar> with SingleTickerProviderStateMixi
             mainAxisSize: MainAxisSize.min,
             children: [
               CircleAvatar(
-                backgroundColor: colorsController.getColor(colorsController.selectedColorScheme.value),
-                foregroundColor: colorsController.getColor(colorsController.selectedColorScheme.value),
+                backgroundColor: ChatifyColors.blue,
+                foregroundColor: ChatifyColors.black.withValues(alpha: 0.15),
                 backgroundImage: avatar != null && avatar.isNotEmpty ? NetworkImage(avatar) : null,
                 child: avatar == null || avatar.isEmpty
-                  ? SvgPicture.asset(ChatifyVectors.logoApp, width: 24, height: 24, colorFilter: ColorFilter.mode(ChatifyColors.black, BlendMode.srcIn))
+                  ? SvgPicture.asset(ChatifyVectors.masterBot, width: 33, height: 33, colorFilter: ColorFilter.mode(ChatifyColors.black, BlendMode.srcIn))
                   : null,
               ),
               SizedBox(width: Platform.isWindows ? 14 : 10),
@@ -266,7 +297,7 @@ class BotAppBarState extends State<BotAppBar> with SingleTickerProviderStateMixi
                   ),
                   Text(
                     description,
-                    style: TextStyle(color: context.isDarkMode ? ChatifyColors.white : ChatifyColors.darkGrey, fontSize: 13, fontWeight: FontWeight.w400, height: 1.3),
+                    style: TextStyle(color: ChatifyColors.darkGrey, fontSize: 13, fontWeight: FontWeight.w400, height: 1.3),
                   ),
                 ],
               ),

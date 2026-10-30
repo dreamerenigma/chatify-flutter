@@ -20,6 +20,7 @@ class BotModel {
   final List<BotCapabilityType> capabilities;
   final bool isActive;
   final bool isVerified;
+  final int usersCount;
 
   BotModel({
     required this.id,
@@ -36,6 +37,7 @@ class BotModel {
     this.capabilities = const [],
     this.isActive = true,
     this.isVerified = false,
+    this.usersCount = 0,
   });
 
   Map<String, dynamic> toMap() {
@@ -54,6 +56,7 @@ class BotModel {
       'capabilities': capabilities.map((capability) => capability.name).toList(),
       'isActive': isActive,
       'isVerified': isVerified,
+      'usersCount': usersCount,
     };
   }
 
@@ -73,6 +76,7 @@ class BotModel {
       capabilities: (map['capabilities'] as List<dynamic>? ?? []).map((capability) => BotCapabilityType.values.byName(capability as String)).toList(),
       isActive: map['isActive'] as bool? ?? true,
       isVerified: map['isVerified'] as bool? ?? false,
+      usersCount: (map['usersCount'] as num?)?.toInt() ?? 0,
     );
   }
 
@@ -92,6 +96,7 @@ class BotModel {
       capabilities: entity.capabilities,
       isActive: entity.isActive,
       isVerified: entity.isVerified,
+      usersCount: entity.usersCount,
     );
   }
 
@@ -111,6 +116,7 @@ class BotModel {
       capabilities: capabilities,
       isActive: isActive,
       isVerified: isVerified,
+      usersCount: usersCount,
     );
   }
 
@@ -125,6 +131,15 @@ class BotModel {
 
     if (value is String) {
       return DateTime.parse(value);
+    }
+
+    if (value is Map) {
+      final seconds = value['_seconds'] ?? value['seconds'];
+      final nanoseconds = value['_nanoseconds'] ?? value['nanoseconds'] ?? 0;
+
+      if (seconds is num && nanoseconds is num) {
+        return DateTime.fromMicrosecondsSinceEpoch(seconds.toInt() * Duration.microsecondsPerSecond + nanoseconds.toInt() ~/ 1000, isUtc: true);
+      }
     }
 
     throw const FormatException('Invalid or missing createdAt value');

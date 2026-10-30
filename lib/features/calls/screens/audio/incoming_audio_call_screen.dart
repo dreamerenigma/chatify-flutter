@@ -530,19 +530,19 @@ class _IncomingAudioCallScreenState extends State<IncomingAudioCallScreen> {
                         builder: (BuildContext context) {
                           return AlertDialog(
                             backgroundColor: context.isDarkMode ? ChatifyColors.blackGrey : ChatifyColors.white,
-                            title: Text(S.of(context).switchToVideoCall, style: TextStyle(fontSize: ChatifySizes.fontSizeMd, color: ChatifyColors.darkGrey, fontWeight: FontWeight.w400)),
+                            title: Text(S.of(context).switchToVideoCall, style: TextStyle(color: ChatifyColors.darkGrey, fontSize: ChatifySizes.fontSizeMd, fontWeight: FontWeight.w400)),
                             contentPadding: const EdgeInsets.symmetric(horizontal: 24, vertical: 15),
                             content: SizedBox(width: MediaQuery.of(context).size.width * 0.8, height: MediaQuery.of(context).size.width * 0.005),
                             actions: [
                               TextButton(
                                 onPressed: () => Navigator.pop(context),
-                                child: Text(S.of(context).cancel, style: TextStyle(fontSize: ChatifySizes.fontSizeMd)),
+                                child: Text(S.of(context).cancel, style: TextStyle(fontSize: ChatifySizes.fontSizeMd, fontWeight: FontWeight.w400)),
                               ),
                               TextButton(
                                 onPressed: () {
                                   Navigator.of(context).pop(true);
                                 },
-                                child: Text(S.of(context).toggle, style: TextStyle(fontSize: ChatifySizes.fontSizeMd)),
+                                child: Text(S.of(context).toggle, style: TextStyle(fontSize: ChatifySizes.fontSizeMd, fontWeight: FontWeight.w400)),
                               ),
                             ],
                           );

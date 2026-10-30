@@ -20,6 +20,7 @@ import '../core/theme/theme.dart';
 import '../features/personalization/controllers/language_controller.dart';
 import '../features/personalization/controllers/themes_controller.dart';
 import '../features/splash/screens/main_window_screen.dart';
+import '../features/splash/screens/splash_screen.dart';
 import '../features/utils/windows/window_util_desktop.dart';
 import '../generated/l10n/l10n.dart';
 import '../routes/routes.dart';
@@ -98,6 +99,7 @@ class App extends StatelessWidget {
           localizationsDelegates: const [AppLocalizationDelegate(), ...GlobalMaterialLocalizations.delegates, GlobalWidgetsLocalizations.delegate],
           supportedLocales: const [Locale('ru'), Locale('en'), Locale('es')],
           initialRoute: ChatifyRoutes.splash,
+          unknownRoute: GetPage(name: '/not-found', page: () => const SplashScreen()),
           navigatorKey: navigatorKey,
           navigatorObservers: [RouteNotifierObserver(currentRouteNotifier), BackButtonObserver(backButtonNotifier)],
           builder: (context, child) {

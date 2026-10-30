@@ -9,6 +9,7 @@ import '../core/services/media/yandex/yandex_disk_service.dart';
 import '../core/services/voice/voice_playback_service.dart';
 import '../core/services/voice/voice_recorder_service.dart';
 import '../features/calls/controllers/call_controller.dart';
+import '../features/chat/controllers/chat_draft_controller.dart';
 import '../features/chat/controllers/zoom_controller.dart';
 import '../features/community/controllers/country_controller.dart';
 import '../features/group/controllers/current_group_controller.dart';
@@ -42,6 +43,7 @@ class GeneralBindings extends Bindings {
     Get.put<CountryController>(CountryController());
     Get.put<ChatListsController>(ChatListsController());
     Get.put<CurrentGroupController>(CurrentGroupController(), permanent: true);
+    Get.put<ChatDraftController>(ChatDraftController(), permanent: true);
 
     Get.put<EmailSendRepository>(EmailSendRepository());
 

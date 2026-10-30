@@ -41,7 +41,7 @@ class MessageMeta extends StatelessWidget {
         verticalOffset: -50,
         waitDuration: const Duration(milliseconds: 800),
         exitDuration: const Duration(milliseconds: 200),
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
         message: '$formattedDate, $formattedTime',
         textStyle: isSender
           ? TextStyle(color: context.isDarkMode ? ChatifyColors.white : ChatifyColors.black, fontSize: ChatifySizes.fontSizeLm, fontWeight: FontWeight.w300)
@@ -60,7 +60,7 @@ class MessageMeta extends StatelessWidget {
             Text(
               formattedTime,
               style: TextStyle(
-                color: context.isDarkMode ? ChatifyColors.iconGrey : ChatifyColors.darkGrey,
+                color: context.isDarkMode ? ChatifyColors.buttonDisabled : ChatifyColors.darkGrey,
                 fontSize: isWebOrWindows ? 10 : ChatifySizes.fontSizeLm,
                 fontWeight: FontWeight.w400,
                 height: 1.2,

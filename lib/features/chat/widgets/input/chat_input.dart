@@ -24,16 +24,18 @@ import '../../../../config/config.dart' as app_config;
 import '../../../../core/enums/message_bubble_type.dart';
 import '../../../../core/enums/message_type.dart';
 import '../../../../core/services/links/link_preview_service.dart';
-import '../../../../domain/entities/chat_target.dart';
+import '../../../../domain/targets/chat_target.dart';
 import '../../../../routes/custom_page_route.dart';
 import '../../../../utils/constants/app_links.dart';
 import '../../../personalization/widgets/dialogs/light_dialog.dart';
+import '../../controllers/chat_draft_controller.dart';
 import '../../controllers/mention_text_editing_controller.dart';
 import '../../models/link_preview_model.dart';
 import '../../models/mention_data_model.dart';
 import '../../models/user_model.dart';
 import '../../screens/stickers_screen.dart';
 import '../bars/emoji_mode_bottom_bar.dart';
+import '../buttons/apps_button.dart';
 import '../dialogs/voice_record_bottom_sheet_dialog.dart';
 import '../image/gif_gallery.dart';
 import 'buttons/camera_button.dart';
@@ -47,10 +49,13 @@ class ChatInput extends StatefulWidget {
   final VoidCallback onToggleEmojiKeyboard;
   final bool isReplyVisible;
   final bool isPressed;
+  final bool showBotMenu;
+  final bool showAppsButton;
   final Future<void> Function(String text, List<MentionDataModel> mentions) onSendMessage;
   final MessageModel? replyMessage;
   final UserModel? replyUser;
   final VoidCallback onClearReply;
+  final VoidCallback? onBotMenuPressed;
 
   const ChatInput({
     super.key,
@@ -65,6 +70,9 @@ class ChatInput extends StatefulWidget {
     required this.replyMessage,
     required this.replyUser,
     required this.onClearReply,
+    this.showBotMenu = false,
+    this.showAppsButton = true,
+    this.onBotMenuPressed,
   });
 
   @override
@@ -80,6 +88,7 @@ class ChatInputState extends State<ChatInput> {
   final List<MentionDataModel> mentions = [];
   final Map<String, String> stickerPackPreviews = {};
   late final ValueChanged<bool> setUploading;
+  late final String draftKey;
   bool showEmoji = false;
   bool isUploading = false;
   bool sendWithEnter = false;
@@ -207,9 +216,11 @@ class ChatInputState extends State<ChatInput> {
   @override
   void initState() {
     super.initState();
+    draftKey = '${widget.chatTarget.type.name}_${widget.chatTarget.id}';
     textController.addListener(_handleTyping);
     textController.addListener(_onTextChanged);
     widget.focusNode.addListener(_onFocusChanged);
+    _restoreDraft();
     _loadMentionUsers();
     _loadStickers();
     _loadStickerPackPreviews();
@@ -492,6 +503,20 @@ class ChatInputState extends State<ChatInput> {
     }
   }
 
+  Future<void> _restoreDraft() async {
+    final controller = Get.find<ChatDraftController>();
+
+    await controller.draftsLoaded;
+
+    if (!mounted) return;
+
+    final draft = controller.getDraft(draftKey);
+
+    if (draft.isNotEmpty) {
+      textController.value = textController.value.copyWith(text: draft, selection: TextSelection.collapsed(offset: draft.length), composing: TextRange.empty);
+    }
+  }
+
   Future<void> handleImagePicked(File image) async {
     setState(() => isUploading = true);
 
@@ -555,23 +580,22 @@ class ChatInputState extends State<ChatInput> {
       log('Mention: userId=${mention.userId}, ''text=${mention.text}, ''start=${mention.start}, ''end=${mention.end}');
     }
 
-    textController.clear();
-
-    setState(() {
-      mentions.clear();
-      textController.mentions = [];
-    });
-
-    playSendSound();
-
-    if (mounted) {
-      setState(() {});
-    }
-
     try {
       await widget.chatTarget.sendText(text, replyToMessageId: replyId, mentions: messageMentions);
 
+      if (!mounted) return;
+
+      await Get.find<ChatDraftController>().clearDraft(draftKey);
+
+      textController.clear();
+
+      setState(() {
+        mentions.clear();
+        textController.mentions = [];
+      });
+
       widget.onClearReply();
+      playSendSound();
     } catch (error, stackTrace) {
       log('CHAT INPUT SEND ERROR: $error', stackTrace: stackTrace);
     }
@@ -755,6 +779,8 @@ class ChatInputState extends State<ChatInput> {
         final sticker = Map<String, dynamic>.from(item);
         final url = sticker['url'];
 
+        log('[Stickers] item: ${jsonEncode(sticker)}');
+
         if (url is! String || url.trim().isEmpty) {
           continue;
         }
@@ -864,34 +890,38 @@ class ChatInputState extends State<ChatInput> {
     }
   }
 
-  Future<void> _sendSticker(Map<String, dynamic> sticker) async {
-    final url = (sticker['url'] as String?)?.trim();
 
-    if (url == null || url.isEmpty) {
-      log('Не удалось отправить стикер: URL отсутствует');
+  Future<void> _sendSticker(Map<String, dynamic> sticker) async {
+    final path = (sticker['path'] as String?)?.trim();
+
+    if (path == null || path.isEmpty) {
+      log('[Stickers] Не удалось отправить стикер: path отсутствует');
+      log('[Stickers] Полученные данные: $sticker');
       return;
     }
 
     final filename = sticker['filename'] as String? ?? '';
-    final rawFormat = sticker['format'] as String? ?? '';
-
-    final uri = Uri.tryParse(url);
-    final extension = filename.contains('.')
-      ? filename.split('.').last.toLowerCase() : (uri?.pathSegments.isNotEmpty == true && uri!.pathSegments.last.contains('.'))
-      ? uri.pathSegments.last.split('.').last.toLowerCase() : '';
-
-    final format = rawFormat.isNotEmpty ? rawFormat.toLowerCase() : extension;
+    final rawFormat = (sticker['format'] as String? ?? '').toLowerCase();
+    final pathUri = Uri.tryParse(path);
+    final pathFilename = pathUri?.pathSegments.isNotEmpty == true ? pathUri!.pathSegments.last : path;
+    final effectiveFilename = filename.isNotEmpty ? filename : pathFilename;
+    final extension = effectiveFilename.contains('.') ? effectiveFilename.split('.').last.toLowerCase() : '';
+    final format = rawFormat.isNotEmpty ? rawFormat : extension;
 
     if (!{'png', 'gif', 'webp'}.contains(format)) {
-      log('Неподдерживаемый формат: $format; ''filename: $filename; url: $url');
+      log('[Stickers] Неподдерживаемый формат: $format; path: $path');
       return;
     }
 
-    log('Отправка стикера: format=$format, ''filename=$filename, url=$url');
+    log('[Stickers] Отправка стикера: format=$format, path=$path');
 
-    await ChatApi.sendChatSticker(widget.user, url);
+    try {
+      await ChatApi.sendChatSticker(widget.user, path);
+    } catch (e, st) {
+      log('[Stickers] Ошибка отправки: $e');
+      log('$st');
+    }
   }
-
 
   @override
   Widget build(BuildContext context) {
@@ -908,7 +938,7 @@ class ChatInputState extends State<ChatInput> {
             child: _buildLinkPreview(context),
           ),
           Padding(
-            padding: EdgeInsets.only(left: 8, right: 14, top: (_linkPreview != null || isLoadingLinkPreview || widget.isReplyVisible || showMentionUsers) ? 0 : 4, bottom: 4),
+            padding: EdgeInsets.only(left: 6, right: 10, top: (_linkPreview != null || isLoadingLinkPreview || widget.isReplyVisible || showMentionUsers) ? 0 : 4, bottom: 4),
             child: Row(
               children: [
                 Expanded(
@@ -929,8 +959,13 @@ class ChatInputState extends State<ChatInput> {
                       child: Row(
                         crossAxisAlignment: CrossAxisAlignment.end,
                         children: [
+                          if (widget.showBotMenu)
+                            _buildBotMenuButton(),
                           IconButton(
                             onPressed: toggleEmojiKeyboard,
+                            splashRadius: 23,
+                            padding: EdgeInsets.zero,
+                            constraints: const BoxConstraints(minWidth: 42, minHeight: 42),
                             icon: SvgPicture.asset(ChatifyVectors.emojiSticker, width: 24, height: 24, colorFilter: ColorFilter.mode(ChatifyColors.textSecondary, BlendMode.srcIn)),
                           ),
                           Expanded(
@@ -971,34 +1006,60 @@ class ChatInputState extends State<ChatInput> {
                                       sendMessage();
                                     }
                                   },
+                                  onChanged: (value) {
+                                    Get.find<ChatDraftController>().saveDraft(draftKey, value);
+                                  },
                                 ),
                               ),
                             ),
                           ),
-                          ChatInputAttachments(
-                            chatTarget: widget.chatTarget,
-                            user: widget.user,
-                            isUploading: isUploading,
-                            setUploading: (value) {
-                              setState(() {
-                                isUploading = value;
-                              });
-                            },
-                          ),
-                          AnimatedSwitcher(
-                            duration: const Duration(milliseconds: 220),
-                            reverseDuration: const Duration(milliseconds: 180),
-                            switchInCurve: Curves.easeOutCubic,
-                            switchOutCurve: Curves.easeInCubic,
-                            transitionBuilder: (child, animation) {
-                              final offsetAnimation = Tween<Offset>(begin: const Offset(0.6, 0), end: Offset.zero).animate(CurvedAnimation(parent: animation, curve: Curves.easeOutCubic));
+                          Padding(
+                            padding: const EdgeInsets.only(bottom: 8, right: 8),
+                            child: Row(
+                              crossAxisAlignment: CrossAxisAlignment.center,
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                ChatInputAttachments(
+                                  chatTarget: widget.chatTarget,
+                                  user: widget.user,
+                                  isUploading: isUploading,
+                                  setUploading: (value) {
+                                    setState(() {
+                                      isUploading = value;
+                                    });
+                                  },
+                                ),
+                                AnimatedSwitcher(
+                                  duration: const Duration(milliseconds: 220),
+                                  reverseDuration: const Duration(milliseconds: 180),
+                                  switchInCurve: Curves.easeOutCubic,
+                                  switchOutCurve: Curves.easeInCubic,
+                                  transitionBuilder: (child, animation) {
+                                    final offsetAnimation = Tween<Offset>(begin: const Offset(0.6, 0), end: Offset.zero).animate(CurvedAnimation(parent: animation, curve: Curves.easeOutCubic));
 
-                              return FadeTransition(opacity: animation, child: SlideTransition(position: offsetAnimation, child: child));
-                            },
-                            child: hasText
-                              ? const SizedBox(key: ValueKey('camera-hidden'), width: 0)
-                              : CameraButton(key: const ValueKey('camera-visible'), onImagePicked: handleImagePicked, chatTarget: chatTarget),
-                          )
+                                    return FadeTransition(opacity: animation, child: SlideTransition(position: offsetAnimation, child: child));
+                                  },
+                                  child: (!widget.showAppsButton || hasText)
+                                    ? const SizedBox(key: ValueKey('apps-hidden'), width: 0)
+                                    : AppsButton(key: const ValueKey('apps-visible'), chatTarget: chatTarget),
+                                ),
+                                AnimatedSwitcher(
+                                  duration: const Duration(milliseconds: 220),
+                                  reverseDuration: const Duration(milliseconds: 180),
+                                  switchInCurve: Curves.easeOutCubic,
+                                  switchOutCurve: Curves.easeInCubic,
+                                  transitionBuilder: (child, animation) {
+                                    final offsetAnimation = Tween<Offset>(begin: const Offset(0.6, 0), end: Offset.zero).animate(CurvedAnimation(parent: animation, curve: Curves.easeOutCubic));
+
+                                    return FadeTransition(opacity: animation, child: SlideTransition(position: offsetAnimation, child: child));
+                                  },
+                                  child: hasText
+                                    ? const SizedBox(key: ValueKey('camera-hidden'), width: 0)
+                                    : CameraButton(key: const ValueKey('camera-visible'), onImagePicked: handleImagePicked, chatTarget: chatTarget),
+                                ),
+                              ],
+                            ),
+                          ),
                         ],
                       ),
                     ),
@@ -1025,7 +1086,7 @@ class ChatInputState extends State<ChatInput> {
                   if (_dragOffset >= 80) {
                     _dragOffset = 0;
 
-                    showVoiceRecordBottomSheetDialog(context, widget.chatTarget);
+                    showVoiceRecordBottomSheetDialog(context, widget.user, widget.chatTarget);
 
                     return;
                   }
@@ -1658,17 +1719,9 @@ class ChatInputState extends State<ChatInput> {
                 ? Image.network(
                     previewUrl,
                     fit: BoxFit.contain,
-                    errorBuilder: (_, _, _) => Icon(
-                      Icons.emoji_emotions_outlined,
-                      size: 30,
-                      color: isDark ? ChatifyColors.white : ChatifyColors.darkGrey,
-                    ),
+                    errorBuilder: (_, _, _) => Icon(Icons.emoji_emotions_outlined, size: 30, color: isDark ? ChatifyColors.white : ChatifyColors.darkGrey),
                   )
-                : Icon(
-                    Icons.emoji_emotions_outlined,
-                    size: 30,
-                    color: isDark ? ChatifyColors.white : ChatifyColors.darkGrey,
-                  ),
+                : Icon(Icons.emoji_emotions_outlined, size: 30, color: isDark ? ChatifyColors.white : ChatifyColors.darkGrey),
             ),
           ),
           Positioned(
@@ -1680,15 +1733,29 @@ class ChatInputState extends State<ChatInput> {
               child: InkWell(
                 customBorder: const CircleBorder(),
                 onTap: onAdd,
-                child: SizedBox(
-                  width: 15,
-                  height: 15,
-                  child: Icon(Icons.add_rounded, size: 13, color: ChatifyColors.black),
-                ),
+                child: SizedBox(width: 15, height: 15, child: Icon(Icons.add_rounded, size: 13, color: ChatifyColors.black)),
               ),
             ),
           ),
         ],
+      ),
+    );
+  }
+
+  Widget _buildBotMenuButton() {
+    return Padding(
+      padding: const EdgeInsets.only(left: 5, bottom: 5),
+      child: Material(
+        color: ChatifyColors.transparent,
+        borderRadius: BorderRadius.circular(40),
+        child: InkWell(
+          onTap: widget.onBotMenuPressed,
+          borderRadius: BorderRadius.circular(40),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 11),
+            child: SvgPicture.asset(ChatifyVectors.menu, width: 17, height: 17, colorFilter: ColorFilter.mode(ChatifyColors.textSecondary, BlendMode.srcIn)),
+          ),
+        ),
       ),
     );
   }

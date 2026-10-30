@@ -3,9 +3,12 @@ import 'package:chatify/features/home/widgets/lists/support_list.dart';
 import 'package:chatify/features/home/widgets/lists/user_list.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import '../../../../api/apis.dart';
 import '../../../../core/enums/selection_type.dart';
+import '../../../bot/models/bot_model.dart';
 import '../../../bot/models/info_app_model.dart';
 import '../../../bot/models/support_model.dart';
+import '../../../bot/widgets/lists/bot_list.dart';
 import '../../../chat/models/user_model.dart';
 import '../../../community/models/community_model.dart';
 import '../../../community/widgets/lists/community_list.dart';
@@ -24,6 +27,7 @@ class MainHomeContentList extends StatelessWidget {
   final Set<String> mutedChats;
   final List<SupportAppModel> supports;
   final List<InfoAppModel> infosApp;
+  final List<BotModel> bots;
   final bool isSearching;
   final bool isTabsVisible;
   final bool isAccessKeyVisible;
@@ -37,6 +41,7 @@ class MainHomeContentList extends StatelessWidget {
   final ValueChanged<NewsletterModel>? onNewsletterSelected;
   final ValueChanged<CommunityModel> onCommunitySelected;
   final ValueChanged<GroupModel> onGroupSelected;
+  final ValueChanged<BotModel> onBotSelected;
   final SelectionType selectionType;
 
   const MainHomeContentList({
@@ -49,6 +54,7 @@ class MainHomeContentList extends StatelessWidget {
     required this.mutedChats,
     required this.supports,
     required this.infosApp,
+    required this.bots,
     required this.isSearching,
     required this.isTabsVisible,
     required this.isAccessKeyVisible,
@@ -61,6 +67,7 @@ class MainHomeContentList extends StatelessWidget {
     required this.selectionType,
     required this.onCommunitySelected,
     required this.onGroupSelected,
+    required this.onBotSelected,
     this.isSelectionMode = false,
     this.onNewsletterSelected,
   });
@@ -92,6 +99,15 @@ class MainHomeContentList extends StatelessWidget {
             ),
           ),
         ],
+        if (bots.isNotEmpty)
+          IgnorePointer(
+            ignoring: isSelectionMode,
+            child: BotList(
+              bots: bots,
+              onBotSelected: onBotSelected,
+              user: APIs.me,
+            ),
+          ),
         if (groups.isNotEmpty)
           IgnorePointer(
             ignoring: isSelectionMode,

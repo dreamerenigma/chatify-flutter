@@ -34,6 +34,6 @@ void showCenterAccountsBottomDialog(BuildContext context) {
           ],
         ),
       );
-    }
+    },
   );
 }

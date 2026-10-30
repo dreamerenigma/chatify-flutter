@@ -1,7 +1,10 @@
 import 'dart:async';
+import 'dart:developer';
 import 'dart:io';
 import 'package:android_intent_plus/android_intent.dart';
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:chatify/features/chat/widgets/messages/voice_record_message.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
@@ -11,21 +14,27 @@ import '../../../../core/enums/message_bubble_type.dart';
 import '../../../../core/enums/message_type.dart';
 import '../../../../routes/custom_page_route.dart';
 import '../../../../utils/constants/app_colors.dart';
+import '../../../../utils/constants/app_sizes.dart';
 import '../../../../utils/constants/app_vectors.dart';
 import '../../../../utils/formatters/formatter.dart';
 import '../../../../utils/platforms/platform_utils.dart';
 import '../../../personalization/screens/profile/view_profile_screen.dart';
 import '../../../personalization/widgets/dialogs/light_dialog.dart';
 import '../../../survey/widgets/cards/survey_message_card.dart';
+import '../../../utils/widgets/dividers/custom_divider.dart';
 import '../../models/message_bubble_model.dart';
 import '../../models/message_model.dart';
 import '../../models/user_model.dart';
+import '../../screens/chat_screen.dart';
 import '../../screens/forward_message_screen.dart';
+import '../../screens/view_contact_screen.dart';
 import '../buttons/emoji_hover_button.dart';
 import '../cards/event_message_card.dart';
 import '../dialogs/call_modal_bottom_sheet.dart';
 import '../dialogs/edit_message_dialog.dart';
+import '../dialogs/edit_new_contact_bottom_sheet_dialog.dart';
 import '../dialogs/event_info_bottom_sheet_dialog.dart';
+import '../dialogs/invite_contact_bottom_sheet_dialog.dart';
 import '../widget/media_widget.dart';
 import '../painters/triangle_painter.dart';
 import 'call_message.dart';
@@ -69,7 +78,11 @@ class SenderMessageState extends State<SenderMessage> {
   bool isPressed = false;
   bool isDialogVisible = false;
   bool _videoHasStarted = false;
+  bool _isLoadingProfileImage = false;
+  bool _isContactSaved = false;
+  bool _isCheckingContact = true;
   int _videoPosition = 0;
+  String? _profileImageUrl;
   Duration? videoDuration;
   Timer? hoverTimer;
 
@@ -85,6 +98,13 @@ class SenderMessageState extends State<SenderMessage> {
         hoveredMessage = null;
       });
     }
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    _checkContact();
+    _loadProfileImage();
   }
 
   @override
@@ -164,6 +184,32 @@ class SenderMessageState extends State<SenderMessage> {
     });
   }
 
+  Future<void> _checkContact() async {
+    if (mounted) {
+      setState(() {
+        _isCheckingContact = true;
+      });
+    }
+
+    try {
+      final contactDoc = await FirebaseFirestore.instance.collection('Users').doc(APIs.me.id).collection('my_users').doc(widget.user.id).get();
+
+      if (!mounted) return;
+
+      setState(() {
+        _isContactSaved = contactDoc.exists;
+        _isCheckingContact = false;
+      });
+    } catch (e) {
+      if (!mounted) return;
+
+      setState(() {
+        _isContactSaved = false;
+        _isCheckingContact = false;
+      });
+    }
+  }
+
   Future<void> _openCalendar() async {
     final event = widget.message.event;
 
@@ -191,6 +237,40 @@ class SenderMessageState extends State<SenderMessage> {
     if (user == null || !mounted) return;
 
     Navigator.push(context, createPageRoute(ViewProfileScreen(user: user)));
+  }
+
+  Future<void> _loadProfileImage() async {
+    final imagePath = widget.user.image.trim();
+
+    if (imagePath.isEmpty) {
+      return;
+    }
+
+    if (mounted) {
+      setState(() {
+        _isLoadingProfileImage = true;
+      });
+    }
+
+    try {
+      final url = await APIs.getMediaUrl(imagePath);
+
+      if (!mounted) return;
+
+      setState(() {
+        _profileImageUrl = url;
+        _isLoadingProfileImage = false;
+      });
+    } catch (e, stackTrace) {
+      log('PROFILE IMAGE URL ERROR: $e', stackTrace: stackTrace);
+
+      if (!mounted) return;
+
+      setState(() {
+        _profileImageUrl = null;
+        _isLoadingProfileImage = false;
+      });
+    }
   }
 
   @override
@@ -257,6 +337,8 @@ class SenderMessageState extends State<SenderMessage> {
       case MessageType.audio:
       case MessageType.document:
         return _buildMediaMessage();
+      case MessageType.contact:
+        return _buildContactMessage();
       default:
         return _buildTextMessage();
     }
@@ -280,6 +362,7 @@ class SenderMessageState extends State<SenderMessage> {
               isPressed: isPressed,
               onSecondaryTap: _handleSecondaryTap,
               type: MessageBubbleType.sender,
+              showMetaCheck: false,
               hasReply: widget.message.replyToMessageId != null && widget.message.replyToMessageId!.isNotEmpty,
               child: MessageText(message: widget.message, isWebOrWindows: isWebOrWindows, onSecondaryTap: _handleSecondaryTap, onMentionTap: _handleMentionTap),
             ),
@@ -383,10 +466,11 @@ class SenderMessageState extends State<SenderMessage> {
     final isVideo = widget.message.type == MessageType.video;
     final isAudio = widget.message.type == MessageType.audio;
     final isDocument = widget.message.type == MessageType.document;
+    final isContact = widget.message.type == MessageType.contact;
 
     return Positioned(
-      top: isWebOrWindows ? (isVideo || isAudio || isDocument ? 5.5 : 10.5) : (isCall ? 3.5 : 5.5),
-      left: 7,
+      top: isContact ? -6.5 : isWebOrWindows ? (isVideo || isAudio || isDocument ? 5.5 : 10.5) : (isCall ? 3.5 : 5.5),
+      left: isContact ? -21.5 : 7,
       child: Transform(
         alignment: Alignment.center,
         transform: Matrix4.identity()..scaleByDouble(-1.0, 1.0, 1.0, 1.0),
@@ -530,14 +614,15 @@ class SenderMessageState extends State<SenderMessage> {
                         isDownloading = false;
                       });
                     },
-                    imageUrls: widget.messages.where((m) => m.type == MessageType.image).map((m) => m.msg.trim()).toList(),
+                    imageUrls: widget.message.mediaPaths.isNotEmpty ? widget.message.mediaPaths : [widget.message.msg.trim()],
                     onVideoPositionChanged: _updateVideoPosition,
                     onVideoStarted: _onVideoStarted,
+                    mediaPaths: widget.message.mediaPaths,
                   ),
                   Positioned(
                     bottom: bottomOffset,
                     right: 2,
-                    child: MessageMeta(message: widget.message, isWebOrWindows: isWebOrWindows, showCheck: true, isSender: true),
+                    child: MessageMeta(message: widget.message, isWebOrWindows: isWebOrWindows, showCheck: false, isSender: true),
                   ),
                 ],
               ),
@@ -602,7 +687,9 @@ class SenderMessageState extends State<SenderMessage> {
               message: widget.message,
               isWebOrWindows: isWebOrWindows,
               isPressed: isPressed,
-              actions: [MessageBubbleModel(title: 'Показать голоса', onTap: () {})],
+              actions: [
+                MessageBubbleModel(title: 'Показать голоса', onTap: () {}),
+              ],
               onSecondaryTap: _handleSecondaryTap,
               showInnerContainer: true,
               showMetaCheck: true,
@@ -616,6 +703,134 @@ class SenderMessageState extends State<SenderMessage> {
               _buildHoverActions(),
           ],
         ),
+      ),
+    );
+  }
+
+  Widget _buildContactMessage() {
+    return Container(
+      width: 280,
+      clipBehavior: Clip.none,
+      decoration: BoxDecoration(
+        color: context.isDarkMode ? ChatifyColors.popupColorDark : ChatifyColors.lightGrey,
+        border: Border.all(color: context.isDarkMode ? ChatifyColors.mildNight : ChatifyColors.grey, width: 1),
+        borderRadius: BorderRadius.only(
+          topLeft: Radius.zero,
+          topRight :Radius.circular(isWindows ? 10 : 15),
+          bottomLeft: Radius.circular(isWindows ? 10 : 15),
+          bottomRight:Radius.circular(isWindows ? 10 : 15),
+        ),
+      ),
+      margin: isWebOrWindows ? const EdgeInsets.symmetric(horizontal: 16, vertical: 10) : const EdgeInsets.only(left: 16, right: 16, top: 5, bottom: 5),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Material(
+            color: ChatifyColors.transparent,
+            child: GestureDetector(
+              onTap: () {
+                Navigator.push(context, createPageRoute(ViewContactScreen(user: widget.user)));
+              },
+              child: Padding(
+                padding: const EdgeInsets.only(left: 12, right: 6, top: 6, bottom: 0),
+                child: Stack(
+                  clipBehavior: Clip.none,
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.only(right: 18),
+                      child: Row(
+                        children: [
+                          ClipOval(
+                            child: CachedNetworkImage(
+                              imageUrl: _profileImageUrl ?? '',
+                              width: 42,
+                              height: 42,
+                              fit: BoxFit.cover,
+                              placeholder: (context, url) => Container(width: 42, height: 42, color: ChatifyColors.blackGrey),
+                              errorWidget: (context, url, error) => Container(
+                                width: 42,
+                                height: 42,
+                                color: ChatifyColors.blackGrey,
+                                alignment: Alignment.center,
+                                child: SvgPicture.asset(ChatifyVectors.profile, width: 42, height: 42),
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 14),
+                          Expanded(
+                            child: Text(widget.user.name, maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: ChatifySizes.fontSizeMd, fontWeight: FontWeight.w400)),
+                          ),
+                        ],
+                      ),
+                    ),
+                    if (!widget.hasReply) _buildMessageTail(),
+                  ],
+                ),
+              ),
+            ),
+          ),
+          Align(
+            alignment: Alignment.bottomRight,
+            child: Padding(
+              padding: const EdgeInsets.only(right: 4, bottom: 2),
+              child: MessageMeta(message: widget.message, isWebOrWindows: isWebOrWindows, showCheck: true),
+            ),
+          ),
+          CustomDivider(indent: 0, endIndent: 0, left: 0, right: 0, top: 0, bottom: 0, color: context.isDarkMode ? ChatifyColors.mildNight : ChatifyColors.grey),
+          if (_isCheckingContact)
+            const SizedBox(height: 37)
+          else if (_isContactSaved && widget.user.id != APIs.me.id)
+            SizedBox(
+              width: double.infinity,
+              child: InkWell(
+                onTap: () {
+                  Navigator.push(context, createPageRoute(ChatScreen(user: widget.user)));
+                },
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 7),
+                  child: Center(
+                    child: Text(
+                      'Написать',
+                      style: TextStyle(color: colorsController.getColor(colorsController.selectedColorScheme.value), fontSize: ChatifySizes.fontSizeMd, fontWeight: FontWeight.w400),
+                    ),
+                  ),
+                ),
+              ),
+            )
+          else
+            Row(
+              children: [
+                Expanded(
+                  child: InkWell(
+                    onTap: () {
+                      if (widget.user.id == APIs.me.id || _isContactSaved) {
+                        Navigator.push(context, createPageRoute(ChatScreen(user: widget.user)));
+                      } else {
+                        showInviteContactBottomSheetDialog(context, widget.user);
+                      }
+                    },
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 7),
+                      child: Center(child: Text(widget.user.id == APIs.me.id || _isContactSaved ? 'Написать' : 'Пригласить', style: TextStyle(color: colorsController.getColor(colorsController.selectedColorScheme.value), fontSize: ChatifySizes.fontSizeMd, fontWeight: FontWeight.w400))),
+                    ),
+                  ),
+                ),
+                Container(width: 1, height: 37, color: context.isDarkMode ? ChatifyColors.mildNight : ChatifyColors.grey),
+                Expanded(
+                  child: InkWell(
+                    onTap: () {
+                      showEditNewContactBottomSheetDialog(context, widget.user);
+                    },
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 7),
+                      child: Center(child: Text('Добавить', style: TextStyle(color: colorsController.getColor(colorsController.selectedColorScheme.value), fontSize: ChatifySizes.fontSizeMd, fontWeight: FontWeight.w400))),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+        ],
       ),
     );
   }

@@ -18,6 +18,7 @@ class BotEntity {
   final List<BotCapabilityType> capabilities;
   final bool isActive;
   final bool isVerified;
+  final int usersCount;
 
   const BotEntity({
     required this.id,
@@ -34,5 +35,6 @@ class BotEntity {
     this.capabilities = const [],
     this.isActive = true,
     this.isVerified = false,
+    this.usersCount = 0,
   });
 }

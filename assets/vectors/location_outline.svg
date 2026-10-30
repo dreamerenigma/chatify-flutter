@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!-- Скачано с сайта svg4.ru / Downloaded from svg4.ru -->
+
+<svg
+   width="800"
+   height="800"
+   viewBox="0 0 150 150"
+   version="1.1"
+   id="svg2"
+   sodipodi:docname="location_outline.svg"
+   inkscape:version="1.4.4 (dcaf3e7, 2026-05-05)"
+   xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
+   xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:svg="http://www.w3.org/2000/svg">
+  <defs
+     id="defs2" />
+  <sodipodi:namedview
+     id="namedview2"
+     pagecolor="#ffffff"
+     bordercolor="#000000"
+     borderopacity="0.25"
+     inkscape:showpageshadow="2"
+     inkscape:pageopacity="0.0"
+     inkscape:pagecheckerboard="0"
+     inkscape:deskcolor="#d1d1d1"
+     inkscape:zoom="0.049255371"
+     inkscape:cx="4628.9368"
+     inkscape:cy="-801.943"
+     inkscape:window-width="1920"
+     inkscape:window-height="1009"
+     inkscape:window-x="-8"
+     inkscape:window-y="-8"
+     inkscape:window-maximized="1"
+     inkscape:current-layer="svg2" />
+  <g
+     fill="#494c4e"
+     fill-rule="evenodd"
+     id="g2"
+     transform="matrix(4.1033555,0,0,4.1033555,18.957702,21.533899)"
+     style="fill:#000000;stroke-width:0.66645152;stroke-dasharray:none">
+    <path
+       d="m 13.364777,-0.02526163 c 4.954837,0.1237845 9.383297,4.79471863 9.276839,9.74995893 v 0.06264 c 0,1.6913187 -0.635535,3.6697657 -1.511262,5.1167827 L 20.214536,16.182007 13.373857,25.603459 6.368822,16.096823 5.4530042,14.813927 C 4.5767576,13.368179 3.9847616,11.482909 3.9849404,9.7923493 v -0.06765 C 3.8784827,4.769457 8.4099386,0.09852267 13.364777,-0.02526163 Z m 0.009,-1.94269167 C 7.0322816,-1.8506987 1.9852747,3.3830475 2.0983978,9.7246973 v 0.0664 C 2.098766,11.97433 2.7060247,14.114484 3.852358,15.972554 l 0.9684366,1.353055 7.2664074,10.106569 c 0.628436,0.890122 1.948632,0.890122 2.577069,0 l 7.266406,-10.106569 0.964678,-1.353055 c 1.146111,-1.857708 1.75336,-3.997397 1.753961,-6.1802037 v -0.06765 C 24.762433,3.3830475 19.715432,-1.8506987 13.373857,-1.9679533 Z"
+       id="path1"
+       style="fill:#000000;stroke-width:0.83495;stroke-dasharray:none"
+       sodipodi:nodetypes="ccscccccccccccccccccccc" />
+    <circle
+       style="fill:#000000;stroke:none;stroke-width:1.46464;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:none;paint-order:fill markers stroke"
+       id="path3"
+       cx="13.476531"
+       cy="8.8975706"
+       r="4.9555888" />
+  </g>
+</svg>

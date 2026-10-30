@@ -74,7 +74,7 @@ class _MessageBubbleState extends State<MessageBubble> {
             ? EdgeInsets.symmetric(horizontal: widget.showInnerContainer ? 2 : isWindows ? 10 : 12, vertical: isSender ? 2 : 2)
             : widget.showInnerContainer
               ? EdgeInsets.all(2)
-              : EdgeInsets.only(left: 10, right: 5, top: 10, bottom: isSender ? 3 : 0),
+              : EdgeInsets.only(left: 8, right: 8, top: 10, bottom: isSender ? 3 : 0),
           margin: widget.isWebOrWindows
             ? EdgeInsets.symmetric(horizontal: 16, vertical: isSender ? 10 : 0)
             : widget.showInnerContainer
@@ -116,16 +116,16 @@ class _MessageBubbleState extends State<MessageBubble> {
             ),
             borderRadius: isSender
               ? BorderRadius.only(
-                  topRight: hasReply ? Radius.zero : Radius.circular(isWindows ? 10 : 15),
+                  topRight: hasReply ? Radius.zero : Radius.circular(isWindows ? 10 : 12),
                   topLeft: Radius.zero,
-                  bottomLeft: widget.actions?.isNotEmpty == true ? Radius.zero : Radius.circular(isWindows ? 10 : 15),
-                  bottomRight: widget.actions?.isNotEmpty == true ? Radius.zero : Radius.circular(isWindows ? 10 : 15),
+                  bottomLeft: widget.actions?.isNotEmpty == true ? Radius.zero : Radius.circular(isWindows ? 10 : 12),
+                  bottomRight: widget.actions?.isNotEmpty == true ? Radius.zero : Radius.circular(isWindows ? 10 : 12),
                 )
               : BorderRadius.only(
-                  topLeft: hasReply ? Radius.zero : Radius.circular(isWindows ? 10 : 15),
+                  topLeft: hasReply ? Radius.zero : Radius.circular(isWindows ? 10 : 12),
                   topRight: Radius.zero,
-                  bottomLeft: widget.actions?.isNotEmpty == true ? Radius.zero : Radius.circular(isWindows ? 10 : 15),
-                  bottomRight: widget.actions?.isNotEmpty == true ? Radius.zero : Radius.circular(isWindows ? 10 : 15),
+                  bottomLeft: widget.actions?.isNotEmpty == true ? Radius.zero : Radius.circular(isWindows ? 10 : 12),
+                  bottomRight: widget.actions?.isNotEmpty == true ? Radius.zero : Radius.circular(isWindows ? 10 : 12),
             ),
             boxShadow: hasReply
               ? const []

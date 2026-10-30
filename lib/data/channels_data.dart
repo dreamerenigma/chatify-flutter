@@ -26,6 +26,7 @@ final List<ChannelModel> channels = [
       mentions: [],
       reactions: {},
       deletedAt: null,
+      mediaPaths: [],
     ),
   ),
   ChannelModel(
@@ -50,6 +51,7 @@ final List<ChannelModel> channels = [
       mentions: [],
       reactions: {},
       deletedAt: null,
+      mediaPaths: [],
     ),
   ),
   ChannelModel(
@@ -74,6 +76,7 @@ final List<ChannelModel> channels = [
       mentions: [],
       reactions: {},
       deletedAt: null,
+      mediaPaths: [],
     ),
   ),
   ChannelModel(
@@ -98,6 +101,7 @@ final List<ChannelModel> channels = [
       mentions: [],
       reactions: {},
       deletedAt: null,
+      mediaPaths: [],
     ),
   ),
   ChannelModel(
@@ -122,6 +126,7 @@ final List<ChannelModel> channels = [
       mentions: [],
       reactions: {},
       deletedAt: null,
+      mediaPaths: [],
     ),
   ),
   ChannelModel(
@@ -146,6 +151,7 @@ final List<ChannelModel> channels = [
       mentions: [],
       reactions: {},
       deletedAt: null,
+      mediaPaths: [],
     ),
   ),
   ChannelModel(
@@ -170,6 +176,7 @@ final List<ChannelModel> channels = [
       mentions: [],
       reactions: {},
       deletedAt: null,
+      mediaPaths: [],
     ),
   ),
   ChannelModel(
@@ -194,6 +201,7 @@ final List<ChannelModel> channels = [
       mentions: [],
       reactions: {},
       deletedAt: null,
+      mediaPaths: [],
     ),
   ),
   ChannelModel(
@@ -218,6 +226,7 @@ final List<ChannelModel> channels = [
       mentions: [],
       reactions: {},
       deletedAt: null,
+      mediaPaths: [],
     ),
   ),
   ChannelModel(
@@ -242,6 +251,7 @@ final List<ChannelModel> channels = [
       mentions: [],
       reactions: {},
       deletedAt: null,
+      mediaPaths: [],
     ),
   ),
   ChannelModel(
@@ -266,6 +276,7 @@ final List<ChannelModel> channels = [
       mentions: [],
       reactions: {},
       deletedAt: null,
+      mediaPaths: [],
     ),
   ),
   ChannelModel(
@@ -290,6 +301,7 @@ final List<ChannelModel> channels = [
       mentions: [],
       reactions: {},
       deletedAt: null,
+      mediaPaths: [],
     ),
   ),
   ChannelModel(
@@ -314,6 +326,7 @@ final List<ChannelModel> channels = [
       mentions: [],
       reactions: {},
       deletedAt: null,
+      mediaPaths: [],
     ),
   ),
   ChannelModel(
@@ -338,6 +351,7 @@ final List<ChannelModel> channels = [
       mentions: [],
       reactions: {},
       deletedAt: null,
+      mediaPaths: [],
     ),
   ),
 ];

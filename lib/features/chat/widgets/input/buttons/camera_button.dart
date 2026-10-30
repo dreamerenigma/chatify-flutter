@@ -1,6 +1,8 @@
 import 'dart:io';
+import 'package:chatify/utils/constants/app_vectors.dart';
 import 'package:flutter/material.dart';
-import '../../../../../domain/entities/chat_target.dart';
+import 'package:flutter_svg/flutter_svg.dart';
+import '../../../../../domain/targets/chat_target.dart';
 import '../../../../../routes/custom_page_route.dart';
 import '../../../../../utils/constants/app_colors.dart';
 import '../../../../updates/widgets/images/camera_screen.dart';
@@ -28,7 +30,12 @@ class CameraButtonState extends State<CameraButton> {
       onPressed: () async {
         Navigator.push(context, createPageRoute(CameraScreen(chatTarget: widget.chatTarget)));
       },
-      icon: Icon(Icons.camera_alt_outlined, color: ChatifyColors.textSecondary, size: 25),
+      padding: EdgeInsets.zero,
+      constraints: const BoxConstraints(minWidth: 42, minHeight: 42),
+      visualDensity: VisualDensity.compact,
+      splashRadius: 23,
+      style: IconButton.styleFrom(shape: const CircleBorder(), tapTargetSize: MaterialTapTargetSize.shrinkWrap),
+      icon: SvgPicture.asset(ChatifyVectors.cameraOutline, width: 25, height: 25, colorFilter: ColorFilter.mode(ChatifyColors.textSecondary, BlendMode.srcIn)),
     );
   }
 }

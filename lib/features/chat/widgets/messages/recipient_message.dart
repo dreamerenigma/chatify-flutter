@@ -8,6 +8,7 @@ import 'package:chatify/features/chat/widgets/dialogs/edit_new_contact_bottom_sh
 import 'package:chatify/features/chat/widgets/messages/voice_record_message.dart';
 import 'package:chatify/utils/constants/app_sizes.dart';
 import 'package:chatify/utils/platforms/platform_utils.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
@@ -34,6 +35,7 @@ import '../../screens/view_contact_screen.dart';
 import '../cards/event_message_card.dart';
 import '../dialogs/call_modal_bottom_sheet.dart';
 import '../dialogs/event_info_bottom_sheet_dialog.dart';
+import '../dialogs/invite_contact_bottom_sheet_dialog.dart';
 import 'call_message.dart';
 import 'message_bubble.dart';
 import '../buttons/emoji_hover_button.dart';
@@ -81,6 +83,8 @@ class RecipientMessageState extends State<RecipientMessage> {
   bool isDialogVisible = false;
   bool _videoHasStarted = false;
   bool _isLoadingProfileImage = false;
+  bool _isContactSaved = false;
+  bool _isCheckingContact = true;
   String? _profileImageUrl;
   int _videoPosition = 0;
   Timer? hoverTimer;
@@ -112,6 +116,7 @@ class RecipientMessageState extends State<RecipientMessage> {
   @override
   void initState() {
     super.initState();
+    _checkContactExists();
     _loadProfileImage();
   }
 
@@ -190,6 +195,25 @@ class RecipientMessageState extends State<RecipientMessage> {
       _videoHasStarted = true;
       _videoPosition = 0;
     });
+  }
+
+  Future<void> _checkContactExists() async {
+    try {
+      final doc = await FirebaseFirestore.instance.collection('Users').doc(APIs.me.id).collection('my_user').doc(widget.user.id).get();
+
+      if (!mounted) return;
+
+      setState(() {
+        _isContactSaved = doc.exists;
+        _isCheckingContact = false;
+      });
+    } catch (e) {
+      if (!mounted) return;
+
+      setState(() {
+        _isCheckingContact = false;
+      });
+    }
   }
 
   Future<void> _handleMentionTap(String userId) async {
@@ -544,6 +568,7 @@ class RecipientMessageState extends State<RecipientMessage> {
       case MessageType.audio:
         bottomOffset = 0;
         break;
+      case MessageType.image:
       case MessageType.voice:
       case MessageType.document:
         bottomOffset = -3;
@@ -620,9 +645,10 @@ class RecipientMessageState extends State<RecipientMessage> {
                             isDownloading = false;
                           });
                         },
-                        imageUrls: widget.messages.where((m) => m.type == MessageType.image).map((m) => m.msg.trim()).toList(),
+                        imageUrls: widget.message.mediaPaths.isNotEmpty ? widget.message.mediaPaths : [widget.message.msg.trim()],
                         onVideoPositionChanged: _updateVideoPosition,
                         onVideoStarted: _onVideoStarted,
+                        mediaPaths: widget.message.mediaPaths,
                       ),
                       Padding(
                         padding: const EdgeInsets.only(left: 6, right: 10, top: 6, bottom: 0),
@@ -667,9 +693,10 @@ class RecipientMessageState extends State<RecipientMessage> {
                         isDownloading = false;
                       });
                     },
-                    imageUrls: widget.messages.where((m) => m.type == MessageType.image).map((m) => m.msg.trim()).toList(),
+                    imageUrls: widget.message.mediaPaths.isNotEmpty ? widget.message.mediaPaths : [widget.message.msg.trim()],
                     onVideoPositionChanged: _updateVideoPosition,
                     onVideoStarted: _onVideoStarted,
+                    mediaPaths: widget.message.mediaPaths,
                   ),
                   Positioned(
                     bottom: bottomOffset,
@@ -689,7 +716,7 @@ class RecipientMessageState extends State<RecipientMessage> {
             if (isVideo)
               Positioned(
                 left: 25,
-                bottom: 12,
+                bottom: 10,
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.center,
@@ -698,7 +725,7 @@ class RecipientMessageState extends State<RecipientMessage> {
                     const SizedBox(width: 4),
                     Text(
                       Formatter.formatDurationVideo(_videoHasStarted ? _videoPosition : widget.message.videoDuration),
-                      style: TextStyle(color: context.isDarkMode ? ChatifyColors.buttonDisabled : ChatifyColors.darkGrey, fontSize: ChatifySizes.fontSizeLm, fontWeight: FontWeight.w600, letterSpacing: 1),
+                      style: TextStyle(color: context.isDarkMode ? ChatifyColors.buttonDisabled : ChatifyColors.darkGrey, fontSize: ChatifySizes.fontSizeLm, fontWeight: FontWeight.w400),
                     ),
                   ],
                 ),
@@ -795,47 +822,61 @@ class RecipientMessageState extends State<RecipientMessage> {
             borderRadius: const BorderRadius.all(Radius.circular(15)),
           ),
           margin: isWebOrWindows ? EdgeInsets.symmetric(horizontal: 16, vertical: 10) : EdgeInsets.only(left: 16, right: 16, top: 5, bottom: 5),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+          child: Stack(
             children: [
-              Padding(
-                padding: const EdgeInsets.all(2),
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(12),
-                  child: Image.network(
-                    mapUrl,
-                    width: double.infinity,
-                    height: 150,
-                    fit: BoxFit.cover,
-                    errorBuilder: (context, error, stackTrace) {
-                      log('Ошибка загрузки карты: $error');
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.all(2),
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(12),
+                      child: Image.network(
+                        mapUrl,
+                        width: double.infinity,
+                        height: 150,
+                        fit: BoxFit.cover,
+                        errorBuilder: (context, error, stackTrace) {
+                          log('Ошибка загрузки карты: $error');
 
-                      return ClipRRect(
-                        borderRadius: BorderRadius.circular(12),
-                        child: Container(
-                          width: double.infinity,
-                          height: 150,
-                          color: ChatifyColors.black.withValues(alpha: 0.2),
-                          child: Center(child: Icon(Icons.map_outlined, size: 36, color: ChatifyColors.darkGrey)),
-                        ),
-                      );
-                    },
-                  ),
-                ),
-              ),
-              Padding(
-                padding: const EdgeInsets.all(12),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(address, maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: ChatifySizes.fontSizeMd, fontWeight: FontWeight.w600)),
-                    if (subtitle.isNotEmpty) ...[
-                      Text(
-                        subtitle,
-                        maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: ChatifyColors.softGrey.withValues(alpha: 0.7), fontSize: 13, fontWeight: FontWeight.w400),
+                          return ClipRRect(
+                            borderRadius: BorderRadius.circular(12),
+                            child: Container(
+                              width: double.infinity,
+                              height: 150,
+                              color: ChatifyColors.black.withValues(alpha: 0.2),
+                              child: Center(child: Icon(Icons.map_outlined, size: 36, color: ChatifyColors.darkGrey)),
+                            ),
+                          );
+                        },
                       ),
-                    ],
-                  ],
+                    ),
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.only(left: 12, right: 12, top: 4, bottom: 22),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(address, maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: ChatifySizes.fontSizeMd, fontWeight: FontWeight.w600)),
+                        if (subtitle.isNotEmpty) ...[
+                          Text(
+                            subtitle,
+                            maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: ChatifyColors.softGrey.withValues(alpha: 0.7), fontSize: 13, fontWeight: FontWeight.w400),
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+              Positioned(
+                bottom: 0,
+                right: 4,
+                child: MessageMeta(
+                  message: widget.message,
+                  isWebOrWindows: isWebOrWindows,
+                  showCheck: true,
+                  isUploading: isUploading && (widget.message.type == MessageType.image || widget.message.type == MessageType.gif),
                 ),
               ),
             ],
@@ -916,33 +957,60 @@ class RecipientMessageState extends State<RecipientMessage> {
             ),
           ),
           CustomDivider(indent: 0, endIndent: 0, left: 0, right: 0, top: 0, bottom: 0, color: context.isDarkMode ? ChatifyColors.greenMessageDivider : ChatifyColors.messageBubbleRecipientBorder),
-          Row(
-            children: [
-              Expanded(
-                child: InkWell(
-                  onTap: () {
-                    Navigator.push(context, createPageRoute(ChatScreen(user: widget.user)));
-                  },
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 7),
-                    child: Center(child: Text('Написать', style: TextStyle(color: colorsController.getColor(colorsController.selectedColorScheme.value), fontSize: ChatifySizes.fontSizeMd, fontWeight: FontWeight.w400))),
+          if (_isCheckingContact)
+            const SizedBox(height: 37)
+          else if (_isContactSaved && widget.user.id != APIs.me.id)
+            SizedBox(
+              width: double.infinity,
+              child: InkWell(
+                onTap: () {
+                  Navigator.push(context, createPageRoute(ChatScreen(user: widget.user)));
+                },
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 7),
+                  child: Center(
+                    child: Text(
+                      'Написать',
+                      style: TextStyle(color: colorsController.getColor(colorsController.selectedColorScheme.value), fontSize: ChatifySizes.fontSizeMd, fontWeight: FontWeight.w400),
+                    ),
                   ),
                 ),
               ),
-              Container(width: 1, height: 37, color: context.isDarkMode ? ChatifyColors.greenMessageDivider : ChatifyColors.messageBubbleRecipientBorder),
-              Expanded(
-                child: InkWell(
-                  onTap: () {
-                    showEditNewContactBottomSheetDialog(context, widget.user);
-                  },
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 7),
-                    child: Center(child: Text('Добавить', style: TextStyle(color: colorsController.getColor(colorsController.selectedColorScheme.value), fontSize: ChatifySizes.fontSizeMd, fontWeight: FontWeight.w400))),
+            )
+          else
+            Row(
+              children: [
+                Expanded(
+                  child: InkWell(
+                    onTap: () {
+                      if (widget.user.id == APIs.me.id || _isContactSaved) {
+                        Navigator.push(context, createPageRoute(ChatScreen(user: widget.user)));
+                      } else {
+                        showInviteContactBottomSheetDialog(context, widget.user);
+                      }
+                    },
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 7),
+                      child: Center(
+                        child: Text(widget.user.id == APIs.me.id || _isContactSaved ? 'Написать' : 'Пригласить', style: TextStyle(color: colorsController.getColor(colorsController.selectedColorScheme.value), fontSize: ChatifySizes.fontSizeMd, fontWeight: FontWeight.w400)),
+                      ),
+                    ),
                   ),
                 ),
-              ),
-            ],
-          ),
+                Container(width: 1, height: 37, color: context.isDarkMode ? ChatifyColors.greenMessageDivider : ChatifyColors.messageBubbleRecipientBorder),
+                Expanded(
+                  child: InkWell(
+                    onTap: () {
+                      showEditNewContactBottomSheetDialog(context, widget.user);
+                    },
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 7),
+                      child: Center(child: Text('Добавить', style: TextStyle(color: colorsController.getColor(colorsController.selectedColorScheme.value), fontSize: ChatifySizes.fontSizeMd, fontWeight: FontWeight.w400))),
+                    ),
+                  ),
+                ),
+              ],
+            ),
         ],
       ),
     );

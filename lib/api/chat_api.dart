@@ -7,6 +7,7 @@ import 'package:firebase_storage/firebase_storage.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:get/get_core/src/get_main.dart';
 import 'package:get/get_instance/src/extension_instance.dart';
+import 'package:pdfx/pdfx.dart';
 import '../core/enums/call_status_type.dart';
 import '../core/enums/call_type.dart';
 import '../core/enums/message_type.dart';
@@ -47,7 +48,7 @@ class ChatApi {
     return firestore.collection('Chats/${getConversationId(user.id)}/messages/').orderBy('sent', descending: true).snapshots();
   }
 
-  /// -- Sending message.
+  /// -- Send message.
   static Future<void> sendMessage(
     UserModel chatUser,
     String msg,
@@ -62,6 +63,7 @@ class ChatApi {
     int? documentPagesCount,
     List<MentionDataModel>? mentions,
     LocationModel? location,
+    List<String>? mediaPaths,
   }) async {
     try {
       final now = Timestamp.now();
@@ -88,6 +90,7 @@ class ChatApi {
         id: messageId,
         mentions: mentions ?? [],
         location: location,
+        mediaPaths: mediaPaths ?? [],
       );
 
       final ref = firestore.collection('Chats').doc(conversationId).collection('messages').doc(messageId);
@@ -281,7 +284,15 @@ class ChatApi {
   }
 
   /// -- Send voice message.
-  static Future<String> sendVoiceMessage(UserModel chatUser, String localPath, {String? fileName, String? fileSize, int? audioDuration, String? replyToMessageId}) async {
+  static Future<String> sendVoiceMessage(
+    UserModel chatUser,
+    String localPath, {
+    String? fileName,
+    String? fileSize,
+    int? audioDuration,
+    String? replyToMessageId,
+    List<double>? waveform,
+    }) async {
     try {
       final now = Timestamp.now();
       final messageId = DateTime.now().millisecondsSinceEpoch.toString();
@@ -321,9 +332,16 @@ class ChatApi {
         mentions: [],
         reactions: {},
         deletedAt: null,
+        waveform: waveform ?? const [],
+        mediaPaths: [],
       );
 
+      log('🎙️ Waveform before save: ${message.waveform.length} samples');
+
       final data = message.toJson();
+
+      log('🎙️ Waveform in JSON: ${data['waveform']}');
+
       final ref = firestore.collection('Chats').doc(conversationId).collection('messages').doc(messageId);
 
       await ref.set(data);
@@ -378,6 +396,7 @@ class ChatApi {
         mentions: [],
         reactions: {},
         deletedAt: null,
+        mediaPaths: [],
       );
 
       final data = message.toJson();
@@ -495,6 +514,39 @@ class ChatApi {
     }
   }
 
+  static Future<void> sendChatImages(UserModel chatUser, List<File> files, {String? caption, String? replyToMessageId}) async {
+    if (files.isEmpty) return;
+
+    final chatId = getConversationId(chatUser.id);
+    final timestamp = DateTime.now().millisecondsSinceEpoch;
+
+    try {
+      final uploadTasks = files.asMap().entries.map((entry) async {
+        final index = entry.key;
+        final file = entry.value;
+        final ext = file.path.split('.').last.toLowerCase();
+        final fileName = '${timestamp}_$index.$ext';
+        final path = 'Chats/$chatId/messages/images/$fileName';
+
+        return await mediaService.uploadFile(file: file, path: path);
+      });
+
+      final uploadedPaths = await Future.wait(uploadTasks);
+
+      if (uploadedPaths.any((path) => path == null)) {
+        log('SEND IMAGE ALBUM: one or more uploads failed');
+        return;
+      }
+
+      final paths = uploadedPaths.cast<String>();
+
+      await sendMessage(chatUser, paths.first, MessageType.image, caption: caption, replyToMessageId: replyToMessageId, mediaPaths: paths);
+    } catch (e, st) {
+      log('SEND IMAGE ALBUM: error = $e');
+      log('SEND IMAGE ALBUM: stack = $st');
+    }
+  }
+
   /// -- Send chat video.
   static Future<bool> sendChatVideo(UserModel chatUser, File file, {String? fileName, String? fileSize, int? videoDuration, String? replyToMessageId}) async {
     final ext = file.path.split('.').last.toLowerCase();
@@ -561,7 +613,7 @@ class ChatApi {
   /// -- Send chat audio.
   static Future<void> sendChatAudio(UserModel chatUser, File file, String fileName, {int? audioDuration, String? replyToMessageId}) async {
     final chatId = getConversationId(chatUser.id);
-    final path = 'Chats/$chatId/messages/audio/$fileName';
+    final path = YandexDiskPaths.messageAudio(chatId, fileName);
 
     try {
       log('SEND AUDIO: audioDuration = $audioDuration');
@@ -592,8 +644,22 @@ class ChatApi {
 
     try {
       final fileSize = await file.length();
+      int? documentPagesCount;
 
-      log('SEND DOCUMENT: file size = $fileSize bytes');
+      if (ext == 'pdf') {
+        PdfDocument? document;
+
+        try {
+          document = await PdfDocument.openFile(file.path);
+          documentPagesCount = document.pagesCount;
+
+          log('SEND DOCUMENT: pages = $documentPagesCount');
+        } catch (e) {
+          log('SEND DOCUMENT: failed to read PDF pages: $e');
+        } finally {
+          await document?.close();
+        }
+      }
 
       final documentPath = await mediaService.uploadFile(file: file, path: path);
 
@@ -602,7 +668,15 @@ class ChatApi {
         return;
       }
 
-      await sendMessage(chatUser, documentPath, MessageType.document, fileName: file.path.split('/').last, fileSize: fileSize.toString(), replyToMessageId: replyToMessageId);
+      await sendMessage(
+        chatUser,
+        documentPath,
+        MessageType.document,
+        fileName: file.path.split('/').last,
+        fileSize: fileSize.toString(),
+        documentPagesCount: documentPagesCount,
+        replyToMessageId: replyToMessageId,
+      );
 
       log('SEND DOCUMENT: uploaded successfully');
     } catch (e, st) {
@@ -719,15 +793,17 @@ class ChatApi {
 
   /// -- Send chat sticker.
   static Future<void> sendChatSticker(UserModel chatUser, String stickerPath, {String? replyToMessageId}) async {
-    if (stickerPath.trim().isEmpty) {
+    final path = stickerPath.trim();
+
+    if (path.isEmpty) {
       log('SEND STICKER: path is empty');
       return;
     }
 
     try {
-      await sendMessage(chatUser, stickerPath, MessageType.sticker, replyToMessageId: replyToMessageId);
+      await sendMessage(chatUser, path, MessageType.sticker, replyToMessageId: replyToMessageId);
 
-      log('SEND STICKER: message sent');
+      log('SEND STICKER: message sent, path=$path');
     } catch (e, st) {
       log('SEND STICKER: error = $e');
       log('SEND STICKER: stack = $st');
@@ -741,6 +817,8 @@ class ChatApi {
 
   /// -- Delete message.
   static Future<void> deleteMessage(MessageModel message, {bool deleteForEveryone = false}) async {
+    log('[DeleteMessage] CALLED: ''id=${message.id}, ''type=${message.type}, ''deleteForEveryone=$deleteForEveryone');
+
     final currentUid = user.uid;
     final otherUserId = message.fromId == currentUid ? message.toId : message.fromId;
     final conversationId = getConversationId(otherUserId);
@@ -754,20 +832,26 @@ class ChatApi {
       }
 
       if (deleteForEveryone) {
+        log('[DeleteMessage] Branch: delete for everyone');
+
         if (message.fromId != currentUid) {
           throw Exception('Only sender can delete message for everyone');
         }
 
+        await _deleteMessageMedia(message);
         await docRef.update({'deletedForEveryone': true});
-
         return;
       }
 
       if (message.fromId == currentUid) {
+        log('[DeleteMessage] Branch: sender deletes own message locally');
+        await _deleteMessageMedia(message);
+        log('[DeleteMessage] Media deleted');
         await docRef.delete();
         return;
       }
 
+      log('[DeleteMessage] Branch: recipient hides message locally');
       await docRef.update({'deletedBy': FieldValue.arrayUnion([currentUid])});
     } catch (e, stackTrace) {
       log('$stackTrace');
@@ -775,8 +859,70 @@ class ChatApi {
     }
   }
 
+
+  /// -- Delete message media.
+  static Future<void> _deleteMessageMedia(MessageModel message) async {
+    if (message.type == MessageType.sticker) {
+      log('[MediaDelete] Skipped sticker file deletion: ''messageId=${message.id}');
+      return;
+    }
+
+    const mediaTypes = {
+      MessageType.image,
+      MessageType.gif,
+      MessageType.video,
+      MessageType.videoMessage,
+      MessageType.audio,
+      MessageType.voice,
+      MessageType.document,
+    };
+
+    if (!mediaTypes.contains(message.type)) {
+      log('[MediaDelete] Skipped: unsupported type=${message.type}');
+      return;
+    }
+
+    log('[MediaDelete] Started: ''messageId=${message.id}, ''type=${message.type}, ''value=${message.msg}');
+
+    log('[MediaPath] Raw value: ${message.msg}');
+
+    final path = _extractYandexDiskPath(message.msg);
+
+    if (path == null) {
+      log('[MediaDelete] ERROR: cannot extract relative path. ''messageId=${message.id}, type=${message.type}');
+      throw Exception('Cannot extract Yandex Disk path from message ${message.id}');
+    }
+
+    try {
+      await mediaService.delete(path);
+      log('[MediaDelete] Server deletion request completed: path=$path');
+    } catch (e, stackTrace) {
+      log('[MediaDelete] ERROR deleting path=$path: $e\n$stackTrace');
+      rethrow;
+    }
+  }
+
+  /// -- Extracts the relative path from a stored message value.
+  static String? _extractYandexDiskPath(String value) {
+    final uri = Uri.tryParse(value);
+
+    if (uri != null && uri.hasScheme) {
+      return null;
+    }
+
+    final path = value.trim();
+
+    if (path.isEmpty || path.startsWith('/') || path.contains('..') || path.contains('\\')) {
+      return null;
+    }
+
+    return path;
+  }
+
   /// -- Delete message document.
   static Future<bool> deleteMessageDocument(MessageModel message) async {
+    log('[DeleteMessageDocument] CALLED: id=${message.id}');
+
     final currentUid = APIs.user.uid;
 
     final otherUserId = message.fromId == currentUid ? message.toId : message.fromId;
@@ -784,22 +930,28 @@ class ChatApi {
     final docRef = firestore.collection('Chats').doc(conversationId).collection('messages').doc(message.id);
 
     try {
+      log('[DeleteMessageDocument] Started: messageId=${message.id}');
+
       final before = await docRef.get();
 
       if (!before.exists) {
+        log('[DeleteMessageDocument] Message not found: ${message.id}');
         return false;
       }
 
+      await _deleteMessageMedia(message);
+
+      log('[DeleteMessageDocument] Deleting Firestore document: ${message.id}');
       await docRef.delete();
 
       final after = await docRef.get();
+      final deleted = !after.exists;
 
-      if (!after.exists) {
-        return true;
-      }
+      log('[DeleteMessageDocument] Finished: ''messageId=${message.id}, deleted=$deleted');
 
-      return false;
-    } catch (e) {
+      return deleted;
+    } catch (e, stackTrace) {
+      log('[DeleteMessageDocument] ERROR: ''messageId=${message.id}, error=$e\n$stackTrace');
       return false;
     }
   }
@@ -957,6 +1109,7 @@ class ChatApi {
       mentions: [],
       reactions: {},
       deletedAt: null,
+      mediaPaths: [],
     );
 
     final messageRef = firestore.collection('Chats').doc(conversationId).collection('messages').doc(messageId);
@@ -1046,6 +1199,7 @@ class ChatApi {
       mentions: [],
       reactions: {},
       deletedAt: null,
+      mediaPaths: [],
     );
 
     final messageRef = firestore.collection('Chats').doc(conversationId).collection('messages').doc(messageId);

@@ -1,19 +1,19 @@
 import 'package:chatify/utils/constants/app_sizes.dart';
-import 'package:chatify/utils/constants/app_vectors.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
 import '../../../utils/constants/app_colors.dart';
-import '../../personalization/widgets/dialogs/light_dialog.dart';
 
 class BotImageViewerScreen extends StatefulWidget {
   final String imageAsset;
   final String title;
+  final Color containerColor;
 
   const BotImageViewerScreen({
     super.key,
     required this.imageAsset,
     required this.title,
+    required this.containerColor,
   });
 
   @override
@@ -77,9 +77,9 @@ class _BotImageViewerScreenState extends State<BotImageViewerScreen> {
               aspectRatio: 1,
               child: Container(
                 width: double.infinity,
-                color: colorsController.getColor(colorsController.selectedColorScheme.value),
+                color: widget.containerColor,
                 alignment: Alignment.center,
-                child: SvgPicture.asset(ChatifyVectors.appLogoLight, width: 250, height: 250, colorFilter: const ColorFilter.mode(ChatifyColors.black, BlendMode.srcIn)),
+                child: SvgPicture.asset(widget.imageAsset, width: 250, height: 250, colorFilter: const ColorFilter.mode(ChatifyColors.black, BlendMode.srcIn)),
               ),
             ),
           ),

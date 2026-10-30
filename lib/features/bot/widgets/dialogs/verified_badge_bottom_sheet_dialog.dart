@@ -7,7 +7,7 @@ import '../../../../utils/constants/app_sizes.dart';
 import '../../../../utils/constants/app_vectors.dart';
 import '../../../personalization/widgets/dialogs/light_dialog.dart';
 
-void showVerifiedBadeBottomSheetDialog(BuildContext context) {
+void showVerifiedBadgeBottomSheetDialog(BuildContext context) {
   showModalBottomSheet(
     context: context,
     isScrollControlled: true,

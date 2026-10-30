@@ -37,6 +37,7 @@ class ChatifyVectors {
   static const String statusFilled = "assets/vectors/status_filled.svg";
   static const String archive = "assets/vectors/archive.svg";
   static const String profile = "assets/vectors/profile.svg";
+  static const String profileRectangle = "assets/vectors/profile_rectangle.svg";
   static const String favorite = "assets/vectors/favorite.svg";
   static const String logo = "assets/vectors/logo.svg";
   static const String googlePhoto = "assets/vectors/google_photo.svg";
@@ -72,6 +73,7 @@ class ChatifyVectors {
   static const String autumnLeaf2 = "assets/vectors/autumn_leaf_2.svg";
   static const String geolocation = "assets/vectors/geolocation.svg";
   static const String location = "assets/vectors/location.svg";
+  static const String locationOutline = "assets/vectors/location_outline.svg";
   static const String message = "assets/vectors/message.svg";
   static const String messageFilled = "assets/vectors/message_filled.svg";
   static const String messageOutline = "assets/vectors/message_outline.svg";
@@ -209,6 +211,7 @@ class ChatifyVectors {
   static const String basketball = "assets/vectors/basketball.svg";
   static const String exitRight = "assets/vectors/exit_right.svg";
   static const String camera = "assets/vectors/camera.svg";
+  static const String cameraOutline = "assets/vectors/camera_outline.svg";
   static const String cameraFilled = "assets/vectors/camera_filled.svg";
   static const String list = "assets/vectors/list.svg";
   static const String imagePlus = "assets/vectors/image_plus.svg";
@@ -340,6 +343,8 @@ class ChatifyVectors {
   static const String labTest = "assets/vectors/lab_test.svg";
   static const String upload = "assets/vectors/upload.svg";
   static const String bot = "assets/vectors/bot.svg";
+  static const String masterBot = "assets/vectors/master_bot.svg";
+  static const String search = "assets/vectors/search.svg";
 
   /// -- Flags Country
   static const String abw = '${pathFlags}abw$format';

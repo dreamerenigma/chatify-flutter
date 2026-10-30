@@ -54,6 +54,14 @@ class _SenderVideoMessageState extends State<SenderVideoMessage> {
     super.dispose();
   }
 
+  @override
+  void didUpdateWidget(covariant SenderVideoMessage oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.isExpanded != widget.isExpanded) {
+      _updateVideoVolume();
+    }
+  }
+
   Future<void> _initializeVideo() async {
     try {
       final path = widget.message.msg;
@@ -168,6 +176,8 @@ class _SenderVideoMessageState extends State<SenderVideoMessage> {
     setState(() {
       isVideoPlaying = true;
     });
+
+    widget.onExpandedChanged(true);
   }
 
   @override
@@ -179,55 +189,56 @@ class _SenderVideoMessageState extends State<SenderVideoMessage> {
     final controller = _videoController;
 
     if (controller == null || !controller.value.isInitialized) {
-      return Container(
-        width: 195,
-        height: 195,
-        decoration: BoxDecoration(shape: BoxShape.circle, color: context.isDarkMode ? ChatifyColors.popupColorDark : ChatifyColors.blueMessageLight),
+      return Padding(
+        padding: const EdgeInsets.only(left: 12),
+        child: Container(
+          width: widget.isExpanded ? 260 : 195,
+          height: widget.isExpanded ? 260 : 195,
+          decoration: BoxDecoration(shape: BoxShape.circle, color: context.isDarkMode ? ChatifyColors.popupColorDark : ChatifyColors.blueMessageLight),
+        ),
       );
     }
 
-    return GestureDetector(
+    return VideoCircleMessage(
+      message: widget.message,
+      isSender: true,
+      user: APIs.me,
+      controller: controller,
+      progress: videoProgress,
+      isPlaying: isVideoPlaying,
+      isFrontCamera: isFrontCamera,
       onTap: _playVideo,
-      child: VideoCircleMessage(
-        message: widget.message,
-        isSender: true,
-        user: APIs.me,
-        controller: controller,
-        progress: videoProgress,
-        isPlaying: isVideoPlaying,
-        isFrontCamera: isFrontCamera,
-        onTap: _playVideo,
-        isExpanded: widget.isExpanded,
-        backgroundColor: context.isDarkMode ? ChatifyColors.popupColorDark : ChatifyColors.blueMessageLight,
-      ),
+      isExpanded: widget.isExpanded,
+      backgroundColor: context.isDarkMode ? ChatifyColors.popupColorDark : ChatifyColors.blueMessageLight,
     );
   }
 
   Widget _buildMessageContent() {
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.end,
-      children: [
-        Row(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.center,
-          children: [
-            Padding(padding: const EdgeInsets.only(left: 10), child: _buildVideoCircleMessage()),
-            const SizedBox(width: 8),
-            if (!Platform.isWindows)
-              _buildCameraButton(),
-          ],
-        ),
-        const SizedBox(height: 4),
-        Padding(
-          padding: const EdgeInsets.only(left: 10),
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
-            decoration: BoxDecoration(color: context.isDarkMode ? ChatifyColors.popupColorDark : ChatifyColors.blueMessageLight, borderRadius: BorderRadius.circular(25)),
-            child: MessageMeta(message: widget.message, isWebOrWindows: Platform.isWindows, showCheck: true, isSender: true, fitContent: true),
+    return Padding(
+      padding: const EdgeInsets.only(left: 10),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              _buildVideoCircleMessage(),
+              const SizedBox(height: 4),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+                decoration: BoxDecoration(color: context.isDarkMode ? ChatifyColors.popupColorDark : ChatifyColors.blueMessageLight, borderRadius: BorderRadius.circular(25)),
+                child: MessageMeta(message: widget.message, isWebOrWindows: Platform.isWindows, showCheck: false, isSender: true, fitContent: true),
+              ),
+            ],
           ),
-        ),
-      ],
+          if (!Platform.isWindows) ...[
+            const SizedBox(width: 16),
+            SizedBox(height: 195, child: Center(child: _buildCameraButton())),
+          ],
+        ],
+      ),
     );
   }
 
@@ -236,24 +247,27 @@ class _SenderVideoMessageState extends State<SenderVideoMessage> {
 
     return Opacity(
       opacity: 1.0 - progress,
-      child: Container(
-        width: 35,
-        height: 35,
-        decoration: BoxDecoration(
-          color: context.isDarkMode ? ChatifyColors.softNight.withAlpha((0.7 * 255).toInt()) : ChatifyColors.buttonGrey.withAlpha((0.7 * 255).toInt()),
-          borderRadius: BorderRadius.circular(30),
-        ),
-        child: IconButton(
-          padding: EdgeInsets.zero,
-          icon: SvgPicture.asset(
-            ChatifyVectors.cameraFilled,
-            width: 18,
-            height: 18,
-            colorFilter: const ColorFilter.mode(ChatifyColors.white, BlendMode.srcIn),
+      child: Padding(
+        padding: const EdgeInsets.only(top: 20),
+        child: Container(
+          width: 35,
+          height: 35,
+          decoration: BoxDecoration(
+            color: context.isDarkMode ? ChatifyColors.softNight.withAlpha((0.7 * 255).toInt()) : ChatifyColors.buttonGrey.withAlpha((0.7 * 255).toInt()),
+            borderRadius: BorderRadius.circular(30),
           ),
-          onPressed: () {
-            Navigator.push(context, createPageRoute(const VideoMessageScreen()));
-          },
+          child: IconButton(
+            padding: EdgeInsets.zero,
+            icon: SvgPicture.asset(
+              ChatifyVectors.cameraFilled,
+              width: 18,
+              height: 18,
+              colorFilter: const ColorFilter.mode(ChatifyColors.white, BlendMode.srcIn),
+            ),
+            onPressed: () {
+              Navigator.push(context, createPageRoute(const VideoMessageScreen()));
+            },
+          ),
         ),
       ),
     );

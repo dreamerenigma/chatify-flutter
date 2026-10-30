@@ -32,7 +32,7 @@ class FullScreenVideoAppBarState extends State<FullScreenVideoAppBar> {
             backgroundColor: context.isDarkMode ? ChatifyColors.deepNight : ChatifyColors.lightGrey,
             leading: _buildIconButton(
               context: context,
-              icon: Icon(Icons.arrow_back, color: ChatifyColors.white, size: Platform.isWindows ? 18 : 24),
+              icon: Icon(Icons.arrow_back_rounded, size: Platform.isWindows ? 18 : 24, color: ChatifyColors.white),
               onTap: () => Navigator.pop(context),
               message: S.of(context).back,
             ),

@@ -24,6 +24,13 @@ class YandexDiskService implements MediaService {
   @override
   Future<void> delete(String path) async {
     await _api.delete(path);
+    await clearUrlCache(path);
+  }
+
+  @override
+  Future<void> updateFile({required File file, required String path}) async {
+    await _api.updateFile(file: file, path: path);
+    await clearUrlCache(path);
   }
 
   @override

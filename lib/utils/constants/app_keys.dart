@@ -15,4 +15,6 @@ class AppKeys {
   static const String eventManagementClosedAtKey = 'event_management_closed_at';
   static const String geolocationDialogShownKey = 'geolocation_dialog_shown';
   static const String introShownKey = 'create_channel_intro_shown';
+  static const String collection = 'mini_apps';
+  static const String prefix = 'chat_draft_';
 }

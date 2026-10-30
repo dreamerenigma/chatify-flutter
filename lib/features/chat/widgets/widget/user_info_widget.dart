@@ -246,7 +246,9 @@ class _UserInfoWidgetState extends State<UserInfoWidget>  with TickerProviderSta
 
   Widget _buildUserText(BuildContext context) {
     final isCurrentUser = widget.user.id == FirebaseAuth.instance.currentUser?.uid;
-    final displayName = isCurrentUser ? '@${widget.user.username} (Вы)' : '${widget.user.name}${widget.user.surname.isNotEmpty ? ' ${widget.user.surname}' : ''}';
+    final username = widget.user.username.trim();
+    final phone = widget.user.phoneNumber.trim();
+    final displayName = isCurrentUser ? username.isNotEmpty ? '@$username (Вы)' : phone.isNotEmpty ? '$phone (Вы)' : 'Вы' : '${widget.user.name}${widget.user.surname.isNotEmpty ? ' ${widget.user.surname}' : ''}';
     final nameStyle = TextStyle(fontSize: Platform.isWindows ? ChatifySizes.fontSizeSm : ChatifySizes.fontSizeLg, fontWeight: Platform.isWindows ? FontWeight.w600 : FontWeight.w400, height: 1.2);
 
     const nameHeight = 22.0;
@@ -342,22 +344,19 @@ class _UserInfoWidgetState extends State<UserInfoWidget>  with TickerProviderSta
     );
   }
 
-  Widget _buildLastSeenAnimation({
-    required String dateText,
-    required String timeText,
-    required TextStyle style,
-  }) {
-    final textPainter = TextPainter(
-      text: TextSpan(
-        text: dateText,
-        style: style,
-      ),
-      maxLines: 1,
-      textDirection: Directionality.of(context),
-    )..layout();
+  Widget _buildLastSeenAnimation({required String dateText, required String timeText, required TextStyle style}) {
+    final textDirection = Directionality.of(context);
 
-    final double dateWidth = textPainter.width;
-    textPainter.dispose();
+    double measureTextWidth(String text) {
+      final painter = TextPainter(text: TextSpan(text: text, style: style), maxLines: 1, textDirection: textDirection)..layout();
+      final width = painter.width;
+
+      painter.dispose();
+
+      return width;
+    }
+
+    final dateWidth = measureTextWidth(dateText);
 
     return SizedBox(
       height: 20,
@@ -368,30 +367,45 @@ class _UserInfoWidgetState extends State<UserInfoWidget>  with TickerProviderSta
           builder: (context, child) {
             final progress = _lastSeenController.value;
 
-            return Stack(
-              alignment: Alignment.centerLeft,
-              children: [
-                Transform.translate(
-                  offset: Offset(-(dateWidth + 12) * progress, 0),
-                  child: Text(
-                    dateText,
-                    style: style,
-                    maxLines: 1,
-                    softWrap: false,
-                    overflow: TextOverflow.visible,
-                  ),
-                ),
-                FadeTransition(
-                  opacity: _timeFadeAnimation,
-                  child: Text(
-                    timeText,
-                    style: style,
-                    maxLines: 1,
-                    softWrap: false,
-                    overflow: TextOverflow.visible,
-                  ),
-                ),
-              ],
+            return LayoutBuilder(
+              builder: (context, constraints) {
+                final timeWidth = measureTextWidth(timeText);
+                final travelDistance = dateWidth + 12;
+
+                return Stack(
+                  clipBehavior: Clip.hardEdge,
+                  alignment: Alignment.centerLeft,
+                  children: [
+                    Transform.translate(
+                      offset: Offset(-travelDistance * progress, 0),
+                      child: SizedBox(
+                        width: dateWidth,
+                        height: 20,
+                        child: Align(alignment: Alignment.centerLeft, child: Text(dateText, style: style, maxLines: 1, softWrap: false, overflow: TextOverflow.visible)),
+                      ),
+                    ),
+                    Positioned(
+                      left: 0,
+                      top: 0,
+                      bottom: 0,
+                      width: constraints.maxWidth,
+                      child: IgnorePointer(
+                        child: Opacity(
+                          opacity: _timeFadeAnimation.value,
+                          child: Align(
+                            alignment: Alignment.centerLeft,
+                            child: SizedBox(
+                              width: timeWidth,
+                              height: 20,
+                              child: Align(alignment: Alignment.centerLeft, child: Text(timeText, style: style, maxLines: 1, softWrap: false, overflow: TextOverflow.visible)),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                );
+              },
             );
           },
         ),

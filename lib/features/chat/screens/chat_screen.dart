@@ -11,6 +11,7 @@ import 'package:get/get.dart';
 import 'package:provider/provider.dart';
 import '../../../api/apis.dart';
 import '../../../api/chat_api.dart';
+import '../../../config/config.dart';
 import '../../../core/enums/call_type.dart';
 import '../../../core/enums/message_bubble_type.dart';
 import '../../../core/enums/message_type.dart';
@@ -30,6 +31,7 @@ import '../../calls/models/call_model.dart';
 import '../../calls/models/call_result.dart';
 import '../../personalization/widgets/dialogs/light_dialog.dart';
 import '../../utils/widgets/scrolls/no_glow_scroll_behavior.dart';
+import '../controllers/chat_draft_controller.dart';
 import '../models/message_model.dart';
 import '../models/mini_call_data_model.dart';
 import '../widgets/bars/chat_app_bar.dart';
@@ -42,7 +44,9 @@ import '../widgets/image/reply_image_preview_widget.dart';
 import '../widgets/input/chat_input.dart';
 import '../widgets/panels/blocked_chat_panel.dart';
 import '../widgets/toolbar/emoji_toolbar.dart';
+import '../widgets/widget/reply_location_review_widget.dart';
 import '../widgets/widget/reply_sticker_preview_widget.dart';
+import '../widgets/widget/reply_user_avatar_preview_widget.dart';
 import '../widgets/widget/reply_video_message_preview_widget.dart';
 import '../widgets/widget/reply_video_preview_widget.dart';
 
@@ -67,6 +71,7 @@ class _ChatScreenState extends State<ChatScreen> with SingleTickerProviderStateM
   final Map<String, String> _localImagePaths = {};
   final Set<String> _uploadingMessageIds = {};
   final Set<String> _failedMessageIds = {};
+  late final String draftKey;
   late final AnimationController animationController;
   late final Animation<double> opacityAnimation;
   late final Stream<QuerySnapshot<Map<String, dynamic>>> messagesStream;
@@ -81,6 +86,7 @@ class _ChatScreenState extends State<ChatScreen> with SingleTickerProviderStateM
   bool isCallActive = false;
   bool isMuted = false;
   bool isUserBlocked = false;
+  bool initialFileHandled = false;
   CallType? activeCallType;
   CallModel? activeCall;
   List<MessageModel> list = [];
@@ -109,12 +115,42 @@ class _ChatScreenState extends State<ChatScreen> with SingleTickerProviderStateM
     return '$minutes:${remainingSeconds.toString().padLeft(2, '0')}';
   }
 
+  String _formatVoiceDuration(int? milliseconds) {
+    if (milliseconds == null || milliseconds <= 0) {
+      return '0:00';
+    }
+
+    final totalSeconds = milliseconds ~/ 1000;
+    final minutes = totalSeconds ~/ 60;
+    final remainingSeconds = totalSeconds % 60;
+
+    return '$minutes:${remainingSeconds.toString().padLeft(2, '0')}';
+  }
+
   String _formatVideoDuration(int seconds) {
     final duration = Duration(seconds: seconds);
     final minutes = duration.inMinutes;
     final remainingSeconds = duration.inSeconds % 60;
 
     return '$minutes:${remainingSeconds.toString().padLeft(2, '0')}';
+  }
+
+  String _getShortAddress(String address) {
+    final parts = address.split(',').map((part) => part.trim()).toList();
+
+    final streetIndex = parts.indexWhere((part) => RegExp(r'^(ул\.?|улица|пр-т|проспект|пер\.?|переулок|пр-д|проезд)\s*', caseSensitive: false).hasMatch(part));
+
+    if (streetIndex == -1) {
+      return address.trim();
+    }
+
+    var result = parts[streetIndex];
+
+    if (streetIndex + 1 < parts.length && RegExp(r'^\d').hasMatch(parts[streetIndex + 1])) {
+      result += ', ${parts[streetIndex + 1]}';
+    }
+
+    return result;
   }
 
   SelectionActionModeType get selectionActionMode {
@@ -141,9 +177,9 @@ class _ChatScreenState extends State<ChatScreen> with SingleTickerProviderStateM
     const buttonRadius = 24.0;
     final buttonWidth = buttonRadius * 2;
     final horizontalPadding = screenWidth * .015;
-    final spacing = screenWidth * .009;
+    final spacing = screenWidth * .0085;
 
-    return screenWidth - horizontalPadding * 4.5 - 4 * 2 - spacing - buttonWidth;
+    return screenWidth - horizontalPadding * 3.5 - 4 * 2 - spacing - buttonWidth;
   }
 
   @override
@@ -155,6 +191,11 @@ class _ChatScreenState extends State<ChatScreen> with SingleTickerProviderStateM
     animationController = AnimationController(vsync: this, duration: const Duration(milliseconds: 300));
     opacityAnimation = Tween<double>(begin: 0.0, end: 1.0).animate(animationController);
     _checkBlockedStatus();
+    if (widget.fileToSend != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        _sendInitialFile();
+      });
+    }
   }
 
   @override
@@ -304,6 +345,29 @@ class _ChatScreenState extends State<ChatScreen> with SingleTickerProviderStateM
 
   Future<void> _deleteChat() async {
     log('Тут будет удаление чата');
+  }
+
+  Future<void> _sendInitialFile() async {
+    if (initialFileHandled || widget.fileToSend == null) return;
+
+    initialFileHandled = true;
+
+    try {
+      await ChatApi.sendChatImage(widget.user, widget.fileToSend!);
+    } catch (e, stackTrace) {
+      log('INITIAL IMAGE SEND ERROR: $e', stackTrace: stackTrace);
+
+      if (mounted) {
+        CustomIconSnackBar.showAnimatedSnackBar(
+          context,
+          'Не удалось отправить изображение',
+          icon: const Icon(BootstrapIcons.exclamation_circle),
+          iconColor: ChatifyColors.danger,
+          position: SnackBarPositionType.bottom,
+          offset: 20,
+        );
+      }
+    }
   }
 
   void _clearReply() {
@@ -690,16 +754,19 @@ class _ChatScreenState extends State<ChatScreen> with SingleTickerProviderStateM
                       onSendMessage: (text, mentions) async {
                         final replyId = replyMessage?.id;
 
-                        _clearReply();
-
                         try {
                           if (list.isEmpty) {
                             await APIs.sendFirstMessage(widget.user, text, MessageType.text, replyToMessageId: replyId, mentions: mentions);
                           } else {
                             await ChatApi.sendMessage(widget.user, text, MessageType.text, replyToMessageId: replyId, mentions: mentions);
                           }
+
+                          final draftKey = '${widget.user.type.name}_${widget.user.id}';
+                          await Get.find<ChatDraftController>().clearDraft(draftKey);
                         } catch (e) {
                           log('SEND MESSAGE ERROR: $e');
+                        } finally {
+                          _clearReply();
                         }
                       },
                     ),
@@ -716,12 +783,15 @@ class _ChatScreenState extends State<ChatScreen> with SingleTickerProviderStateM
                 child: SizedBox(
                   width: 30,
                   height: 30,
-                  child: FloatingActionButton(
-                    onPressed: scrollToBottom,
-                    backgroundColor: context.isDarkMode ? ChatifyColors.blackGrey : ChatifyColors.borderPrimary,
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
-                    mini: true,
-                    child: Icon(Icons.keyboard_double_arrow_down_outlined, size: 24, color: context.isDarkMode ? ChatifyColors.darkGrey : ChatifyColors.darkerGrey),
+                  child: Theme(
+                    data: Theme.of(context).copyWith(splashFactory: NoSplash.splashFactory),
+                    child: FloatingActionButton(
+                      onPressed: scrollToBottom,
+                      backgroundColor: context.isDarkMode ? ChatifyColors.blackGrey : ChatifyColors.borderPrimary,
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
+                      mini: true,
+                      child: Icon(Icons.keyboard_double_arrow_down_rounded, size: 25, color: context.isDarkMode ? ChatifyColors.darkGrey : ChatifyColors.darkerGrey),
+                    ),
                   ),
                 ),
               ),
@@ -737,9 +807,12 @@ class _ChatScreenState extends State<ChatScreen> with SingleTickerProviderStateM
       alignment: Alignment.centerLeft,
       child: Container(
         width: _getInputCardWidth(context),
-        margin: const EdgeInsets.only(left: 12, top: 4),
+        margin: const EdgeInsets.only(left: 10, top: 4),
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-        decoration: BoxDecoration(color: context.isDarkMode ? ChatifyColors.blackGrey : ChatifyColors.white, borderRadius: const BorderRadius.only(topLeft: Radius.circular(25), topRight: Radius.circular(25))),
+        decoration: BoxDecoration(
+          color: context.isDarkMode ? ChatifyColors.blackGrey : ChatifyColors.white,
+          borderRadius: const BorderRadius.only(topLeft: Radius.circular(25), topRight: Radius.circular(25)),
+        ),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
@@ -747,7 +820,15 @@ class _ChatScreenState extends State<ChatScreen> with SingleTickerProviderStateM
               child: Material(
                 color: ChatifyColors.transparent,
                 child: Ink(
-                  decoration: BoxDecoration(color: context.isDarkMode ? ChatifyColors.deepNight.withValues(alpha: 0.6) : ChatifyColors.white, borderRadius: BorderRadius.circular(12)),
+                  decoration: BoxDecoration(
+                    color: context.isDarkMode ? ChatifyColors.deepNight.withValues(alpha: 0.6) : ChatifyColors.white,
+                    borderRadius: const BorderRadius.only(
+                      topLeft: Radius.circular(6),
+                      bottomLeft: Radius.circular(6),
+                      topRight: Radius.circular(12),
+                      bottomRight: Radius.circular(12),
+                    ),
+                  ),
                   child: InkWell(
                     borderRadius: BorderRadius.circular(12),
                     splashFactory: NoSplash.splashFactory,
@@ -794,7 +875,7 @@ class _ChatScreenState extends State<ChatScreen> with SingleTickerProviderStateM
                             top: 0,
                             child: ReplyVideoPreviewWidget(videoPath: message.msg),
                           ),
-                        if (message.type == MessageType.image || message.type == MessageType.gif)
+                        if ((message.type == MessageType.image && message.mediaPaths.length <= 1) || message.type == MessageType.gif)
                           Positioned(
                             right: 0,
                             top: 0,
@@ -806,7 +887,42 @@ class _ChatScreenState extends State<ChatScreen> with SingleTickerProviderStateM
                             top: 0,
                             child: ReplyStickerPreviewWidget(imageUrl: message.msg),
                           ),
-                        if (message.type == MessageType.videoMessage || message.type == MessageType.video || message.type == MessageType.image)
+                        if (message.type == MessageType.location && message.location != null)
+                          Positioned(
+                            right: 0,
+                            top: 0,
+                            child: ReplyLocationPreviewWidget(latitude: message.location!.latitude, longitude: message.location!.longitude, apiKey: Config.yandexStaticApiKey),
+                          ),
+                        if (message.type == MessageType.contact)
+                          Positioned(
+                            right: 0,
+                            top: 0,
+                            child: ReplyUserAvatarPreviewWidget(user: user),
+                          ),
+                        if (message.type == MessageType.image &&
+                            message.mediaPaths.length > 1)
+                          Positioned(
+                            top: -2,
+                            right: -2,
+                            child: GestureDetector(
+                              onTap: () {
+                                setState(() {
+                                  replyMessage = null;
+                                  replyUser = null;
+                                });
+                              },
+                              child: const SizedBox(
+                                width: 32,
+                                height: 32,
+                                child: Icon(
+                                  Icons.close_rounded,
+                                  size: 17,
+                                  color: ChatifyColors.darkGrey,
+                                ),
+                              ),
+                            ),
+                          )
+                        else if (message.type == MessageType.videoMessage || message.type == MessageType.video || message.type == MessageType.image)
                           Positioned(
                             top: 4,
                             right: 4,
@@ -822,7 +938,7 @@ class _ChatScreenState extends State<ChatScreen> with SingleTickerProviderStateM
                                 height: 17,
                                 alignment: Alignment.center,
                                 decoration: BoxDecoration(shape: BoxShape.circle, color: context.isDarkMode ? ChatifyColors.darkGrey.withValues(alpha: 0.8) : ChatifyColors.white),
-                                child: Icon(Icons.close, size: 15, color: ChatifyColors.darkerGrey),
+                                child: Icon(Icons.close_rounded, size: 15, color: ChatifyColors.darkerGrey),
                               ),
                             ),
                           )
@@ -837,7 +953,12 @@ class _ChatScreenState extends State<ChatScreen> with SingleTickerProviderStateM
                                   replyUser = null;
                                 });
                               },
-                              child: Container(width: 32, height: 32, alignment: Alignment.center, child: Icon(Icons.close, size: 17, color: ChatifyColors.darkGrey)),
+                              child: Container(
+                                width: 32,
+                                height: 32,
+                                alignment: Alignment.center,
+                                child: Icon(Icons.close_rounded, size: 17, color: ChatifyColors.darkGrey),
+                              ),
                             ),
                           ),
                       ],
@@ -865,9 +986,11 @@ class _ChatScreenState extends State<ChatScreen> with SingleTickerProviderStateM
           children: [
             SvgPicture.asset(ChatifyVectors.documentOutline, width: 16, height: 16, colorFilter: ColorFilter.mode(context.isDarkMode ? ChatifyColors.textSecondary : ChatifyColors.darkGrey, BlendMode.srcIn)),
             const SizedBox(width: 5),
-            Text(
-              pageCount != null ? '$fileName ($pageCount страниц)' : fileName,
-              style: TextStyle(color: context.isDarkMode ? ChatifyColors.textSecondary : ChatifyColors.darkGrey, fontSize: ChatifySizes.fontSizeSm, fontWeight: FontWeight.w400),
+            Expanded(
+              child: Text(
+                pageCount != null ? '$fileName ($pageCount страниц)' : fileName,
+                style: TextStyle(color: context.isDarkMode ? ChatifyColors.textSecondary : ChatifyColors.darkGrey, fontSize: ChatifySizes.fontSizeSm, fontWeight: FontWeight.w400, overflow: TextOverflow.ellipsis), maxLines: 2,
+              ),
             ),
           ],
         );
@@ -887,7 +1010,7 @@ class _ChatScreenState extends State<ChatScreen> with SingleTickerProviderStateM
             Icon(Icons.mic_none_outlined, size: 16, color: context.isDarkMode ? ChatifyColors.textSecondary : ChatifyColors.darkGrey),
             const SizedBox(width: 4),
             Text(
-              'Голосовое сообщение (${message.audioDuration != null ? _formatAudioDuration(message.audioDuration!) : '0:00'})',
+              'Голосовое сообщение (${message.audioDuration != null ? _formatVoiceDuration(message.audioDuration!) : '0:00'})',
               style: TextStyle(color: context.isDarkMode ? ChatifyColors.textSecondary : ChatifyColors.darkGrey, fontSize: ChatifySizes.fontSizeSm, fontWeight: FontWeight.w400),
             ),
           ],
@@ -945,12 +1068,23 @@ class _ChatScreenState extends State<ChatScreen> with SingleTickerProviderStateM
           ],
         );
       case MessageType.image:
+        final imageCount = message.mediaPaths.length;
+
         return Row(
           mainAxisSize: MainAxisSize.min,
           children: [
             Icon(Icons.image_outlined, size: 16, color: context.isDarkMode ? ChatifyColors.textSecondary : ChatifyColors.darkGrey),
             const SizedBox(width: 5),
-            Text('Фото', style: TextStyle(color: context.isDarkMode ? ChatifyColors.textSecondary : ChatifyColors.darkGrey, fontSize: ChatifySizes.fontSizeSm, fontWeight: FontWeight.w400)),
+            if (imageCount > 1) ...[
+              Text(
+                '$imageCount ',
+                style: TextStyle(color: context.isDarkMode ? ChatifyColors.textSecondary : ChatifyColors.darkGrey, fontSize: ChatifySizes.fontSizeSm, fontWeight: FontWeight.w400),
+              ),
+            ],
+            Text(
+              'фото',
+              style: TextStyle(color: context.isDarkMode ? ChatifyColors.textSecondary : ChatifyColors.darkGrey, fontSize: ChatifySizes.fontSizeSm, fontWeight: FontWeight.w400),
+            ),
           ],
         );
       case MessageType.gif:
@@ -984,6 +1118,39 @@ class _ChatScreenState extends State<ChatScreen> with SingleTickerProviderStateM
             const SizedBox(width: 4),
             Text(
               '${message.event?.name}',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(color: context.isDarkMode ? ChatifyColors.textSecondary : ChatifyColors.darkGrey, fontSize: ChatifySizes.fontSizeSm, fontWeight: FontWeight.w400),
+            ),
+          ],
+        );
+      case MessageType.location:
+        final location = message.location;
+        final address = location == null ? '' : _getShortAddress(location.address);
+
+        return Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            SvgPicture.asset(ChatifyVectors.locationOutline, width: 16, height: 16, colorFilter: ColorFilter.mode(context.isDarkMode ? ChatifyColors.textSecondary : ChatifyColors.darkGrey, BlendMode.srcIn)),
+            const SizedBox(width: 5),
+            Flexible(
+              child: Text(
+                address.isNotEmpty ? address : 'Местоположение',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(color: context.isDarkMode ? ChatifyColors.textSecondary : ChatifyColors.darkGrey, fontSize: ChatifySizes.fontSizeSm, fontWeight: FontWeight.w400),
+              ),
+            ),
+          ],
+        );
+      case MessageType.contact:
+        return Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(Icons.person_outline_rounded, size: 16, color: context.isDarkMode ? ChatifyColors.textSecondary : ChatifyColors.darkGrey),
+            const SizedBox(width: 4),
+            Text(
+              'Контакт: ${widget.user.name} ${widget.user.surname}',
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(color: context.isDarkMode ? ChatifyColors.textSecondary : ChatifyColors.darkGrey, fontSize: ChatifySizes.fontSizeSm, fontWeight: FontWeight.w400),

@@ -715,11 +715,7 @@ class ViewProfileScreenState extends State<ViewProfileScreen> {
             ActionOption(
               icon: Icons.search,
               label: S.of(context).search,
-              onTap: () {
-                final double maxHeight = MediaQuery.of(context).size.height * 0.62;
-
-                showAddNewContactBottomSheetDialog(context, maxHeight);
-              },
+              onTap: () {},
             ),
           ],
         ),

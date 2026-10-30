@@ -145,18 +145,18 @@ class ShareInputState extends State<ShareInput> {
                               cursorColor: colorsController.getColor(colorsController.selectedColorScheme.value),
                               decoration: InputDecoration(
                                 hintText: S.of(context).typeSomething,
-                                hintStyle: const TextStyle(color: ChatifyColors.ascentBlue),
+                                hintStyle: TextStyle(color: ChatifyColors.ascentBlue, fontSize: ChatifySizes.fontSizeMd, fontWeight: FontWeight.w400),
                                 border: InputBorder.none,
                                 enabledBorder: InputBorder.none,
                                 focusedBorder: InputBorder.none,
                                 contentPadding: EdgeInsets.only(left: showEmojiIcon ? 0 : 8, right: 8),
                                 prefixIcon: showEmojiIcon ? null : const Padding(
                                   padding: EdgeInsets.only(left: 8, right: 8),
-                                  child: Icon(Icons.emoji_emotions, color: Colors.blueAccent, size: 26),
+                                  child: Icon(Icons.emoji_emotions, color: ChatifyColors.blueAccent, size: 26),
                                 ),
                                 prefixIconConstraints: BoxConstraints(minWidth: showEmojiIcon ? 0 : 40),
                               ),
-                              style: TextStyle(fontSize: ChatifySizes.fontSizeMd),
+                              style: TextStyle(fontSize: ChatifySizes.fontSizeMd, fontWeight: FontWeight.w400),
                               onTap: () {
                                 if (showEmoji) {
                                   setState(() {

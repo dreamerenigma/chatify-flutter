@@ -45,7 +45,7 @@ class _VoiceRecordMessageState extends State<VoiceRecordMessage> {
   }
 
   Duration get _messageDuration {
-    return Duration(seconds: widget.message.audioDuration ?? 0);
+    return Duration(milliseconds: widget.message.audioDuration ?? 0);
   }
 
   Duration get _displayDuration {
@@ -193,6 +193,22 @@ class _VoiceRecordMessageState extends State<VoiceRecordMessage> {
     }
   }
 
+  void _updateWaveformProgress(double localX) {
+    final renderBox = context.findRenderObject() as RenderBox;
+    const markerRadius = 7.0;
+
+    final minX = markerRadius;
+    final maxX = renderBox.size.width - markerRadius;
+
+    if (maxX <= minX) return;
+
+    final progress = ((localX - minX) / (maxX - minX)).clamp(0.0, 1.0);
+
+    setState(() {
+      _progress = progress;
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     return SizedBox(
@@ -297,17 +313,9 @@ class _VoiceRecordMessageState extends State<VoiceRecordMessage> {
   Widget _buildWaveform() {
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
-
-      onTapDown: (details) {
-        final renderBox = context.findRenderObject() as RenderBox;
-        final localPosition = renderBox.globalToLocal(details.globalPosition);
-        final progress = (localPosition.dx / renderBox.size.width).clamp(0.0, 1.0);
-
-        setState(() {
-          _progress = progress;
-        });
-      },
-
+      onTapDown: (details) => _updateWaveformProgress(details.localPosition.dx),
+      onPanStart: (details) => _updateWaveformProgress(details.localPosition.dx),
+      onPanUpdate: (details) => _updateWaveformProgress(details.localPosition.dx),
       child: SizedBox(
         width: double.infinity,
         height: 30,
@@ -317,7 +325,7 @@ class _VoiceRecordMessageState extends State<VoiceRecordMessage> {
             color: context.isDarkMode ? ChatifyColors.darkGrey.withValues(alpha: 0.5) : ChatifyColors.grey,
             activeColor: ChatifyColors.darkGrey,
             markerColor: ChatifyColors.lightBlueLink,
-            amplitudes: _amplitudes,
+            amplitudes: widget.message.waveform,
           ),
         ),
       ),

@@ -42,6 +42,7 @@ class _VideoPlayerWidgetState extends State<VideoPlayerWidget> {
   bool isOffline = false;
   bool isInitialized = false;
   Duration? videoDuration;
+  Duration _currentPosition = Duration.zero;
   StreamSubscription<Duration>? _positionSubscription;
 
   @override
@@ -90,6 +91,7 @@ class _VideoPlayerWidgetState extends State<VideoPlayerWidget> {
       final controller = VideoController(player);
 
       _positionSubscription = player.stream.position.listen((position) {
+        _currentPosition = position;
         widget.onPositionChanged?.call(position);
       });
 
@@ -122,7 +124,10 @@ class _VideoPlayerWidgetState extends State<VideoPlayerWidget> {
     if (Platform.isWindows) {
       showDialog(context: context, builder: (context) => FullScreenVideoPlayerWidget(videoUrls: widget.videoUrls, initialIndex: currentIndex));
     } else {
-      Navigator.push(context, createPageRoute(FullScreenVideoPlayerScreen(videoUrls: widget.videoUrls, initialIndex: currentIndex)));
+      Navigator.push(
+        context,
+        createPageRoute(FullScreenVideoPlayerScreen(videoUrls: widget.videoUrls, initialIndex: currentIndex, message: widget.message, initialPosition: _currentPosition)),
+      );
     }
   }
 
@@ -155,7 +160,7 @@ class _VideoPlayerWidgetState extends State<VideoPlayerWidget> {
             children: [
               ClipRRect(
                 borderRadius: BorderRadius.circular(12),
-                child: SizedBox(width: 250, height: 140, child: Video(controller: controller, controls: null, fit: BoxFit.cover)),
+                child: SizedBox(width: 250, height: 145, child: Video(controller: controller, controls: null, fit: BoxFit.cover)),
               ),
               StreamBuilder<bool>(
                 stream: player.stream.playing,
@@ -174,7 +179,7 @@ class _VideoPlayerWidgetState extends State<VideoPlayerWidget> {
                       ),
                       child: Platform.isWindows
                         ? SvgPicture.asset(ChatifyVectors.playFilled, width: 18, height: 18, colorFilter: ColorFilter.mode(context.isDarkMode ? ChatifyColors.white : ChatifyColors.black, BlendMode.srcIn))
-                        : Icon(Icons.play_arrow_rounded, size: 46, color: context.isDarkMode ? ChatifyColors.white : ChatifyColors.black,
+                        : Icon(Icons.play_arrow_rounded, size: 45, color: context.isDarkMode ? ChatifyColors.white : ChatifyColors.black,
                       ),
                     );
                   }
@@ -187,7 +192,7 @@ class _VideoPlayerWidgetState extends State<VideoPlayerWidget> {
       : Container(
           width: 250,
           height: 145,
-          decoration: BoxDecoration(color: ChatifyColors.black, borderRadius: BorderRadius.circular(8)),
+          decoration: BoxDecoration(color: ChatifyColors.black, borderRadius: BorderRadius.circular(12)),
           child: Center(
             child: SizedBox(
               width: 30,

@@ -1,10 +1,12 @@
 import 'dart:io';
 import 'package:chatify/api/newsletter_api.dart';
+import 'package:chatify/core/enums/chat_target_type.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
-import '../../../domain/entities/chat_target.dart';
+import '../../../domain/targets/chat_target.dart';
 import '../../chat/models/mention_data_model.dart';
 
 class NewsletterModel implements ChatTarget {
+  @override
   String id;
   String newsletterImage;
   String newsletterName;
@@ -54,6 +56,11 @@ class NewsletterModel implements ChatTarget {
   }
 
   @override
+  Future<void> sendImages(List<File> files, {String? caption, String? replyToMessageId}) {
+    throw UnsupportedError('Отправка нескольких изображений в рассылку пока не реализована.');
+  }
+
+  @override
   Future<void> sendVideo(File file, {String? fileName, String? fileSize, int? videoDuration, String? replyToMessageId}) async {
     await NewsletterApi.sendNewsletterVideo(this, file, fileName: fileName, fileSize: fileSize, videoDuration: videoDuration);
   }
@@ -67,4 +74,12 @@ class NewsletterModel implements ChatTarget {
   Future<void> sendAudio(File file, String fileName, {int? audioDuration, String? replyToMessageId}) async {
     await NewsletterApi.sendNewsletterAudio(this, file, fileName, audioDuration: audioDuration);
   }
+
+  @override
+  Future<void> sendVoice(File file, {int? audioDuration, String? replyToMessageId, List<double>? waveform}) async {
+    await NewsletterApi.sendVoiceMessage(this, file.path, fileName: 'voice.m4a', audioDuration: audioDuration, replyToMessageId: replyToMessageId, waveform: waveform);
+  }
+
+  @override
+  ChatTargetType get type => ChatTargetType.newsletter;
 }

@@ -13,7 +13,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:photo_manager/photo_manager.dart';
 import 'package:photo_manager_image_provider/photo_manager_image_provider.dart';
 import '../../../../api/chat_api.dart';
-import '../../../../domain/entities/chat_target.dart';
+import '../../../../domain/targets/chat_target.dart';
 import '../../../../generated/l10n/l10n.dart';
 import '../../../../routes/custom_page_route.dart';
 import '../../../../utils/constants/app_colors.dart';
@@ -188,14 +188,6 @@ class EditMediaBottomSheetState extends State<EditMediaBottomSheet> {
       _isSendingMedia = true;
     });
 
-    await Future.delayed(const Duration(seconds: 2));
-
-    if (!mounted) return;
-
-    setState(() {
-      _isSendingMedia = false;
-    });
-
     Navigator.of(context).pop();
 
     unawaited(_uploadSelectedMedia(assets: assets, user: user, caption: caption));
@@ -236,22 +228,41 @@ class EditMediaBottomSheetState extends State<EditMediaBottomSheet> {
     }
   }
 
-
   Future<void> _loadGallery() async {
     try {
-      final permission = await PhotoManager.requestPermissionExtend();
+      var permission = await PhotoManager.requestPermissionExtend(
+        requestOption: const PermissionRequestOption(androidPermission: AndroidPermission(type: RequestType.common, mediaLocation: false)),
+      );
 
-      if (!permission.isAuth) {
+      log('GALLERY PERMISSION: $permission');
+      log('GALLERY HAS ACCESS: ${permission.hasAccess}');
+      log('GALLERY IS AUTH: ${permission.isAuth}');
+
+      if (!permission.hasAccess) {
         if (!mounted) return;
 
         setState(() {
           _isLoading = false;
+          _isLoadingMore = false;
         });
+
+        log('GALLERY: доступ к медиа отсутствует');
         return;
+      }
+
+      if (permission == PermissionState.limited) {
+        await PhotoManager.presentLimited(type: RequestType.video);
+
+        permission = await PhotoManager.requestPermissionExtend();
+
+        log('GALLERY PERMISSION AFTER PICKER: $permission');
       }
 
       final images = await _loadAllAssets(RequestType.image);
       final videos = await _loadAllAssets(RequestType.video);
+
+      log('GALLERY IMAGES: ${images.length}');
+      log('GALLERY VIDEOS: ${videos.length}');
 
       final assetsById = <String, AssetEntity>{};
 
@@ -273,40 +284,55 @@ class EditMediaBottomSheetState extends State<EditMediaBottomSheet> {
         _isLoadingMore = false;
       });
     } catch (e, stackTrace) {
-      debugPrint('Gallery load error: $e');
-      debugPrintStack(stackTrace: stackTrace);
+      log('GALLERY LOAD ERROR: $e', stackTrace: stackTrace);
 
-      if (mounted) {
-        setState(() {
-          _isLoading = false;
-          _isLoadingMore = false;
-        });
-      }
+      if (!mounted) return;
+
+      setState(() {
+        _isLoading = false;
+        _isLoadingMore = false;
+      });
     }
   }
 
   Future<List<AssetEntity>> _loadAllAssets(RequestType type) async {
     final paths = await PhotoManager.getAssetPathList(type: type, onlyAll: true);
 
-    if (paths.isEmpty) return [];
+    log('GALLERY TYPE: $type');
+    log('GALLERY PATHS: ${paths.length}');
+
+    if (paths.isEmpty) {
+      log('GALLERY: для типа $type альбомы не найдены');
+      return [];
+    }
 
     final path = paths.first;
+
+    log('GALLERY ALBUM: ${path.name}');
+    log('GALLERY ALBUM COUNT: ${await path.assetCountAsync}');
+
     const pageSize = 200;
     final result = <AssetEntity>[];
-
     var page = 0;
 
     while (true) {
       final assets = await path.getAssetListPaged(page: page, size: pageSize);
+
+      log('GALLERY PAGE: type=$type, page=$page, ''count=${assets.length}');
+
+      for (final asset in assets) {
+        log('GALLERY ASSET: type=${asset.type}, ''title=${asset.title}, id=${asset.id}');
+      }
 
       if (assets.isEmpty) break;
 
       result.addAll(assets);
 
       if (assets.length < pageSize) break;
-
       page++;
     }
+
+    log('GALLERY TOTAL: type=$type, count=${result.length}');
 
     return result;
   }
@@ -363,29 +389,40 @@ class EditMediaBottomSheetState extends State<EditMediaBottomSheet> {
   }
 
   Future<void> _uploadSelectedMedia({required List<AssetEntity> assets, required UserModel user, required String caption}) async {
-    var captionAssigned = false;
+    final imageFiles = <File>[];
 
-    for (final asset in assets) {
-      try {
-        final file = await asset.file;
+    try {
+      for (final asset in assets) {
+        try {
+          final file = await asset.file;
 
-        if (file == null) {
-          log('UPLOAD MEDIA: файл недоступен');
-          continue;
+          if (file == null) {
+            log('UPLOAD MEDIA: файл недоступен');
+            continue;
+          }
+
+          if (asset.type == AssetType.image) {
+            imageFiles.add(file);
+          } else if (asset.type == AssetType.video) {
+            await ChatApi.sendChatVideo(user, file, fileName: asset.title, fileSize: '${await file.length()}', videoDuration: asset.duration);
+          }
+        } catch (e, st) {
+          log('UPLOAD MEDIA ERROR: $e');
+          log('UPLOAD MEDIA STACK: $st');
         }
+      }
 
-        if (asset.type == AssetType.image) {
-          final imageCaption = !captionAssigned && caption.isNotEmpty ? caption : null;
-
-          captionAssigned = true;
-
-          await ChatApi.sendChatImage(user, file, caption: imageCaption);
-        } else if (asset.type == AssetType.video) {
-          await ChatApi.sendChatVideo(user, file, fileName: asset.title, fileSize: '${await file.length()}', videoDuration: asset.duration);
-        }
-      } catch (e, st) {
-        log('UPLOAD MEDIA ERROR: $e');
-        log('UPLOAD MEDIA STACK: $st');
+      if (imageFiles.isNotEmpty) {
+        await ChatApi.sendChatImages(user, imageFiles, caption: caption.isNotEmpty ? caption : null);
+      }
+    } catch (e, st) {
+      log('UPLOAD MEDIA ERROR: $e');
+      log('UPLOAD MEDIA STACK: $st');
+    } finally {
+      if (mounted) {
+        setState(() {
+          _isSendingMedia = false;
+        });
       }
     }
   }
@@ -475,7 +512,7 @@ class EditMediaBottomSheetState extends State<EditMediaBottomSheet> {
                     child: AnimatedPadding(
                       duration: const Duration(milliseconds: 220),
                       curve: Curves.easeOutCubic,
-                      padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
+                      padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom > 0 ? MediaQuery.viewInsetsOf(context).bottom : MediaQuery.viewPaddingOf(context).bottom),
                       child: AnimatedSwitcher(
                         duration: const Duration(milliseconds: 250),
                         switchInCurve: Curves.easeOutCubic,
@@ -762,6 +799,15 @@ class EditMediaBottomSheetState extends State<EditMediaBottomSheet> {
             onTap: () {
               Navigator.pop(context);
               Navigator.push(context, createPageRoute(CreateEventScreen(user: widget.user)));
+            },
+          ),
+          _buildIconButton(
+            context,
+            icon: SvgPicture.asset(ChatifyVectors.apps, width: 25, height: 25, colorFilter: ColorFilter.mode(ChatifyColors.amber, BlendMode.srcIn)),
+            label: 'Сервисы',
+            onTap: () {
+              Navigator.pop(context);
+              Navigator.of(context).push(createPageRoute(SendGeolocationScreen(user: widget.user)));
             },
           ),
         ],

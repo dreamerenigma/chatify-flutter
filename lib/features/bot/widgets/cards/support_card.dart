@@ -105,7 +105,13 @@ class _SupportCardState extends State<SupportCard> {
                         onTap: () {
                           showDialog(
                             context: context,
-                            builder: (_) => BotInfoDialog(support: widget.support, infoApp: widget.infoApp, title: '${widget.support.name} ${widget.support.surname}'),
+                            builder: (_) => BotInfoDialog(
+                              support: widget.support,
+                              infoApp: widget.infoApp,
+                              title: '${widget.support.name} ${widget.support.surname}',
+                              imageAsset: ChatifyVectors.appLogoLight,
+                              containerColor: ChatifyColors.greenSlate,
+                            ),
                           );
                         },
                         child: CircleAvatar(

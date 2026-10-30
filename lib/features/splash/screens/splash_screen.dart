@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io' show Platform;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -24,18 +25,13 @@ class SplashScreen extends StatefulWidget {
 }
 
 class SplashScreenState extends State<SplashScreen> {
+  StreamSubscription<List<SharedMediaFile>>? _sharingSubscription;
   bool _isNavigating = false;
 
   @override
   void initState() {
     super.initState();
-    SystemChrome.setEnabledSystemUIMode(
-      SystemUiMode.manual,
-      overlays: [
-        SystemUiOverlay.top,
-        SystemUiOverlay.bottom,
-      ],
-    );
+    SystemChrome.setEnabledSystemUIMode(SystemUiMode.manual, overlays: [SystemUiOverlay.top, SystemUiOverlay.bottom]);
     SystemChrome.setSystemUIOverlayStyle(
       const SystemUiOverlayStyle(
         statusBarColor: ChatifyColors.transparent,
@@ -50,59 +46,93 @@ class SplashScreenState extends State<SplashScreen> {
     });
   }
 
+  @override
+  void dispose() {
+    _sharingSubscription?.cancel();
+    super.dispose();
+  }
+
   Future<void> _initializeApp() async {
     final minimumSplashTime = Future.delayed(const Duration(seconds: 2));
 
-    if (kIsWeb) {
+    if (kIsWeb || Platform.isWindows) {
       await minimumSplashTime;
 
       if (!mounted) return;
+
       await _navigateToNextScreen();
       return;
     }
 
-    if (Platform.isAndroid || Platform.isIOS) {
-      try {
-        final value = await ReceiveSharingIntent.instance.getInitialMedia();
+    if (!Platform.isAndroid && !Platform.isIOS) {
+      await minimumSplashTime;
 
-        await minimumSplashTime;
+      if (!mounted) return;
 
-        if (!mounted) return;
+      await _navigateToNextScreen();
+      return;
+    }
 
-        if (value.isNotEmpty) {
-          _navigateToSendFileScreen(value.first.path);
-        } else {
-          await _navigateToNextScreen();
-        }
-      } catch (e) {
+    _sharingSubscription = ReceiveSharingIntent.instance.getMediaStream().listen(
+      (value) {
+        if (value.isEmpty || !mounted) return;
+
+        _navigateToSendFileScreen(value.first.path);
+      },
+      onError: (Object error) {
+        debugPrint('SHARING STREAM ERROR: $error');
+      },
+    );
+
+    try {
+      final sharedFiles = await ReceiveSharingIntent.instance.getInitialMedia();
+
+      await minimumSplashTime;
+
+      if (!mounted) return;
+
+      debugPrint('INITIAL SHARED FILES: ${sharedFiles.length}');
+
+      if (sharedFiles.isNotEmpty) {
+        debugPrint('INITIAL SHARED PATH: ${sharedFiles.first.path}');
+
+        await _navigateToSendFileScreen(sharedFiles.first.path);
+        await ReceiveSharingIntent.instance.reset();
+      } else {
         await _navigateToNextScreen();
       }
+    } catch (e, stackTrace) {
+      debugPrint('INITIAL SHARING ERROR: $e');
+      debugPrintStack(stackTrace: stackTrace);
 
-      ReceiveSharingIntent.instance.getMediaStream().listen((List<SharedMediaFile> value) {
-        if (value.isNotEmpty && mounted) {
-          _navigateToSendFileScreen(value.first.path);
-        }
-      });
-
-      return;
-    }
-
-    if (Platform.isWindows) {
       await minimumSplashTime;
 
-      if (!mounted) return;
-
-      await _navigateToNextScreen();
-      return;
+      if (mounted) {
+        await _navigateToNextScreen();
+      }
     }
   }
 
   Future<void> _navigateToSendFileScreen(String path) async {
     if (_isNavigating || !mounted) return;
 
+    if (path.trim().isEmpty) {
+      debugPrint('SHARED FILE PATH IS EMPTY');
+      return;
+    }
+
     _isNavigating = true;
 
-    Get.off(() => SendFileScreen(fileToSend: path, linkToSend: ''));
+    debugPrint('OPENING SendFileScreen: $path');
+
+    try {
+      await Get.offAll(() => SendFileScreen(fileToSend: path, linkToSend: ''));
+    } catch (e, stackTrace) {
+      _isNavigating = false;
+
+      debugPrint('SEND FILE NAVIGATION ERROR: $e');
+      debugPrintStack(stackTrace: stackTrace);
+    }
   }
 
   Future<void> _navigateToNextScreen() async {

@@ -11,13 +11,17 @@ import 'package:flutter_svg/svg.dart';
 import 'package:get/get.dart';
 import 'package:permission_handler/permission_handler.dart';
 import '../../../api/apis.dart';
+import '../../../api/bot_api.dart';
 import '../../../api/community_api.dart';
 import '../../../api/group_api.dart';
 import '../../../api/newsletter_api.dart';
+import '../../../api/search_api.dart';
 import '../../../api/support_api.dart';
 import '../../../core/enums/chat_list_type.dart';
+import '../../../core/enums/global_search_result_type.dart';
 import '../../../core/enums/global_search_tab_type.dart';
 import '../../../core/enums/selection_type.dart';
+import '../../../core/enums/snack_bar_position_type.dart';
 import '../../../generated/l10n/l10n.dart';
 import '../../../routes/custom_page_route.dart';
 import '../../../test/test.dart';
@@ -25,9 +29,13 @@ import '../../../utils/constants/app_colors.dart';
 import '../../../utils/constants/app_sizes.dart';
 import '../../../utils/constants/app_vectors.dart';
 import '../../../utils/platforms/platform_utils.dart';
+import '../../../utils/popups/dialogs.dart';
+import '../../bot/models/bot_model.dart';
 import '../../bot/models/info_app_model.dart';
+import '../../bot/screens/bot_chat_screen.dart';
 import '../../chat/models/my_user_model.dart';
 import '../../chat/models/user_model.dart';
+import '../../chat/screens/chat_screen.dart';
 import '../../community/models/community_model.dart';
 import '../../group/models/group_model.dart';
 import '../../personalization/controllers/user_controller.dart';
@@ -39,6 +47,8 @@ import '../widgets/bars/app_bars/selection_app_bar.dart';
 import '../widgets/dialogs/delete_chat_dialog.dart';
 import '../widgets/dialogs/no_sound_dialog.dart';
 import '../widgets/items/home_item.dart';
+import '../models/global_search_result_model.dart';
+import '../widgets/search/global_search_results.dart';
 import '../widgets/tabs/global_search_tabs.dart';
 import '../widgets/widgets/home_screen_widget.dart';
 import 'home_select_user_screen.dart';
@@ -74,17 +84,23 @@ class HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   bool isLoading = true;
   bool isRequestingPermissions = true;
   bool isGlobalSearchActive = false;
+  bool isGlobalSearchLoading = false;
   int selectedIndex = 0;
   int selectedChatsCount = 0;
+  int searchRequestId = 0;
   String globalSearchQuery = '';
+  String? globalSearchError;
+  Timer? searchDebounce;
   List<GroupModel> groups = [];
   List<CommunityModel> communities = [];
   List<NewsletterModel> newsletters = [];
   List<UserModel> users = [];
   List<SupportAppModel> supports = [];
   List<InfoAppModel> infosApp = [];
+  List<BotModel> bots = [];
   List<MyUserModel> myUsers = [];
   List<HomeItem> homeItems = [];
+  List<GlobalSearchResultModel> globalSearchResults = [];
   ChatListType chatListType = ChatListType.all;
   SelectionType selectionType = SelectionType.none;
   GlobalSearchTabType? selectedGlobalSearchTab;
@@ -125,12 +141,14 @@ class HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     _fetchNewsletters();
     _fetchSupportChat();
     _fetchInfoChats();
+    _fetchBotChats();
     _listenToMyUsers();
   }
 
   @override
   void dispose() {
     _myUsersSubscription?.cancel();
+    searchDebounce?.cancel();
     _pageController.dispose();
     globalSearchController.dispose();
     globalSearchFocusNode.dispose();
@@ -273,6 +291,27 @@ class HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       infosApp = fetchInfoChats;
       _rebuildHomeItems();
     });
+  }
+
+  Future<void> _fetchBotChats() async {
+    try {
+      final fetchedBots = await BotApi.getBotChat(APIs.me.id);
+
+      log('Загружено чатов с ботами: ${fetchedBots.length}');
+      for (final bot in fetchedBots) {
+        log('Бот: ${bot.name}, ID: ${bot.id}');
+      }
+
+      if (!mounted) return;
+
+      setState(() {
+        bots = fetchedBots;
+        _rebuildHomeItems();
+      });
+    } catch (e, stackTrace) {
+      log('Ошибка загрузки чатов с ботами: $e');
+      debugPrintStack(stackTrace: stackTrace);
+    }
   }
 
   void _listenToMyUsers() {
@@ -505,7 +544,6 @@ class HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     homeItems = items;
   }
 
-
   void openGlobalSearch() {
     setState(() {
       isGlobalSearchActive = true;
@@ -531,9 +569,119 @@ class HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   }
 
   void onGlobalSearchChanged(String value) {
+    final query = value.trim();
+
+    searchDebounce?.cancel();
+
     setState(() {
-      globalSearchQuery = value;
+      globalSearchQuery = query;
+      globalSearchError = null;
+      globalSearchResults = [];
+      isGlobalSearchLoading = query.isNotEmpty;
     });
+
+    final requestId = ++searchRequestId;
+
+    if (query.isEmpty) {
+      setState(() {
+        isGlobalSearchLoading = false;
+      });
+      return;
+    }
+
+    searchDebounce = Timer(
+      const Duration(milliseconds: 350),
+      () async {
+        try {
+          final results = await SearchApi.search(query);
+
+          if (!mounted || requestId != searchRequestId) return;
+
+          setState(() {
+            globalSearchResults = results;
+            isGlobalSearchLoading = false;
+          });
+        } catch (e, stackTrace) {
+          log('Global search error: $e');
+          log('Stack trace: $stackTrace');
+
+          if (!mounted || requestId != searchRequestId) return;
+
+          setState(() {
+            globalSearchResults = [];
+            isGlobalSearchLoading = false;
+            globalSearchError = 'Не удалось выполнить поиск';
+          });
+        }
+      },
+    );
+  }
+
+  void _onGlobalSearchResultTap(GlobalSearchResultModel result) {
+    FocusScope.of(context).unfocus();
+
+    log('[Search Tap] name="${result.name}", ''id="${result.id}", type="${result.type}"');
+
+    switch (result.type) {
+      case GlobalSearchResultType.bot:
+        _openBotFromSearch(result);
+        break;
+      case GlobalSearchResultType.user:
+        Navigator.of(context).push(MaterialPageRoute(builder: (_) => ChatScreen(user: widget.user)));
+        break;
+      case GlobalSearchResultType.group:
+        break;
+      case GlobalSearchResultType.channel:
+        break;
+      case GlobalSearchResultType.community:
+        break;
+    }
+  }
+
+  Future<void> _openBotFromSearch(GlobalSearchResultModel result) async {
+    FocusScope.of(context).unfocus();
+
+    log('[Open Bot] Requesting bot ID: ${result.id}');
+
+    try {
+      final bot = await BotApi.getBot(result.id);
+
+      log('[Open Bot] API returned null: ${bot == null}');
+
+      if (bot != null) {
+        log('[Open Bot] Received bot: ''id="${bot.id}", name="${bot.name}"');
+      }
+
+      if (!mounted) return;
+
+      if (bot == null) {
+        CustomIconSnackBar.showAnimatedSnackBar(
+          context,
+          'Бот не найден',
+          icon: const Icon(Icons.warning_amber_rounded, size: 26),
+          iconColor: ChatifyColors.yellow,
+          position: SnackBarPositionType.bottom,
+          offset: 20,
+        );
+        return;
+      }
+
+      Navigator.of(context).push(MaterialPageRoute(builder: (_) => BotChatScreen(bot: bot, user: widget.user)));
+    } catch (e, stackTrace) {
+      log('[Open Bot] ERROR: $e');
+      log('[Open Bot] STACK TRACE: $stackTrace');
+
+      if (!mounted) return;
+
+      CustomIconSnackBar.showAnimatedSnackBar(
+        context,
+        'Не удалось открыть бота: $e',
+        icon: SvgPicture.asset(ChatifyVectors.closeCircle, width: 24, height: 24, colorFilter: ColorFilter.mode(ChatifyColors.danger, BlendMode.srcIn)),
+        iconColor: ChatifyColors.danger,
+        position: SnackBarPositionType.bottom,
+        offset: 20,
+      );
+    }
   }
 
   @override
@@ -629,46 +777,46 @@ class HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                   isPinned: selectedChats.isNotEmpty && selectedChats.every((id) => pinnedChats.contains(id)),
                   isMuted: selectedChats.isNotEmpty && selectedChats.every((id) => mutedChats.contains(id)),
                 )
-                : selectedIndex == 0
-                  ? isGlobalSearchActive
-                    ? GlobalSearchBar(
-                        controller: globalSearchController,
-                        focusNode: globalSearchFocusNode,
-                        onChanged: onGlobalSearchChanged,
-                        onBack: closeGlobalSearch,
-                        selectedTab: selectedGlobalSearchTab,
-                        onClearSelection: () {
-                          setState(() {
-                            selectedGlobalSearchTab = null;
-                          });
-                        },
-                      )
-                    : HomeAppBarWidget(
-                        isSearching: isSearching,
-                        users: users,
-                        user: widget.user,
-                        hintText: S.of(context).search,
-                        searchList: searchList,
-                        onSearch: (val) {
-                          searchList.clear();
+              : selectedIndex == 0
+                ? isGlobalSearchActive
+                  ? GlobalSearchBar(
+                      controller: globalSearchController,
+                      focusNode: globalSearchFocusNode,
+                      onChanged: onGlobalSearchChanged,
+                      onBack: closeGlobalSearch,
+                      selectedTab: selectedGlobalSearchTab,
+                      onClearSelection: () {
+                        setState(() {
+                          selectedGlobalSearchTab = null;
+                        });
+                      },
+                    )
+                  : HomeAppBarWidget(
+                      isSearching: isSearching,
+                      users: users,
+                      user: widget.user,
+                      hintText: S.of(context).search,
+                      searchList: searchList,
+                      onSearch: (val) {
+                        searchList.clear();
 
-                          for (final user in users) {
-                            if (user.name.toLowerCase().contains(val.toLowerCase()) || user.email.toLowerCase().contains(val.toLowerCase())) {
-                              searchList.add(user);
-                            }
+                        for (final user in users) {
+                          if (user.name.toLowerCase().contains(val.toLowerCase()) || user.email.toLowerCase().contains(val.toLowerCase())) {
+                            searchList.add(user);
                           }
+                        }
 
-                          setState(() {});
-                        },
-                        onToggleSearch: openGlobalSearch,
-                        onCameraPressed: () {
-                          Navigator.push(context, createPageRoute(CameraScreen(chatTarget: widget.user)));
-                        },
-                        onTestPressed: () async {
-                          await Test.testCreateBotWithForeignOwner();
-                        },
-                      )
-                  : null,
+                        setState(() {});
+                      },
+                      onToggleSearch: openGlobalSearch,
+                      onCameraPressed: () {
+                        Navigator.push(context, createPageRoute(CameraScreen(chatTarget: widget.user)));
+                      },
+                      onTestPressed: () async {
+                        await Test.testCreateBotWithForeignOwner();
+                      },
+                    )
+                : null,
         floatingActionButton: isGlobalSearchActive || (selectedIndex != 0 && defaultTargetPlatform == TargetPlatform.windows)
           ? null
           : isEmpty ? FloatingActionButton.extended(
@@ -701,15 +849,21 @@ class HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
               child: SvgPicture.asset(ChatifyVectors.chatsAdd, width: 26, height: 26, colorFilter: const ColorFilter.mode(ChatifyColors.black, BlendMode.srcIn)),
             ),
         body: isGlobalSearchActive
-            ? selectedGlobalSearchTab == null
-                ? GlobalSearchTabs(
-                    onTabChanged: (tab) {
-                      setState(() {
-                        selectedGlobalSearchTab = tab;
-                      });
-                    },
-                  )
-                : const SizedBox.shrink()
+          ? globalSearchQuery.isEmpty
+              ? selectedGlobalSearchTab == null
+                  ? GlobalSearchTabs(
+                      onTabChanged: (tab) {
+                        setState(() {
+                          selectedGlobalSearchTab = tab;
+                        });
+                      },
+                    )
+                  : const SizedBox.shrink()
+              : isGlobalSearchLoading
+                  ? Center(child: CircularProgressIndicator(valueColor: AlwaysStoppedAnimation<Color>(colorsController.getColor(colorsController.selectedColorScheme.value)), strokeWidth: 4))
+                  : globalSearchError != null
+                    ? Center(child: Text(globalSearchError!))
+                    : GlobalSearchResults(query: globalSearchQuery, results: globalSearchResults, onResultTap: _onGlobalSearchResultTap)
           : HomeScreenWidget(
               selectedIndex: selectedIndex,
               pageController: _pageController,
@@ -722,6 +876,7 @@ class HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
               searchList: searchList,
               supports: supports,
               infosApp: infosApp,
+              bot: bots,
               selectedChats: selectedChats,
               onPageChanged: _onPageChanged,
               onItemTapped: onItemTapped,

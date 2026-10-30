@@ -1,5 +1,3 @@
-import 'dart:math' as math;
-
 import 'package:flutter/material.dart';
 
 class VoiceWaveformPainter extends CustomPainter {
@@ -19,36 +17,92 @@ class VoiceWaveformPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
+    if (amplitudes.isEmpty) return;
+
     final centerY = size.height / 2;
-    final inactivePaint = Paint()..color = color..strokeWidth = 2..strokeCap = StrokeCap.round;
-    final activePaint = Paint()..color = activeColor..strokeWidth = 2..strokeCap = StrokeCap.round;
 
-    const markerRadius = 7.0;
-    const horizontalPadding = 0;
-    const barCount = 32;
+    final inactivePaint = Paint()
+      ..color = color
+      ..strokeWidth = 2.5
+      ..strokeCap = StrokeCap.round;
 
-    final minX = markerRadius + horizontalPadding;
-    final maxX = size.width - markerRadius - horizontalPadding;
-    final spacing = (maxX - minX) / (barCount - 1);
+    final activePaint = Paint()
+      ..color = activeColor
+      ..strokeWidth = 2.5
+      ..strokeCap = StrokeCap.round;
 
-    for (int i = 0; i < barCount; i++) {
-      final x = minX + i * spacing;
-      final wave = math.sin(i * 0.8) * 0.5 + 0.5;
-      // final wave = amplitudes[i]; // New method (version 1.4.16+361)
-      final height = 4 + wave * (size.height - 8);
-      final isActive = i / (barCount - 1) <= progress;
-
-      canvas.drawLine(Offset(x, centerY - height / 2), Offset(x, centerY + height / 2), isActive ? activePaint : inactivePaint);
-    }
-
-    final markerX = minX + (maxX - minX) * progress;
     final markerPaint = Paint()..color = markerColor;
 
-    canvas.drawCircle(Offset(markerX, centerY), markerRadius, markerPaint);
+    const markerRadius = 7.0;
+    const dotRadius = 1.4;
+    const horizontalPadding = 2.0;
+
+    final minX = markerRadius;
+    final maxX = size.width - markerRadius;
+    final barCount = amplitudes.length;
+
+    if (barCount == 0 || maxX <= minX) return;
+
+    // Используем всю доступную ширину waveform.
+    final waveformWidth = maxX - minX - horizontalPadding * 2;
+
+    final spacing = barCount > 1
+        ? waveformWidth / (barCount - 1)
+        : 0.0;
+
+    final maxAmplitude = amplitudes.fold<double>(
+      0.0,
+          (maxValue, value) => value > maxValue ? value : maxValue,
+    );
+
+    for (int i = 0; i < barCount; i++) {
+      final x = minX + horizontalPadding + i * spacing;
+      final amplitude = amplitudes[i].clamp(0.0, 1.0);
+
+      final normalizedAmplitude = maxAmplitude > 0
+          ? (amplitude / maxAmplitude).clamp(0.0, 1.0)
+          : 0.0;
+
+      final isActive = barCount == 1
+          ? progress > 0
+          : i / (barCount - 1) <= progress;
+
+      final paint = isActive ? activePaint : inactivePaint;
+
+      if (normalizedAmplitude < 0.12) {
+        // Маленькие точки с видимым расстоянием между ними.
+        canvas.drawCircle(
+          Offset(x, centerY),
+          dotRadius,
+          paint,
+        );
+      } else {
+        // Немного более широкие вертикальные полоски.
+        final barHeight = 3.0 +
+            normalizedAmplitude * (size.height - 6.0);
+
+        canvas.drawLine(Offset(x, centerY - barHeight / 2), Offset(x, centerY + barHeight / 2),
+          paint,
+        );
+      }
+    }
+
+    final markerX = minX +
+        (maxX - minX) * progress.clamp(0.0, 1.0);
+
+    canvas.drawCircle(
+      Offset(markerX, centerY),
+      markerRadius,
+      markerPaint,
+    );
   }
 
   @override
   bool shouldRepaint(covariant VoiceWaveformPainter oldDelegate) {
-    return oldDelegate.progress != progress || oldDelegate.color != color || oldDelegate.activeColor != activeColor || oldDelegate.markerColor != markerColor;
+    return oldDelegate.progress != progress ||
+      oldDelegate.amplitudes != amplitudes ||
+      oldDelegate.color != color ||
+      oldDelegate.activeColor != activeColor ||
+      oldDelegate.markerColor != markerColor;
   }
 }

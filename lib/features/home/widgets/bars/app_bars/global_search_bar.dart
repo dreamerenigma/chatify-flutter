@@ -104,35 +104,41 @@ class GlobalSearchBar extends StatelessWidget implements PreferredSizeWidget {
                       const SizedBox(width: 8),
                     ],
                   ),
-                  suffixIcon: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      if (selectedTab != null) ...[
-                        Builder(
-                          builder: (context) {
-                            final actionIcon = getSuffixActionIcon(selectedTab, context);
+                  suffixIcon: ValueListenableBuilder<TextEditingValue>(
+                    valueListenable: controller,
+                    builder: (context, value, _) {
+                      final hasQuery = value.text.trim().isNotEmpty;
 
-                            if (actionIcon == null) {
-                              return const SizedBox.shrink();
-                            }
+                      return Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          if (selectedTab != null) ...[
+                            Builder(
+                              builder: (context) {
+                                final actionIcon = getSuffixActionIcon(selectedTab, context);
 
-                            return IconButton(tooltip: 'Действие категории', onPressed: () {}, icon: actionIcon);
-                          },
-                        ),
-                      ],
+                                if (actionIcon == null) {
+                                  return const SizedBox.shrink();
+                                }
 
-                      if (controller.text.isNotEmpty || selectedTab != null)
-                        IconButton(
-                          tooltip: 'Очистить',
-                          onPressed: () {
-                            controller.clear();
-                            onChanged('');
-                            onClearSelection?.call();
-                            focusNode.requestFocus();
-                          },
-                          icon: Icon(Icons.close_rounded, size: 25, color: context.isDarkMode? ChatifyColors.white : ChatifyColors.black),
-                        ),
-                    ],
+                                return IconButton(tooltip: 'Действие категории', onPressed: () {}, icon: actionIcon);
+                              },
+                            ),
+                          ],
+                          if (hasQuery || selectedTab != null)
+                            IconButton(
+                              tooltip: 'Очистить',
+                              onPressed: () {
+                                controller.clear();
+                                onChanged('');
+                                onClearSelection?.call();
+                                focusNode.requestFocus();
+                              },
+                              icon: Icon(Icons.close_rounded, size: 25, color: context.isDarkMode? ChatifyColors.white : ChatifyColors.black),
+                            ),
+                        ],
+                      );
+                    }
                   ),
                   contentPadding: EdgeInsets.zero,
                 ),

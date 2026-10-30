@@ -116,7 +116,7 @@ class _FullScreenImageInputState extends State<FullScreenImageInput> {
                         cursorWidth: 1,
                         cursorHeight: 21,
                         inputFormatters: [LengthLimitingTextInputFormatter(4)],
-                        style: const TextStyle(color: ChatifyColors.white, fontSize: 15, fontWeight: FontWeight.w300, fontFamily: 'Roboto'),
+                        style: const TextStyle(color: ChatifyColors.white, fontSize: 15, fontWeight: FontWeight.w400),
                         decoration: InputDecoration(
                           counterText: '',
                           contentPadding: const EdgeInsets.only(left: 10, right: 2, top: 9),

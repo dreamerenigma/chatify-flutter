@@ -216,6 +216,7 @@ class _GroupCardState extends State<GroupCard> {
                             ],
                           ],
                         ),
+                        SizedBox(height: 2),
                         if (widget.showMembers)
                           Text(
                             _buildMembersText(),

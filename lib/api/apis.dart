@@ -69,7 +69,14 @@ class APIs {
       return null;
     }
 
-    return await mediaService.getUrl(mediaPath);
+    final uri = Uri.tryParse(mediaPath);
+
+    if (uri != null && uri.host == 'downloader.disk.yandex.ru') {
+      log('[MEDIA] Received temporary URL instead of disk path');
+      return mediaPath;
+    }
+
+    return mediaService.getUrl(mediaPath);
   }
 
   ///******************* User Related APIs *******************

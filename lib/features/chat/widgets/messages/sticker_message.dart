@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:get/get_utils/src/extensions/context_extensions.dart';
 import '../../../../api/apis.dart';
 import '../../../../utils/constants/app_colors.dart';
+import '../../../personalization/widgets/dialogs/light_dialog.dart';
+import '../dialogs/sticker_info_bottom_sheet_dialog.dart';
 import 'message_meta.dart';
 
 class StickerMessage extends StatefulWidget {
@@ -59,46 +61,44 @@ class _StickerMessageState extends State<StickerMessage> {
       mainAxisSize: MainAxisSize.min,
       children: [
         if (isLoading)
-          const SizedBox(
-            width: 200,
-            height: 200,
-            child: Center(
-              child: CircularProgressIndicator(strokeWidth: 2),
-            ),
-          )
+          SizedBox(width: 200, height: 200, child: Center(child: CircularProgressIndicator(valueColor: AlwaysStoppedAnimation<Color>(colorsController.getColor(colorsController.selectedColorScheme.value)), strokeWidth: 3)))
         else if (stickerUrl != null && stickerUrl!.isNotEmpty)
-          Image.network(
-            stickerUrl!,
-            width: 200,
-            height: 200,
-            fit: BoxFit.contain,
-            errorBuilder: (context, error, stackTrace) {
-              log('[STICKER] Image load failed: $error');
-
-              return const SizedBox(
-                width: 200,
-                height: 200,
-                child: Center(
-                  child: Icon(Icons.broken_image_outlined),
-                ),
-              );
+          GestureDetector(
+            onTap: () {
+              showStickerInfoBottomSheetDialog(context, stickerUrl: stickerUrl!, packName: 'Название набора');
             },
+            child: Image.network(
+              stickerUrl!,
+              width: 200,
+              height: 200,
+              fit: BoxFit.contain,
+              errorBuilder: (context, error, stackTrace) {
+                log('[STICKER] Image load failed: $error');
+
+                return const SizedBox(width: 200, height: 200, child: Center(child: Icon(Icons.broken_image_outlined, size: 30)));
+              },
+            ),
           )
         else
-          const SizedBox(
-            width: 200,
-            height: 200,
-            child: Center(
-              child: Icon(Icons.broken_image_outlined),
-            ),
-          ),
+          const SizedBox(width: 200, height: 200, child: Center(child: Icon(Icons.broken_image_outlined, size: 30))),
         const SizedBox(height: 4),
         Padding(
           padding: const EdgeInsets.only(right: 10),
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
-            decoration: BoxDecoration(color: context.isDarkMode ? ChatifyColors.greenMessageBorderDark : ChatifyColors.greenMessageLight, borderRadius: BorderRadius.circular(25)),
-            child: MessageMeta(message: widget.message, isWebOrWindows: Platform.isWindows, showCheck: true, isSender: false, fitContent: true),
+            decoration: BoxDecoration(
+              color: widget.message.fromId == APIs.me.id
+                ? (context.isDarkMode ? ChatifyColors.greenMessageBorderDark : ChatifyColors.greenMessageLight)
+                : (context.isDarkMode ? ChatifyColors.popupColorDark : ChatifyColors.grey),
+              borderRadius: BorderRadius.circular(25),
+            ),
+            child: MessageMeta(
+              message: widget.message,
+              isWebOrWindows: Platform.isWindows,
+              showCheck: widget.message.fromId == APIs.me.id,
+              isSender: false,
+              fitContent: true,
+            ),
           ),
         ),
       ],

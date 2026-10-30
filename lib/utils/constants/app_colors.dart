@@ -97,6 +97,8 @@ class ChatifyColors {
   static const Color purpleDark = Color(0xFFB156DA);
   static const Color orange = Color(0xFFF96533);
   static const Color orangeDark = Color(0xFFE05B2E);
+  static const Color amber = Color(0xFFEAB308);
+  static const Color amberDark = Color(0xFFCA9807);
   static const Color green = Color(0xFF1DA960);
   static const Color greenDark = Color(0xFF1A9A57);
   static const Color greenSlate = Color(0xFF21C063);

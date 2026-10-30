@@ -1,13 +1,12 @@
 import 'dart:developer';
 import 'dart:io';
-import 'dart:math' as math;
 import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import '../../../../../utils/constants/app_colors.dart';
 import '../../../../../utils/constants/app_vectors.dart';
 import '../../../models/user_model.dart';
-import '../../../../../domain/entities/chat_target.dart';
+import '../../../../../domain/targets/chat_target.dart';
 import '../../dialogs/edit_image_bottom_sheet_dialog.dart';
 
 class ChatInputAttachments extends StatefulWidget {
@@ -60,15 +59,12 @@ class _ChatInputAttachmentsState extends State<ChatInputAttachments> {
           setUploading: widget.setUploading,
         );
       },
-      icon: Transform.rotate(
-        angle: -45 * math.pi / 180,
-        child: SvgPicture.asset(
-          ChatifyVectors.attach,
-          width: 24,
-          height: 24,
-          colorFilter: const ColorFilter.mode(ChatifyColors.textSecondary, BlendMode.srcIn),
-        ),
-      ),
+      padding: EdgeInsets.zero,
+      constraints: const BoxConstraints(minWidth: 42, minHeight: 42),
+      visualDensity: VisualDensity.compact,
+      splashRadius: 23,
+      style: IconButton.styleFrom(shape: const CircleBorder(), tapTargetSize: MaterialTapTargetSize.shrinkWrap),
+      icon: SvgPicture.asset(ChatifyVectors.attach, width: 24, height: 24, colorFilter: const ColorFilter.mode(ChatifyColors.textSecondary, BlendMode.srcIn)),
     );
   }
 }

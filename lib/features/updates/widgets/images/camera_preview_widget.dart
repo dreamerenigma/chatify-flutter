@@ -12,7 +12,7 @@ import 'package:permission_handler/permission_handler.dart';
 import 'package:photo_manager/photo_manager.dart';
 import 'package:video_player/video_player.dart';
 import '../../../../api/apis.dart';
-import '../../../../domain/entities/chat_target.dart';
+import '../../../../domain/targets/chat_target.dart';
 import '../../../../generated/l10n/l10n.dart';
 import '../../../../routes/custom_page_route.dart';
 import '../../../../utils/constants/app_colors.dart';

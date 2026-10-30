@@ -40,7 +40,6 @@ class _BotChatInputState extends State<BotChatInput> {
   @override
   void initState() {
     super.initState();
-
     textController.addListener(_onTextChanged);
   }
 
@@ -49,7 +48,6 @@ class _BotChatInputState extends State<BotChatInput> {
     textController.removeListener(_onTextChanged);
     textController.dispose();
     audioPlayer.dispose();
-
     super.dispose();
   }
 
@@ -147,8 +145,7 @@ class _BotChatInputState extends State<BotChatInput> {
                                   border: InputBorder.none,
                                   enabledBorder: InputBorder.none,
                                   focusedBorder: InputBorder.none,
-                                  contentPadding:
-                                  const EdgeInsets.only(top: 2),
+                                  contentPadding: const EdgeInsets.only(top: 2),
                                 ),
                                 textCapitalization:
                                 TextCapitalization.sentences,
@@ -187,9 +184,7 @@ class _BotChatInputState extends State<BotChatInput> {
                   ),
                 ),
               ),
-
               const SizedBox(width: 8),
-
               GestureDetector(
                 onTap: hasText ? sendMessage : null,
                 child: Padding(
@@ -200,11 +195,7 @@ class _BotChatInputState extends State<BotChatInput> {
                     radius: 24,
                     child: isSending
                       ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(valueColor: AlwaysStoppedAnimation<Color>(ChatifyColors.black), strokeWidth: 3))
-                      : Icon(
-                          hasText ? Icons.send : Icons.mic,
-                          color: context.isDarkMode ? ChatifyColors.black : ChatifyColors.white,
-                          size: hasText ? 21 : 25,
-                        ),
+                      : Icon(hasText ? Icons.send : Icons.mic, color: context.isDarkMode ? ChatifyColors.black : ChatifyColors.white, size: hasText ? 21 : 25),
                   ),
                 ),
               ),
@@ -227,9 +218,9 @@ class _BotChatInputState extends State<BotChatInput> {
               categoryViewConfig:
               CategoryViewConfig(backgroundColor: context.isDarkMode ? ChatifyColors.nightGrey : ChatifyColors.white),
               bottomActionBarConfig:
-              BottomActionBarConfig(backgroundColor: context.isDarkMode ? ChatifyColors.nightGrey : ChatifyColors.white, buttonColor: ChatifyColors.transparent,),
+              BottomActionBarConfig(backgroundColor: context.isDarkMode ? ChatifyColors.nightGrey : ChatifyColors.white, buttonColor: ChatifyColors.transparent),
               skinToneConfig: SkinToneConfig(dialogBackgroundColor: context.isDarkMode ? ChatifyColors.youngNight : ChatifyColors.white),
-              customBackspaceIcon: const Icon(Icons.backspace_outlined, size: 24, color: ChatifyColors.white),
+              customBackspaceIcon: const Icon(Icons.backspace_outlined, size: 25, color: ChatifyColors.white),
             ),
           ),
       ],

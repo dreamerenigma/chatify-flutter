@@ -123,7 +123,7 @@ class _SupportInfoScreenState extends State<SupportInfoScreen> {
                           const SizedBox(width: 60),
                           GestureDetector(
                             onTap: () {
-                              Navigator.push(context, createPageRoute(BotImageViewerScreen(imageAsset: ChatifyVectors.appLogoLight, title: 'Chatify Support')));
+                              Navigator.push(context, createPageRoute(BotImageViewerScreen(imageAsset: ChatifyVectors.appLogoLight, title: 'Chatify Support', containerColor: ChatifyColors.greenSlate)));
                             },
                             child: Container(
                               width: 42,
@@ -184,7 +184,7 @@ class _SupportInfoScreenState extends State<SupportInfoScreen> {
         const SizedBox(height: 10),
         GestureDetector(
           onTap: () {
-            Navigator.push(context, createPageRoute(BotImageViewerScreen(imageAsset: ChatifyVectors.appLogoLight, title: 'Chatify Support')));
+            Navigator.push(context, createPageRoute(BotImageViewerScreen(imageAsset: ChatifyVectors.appLogoLight, title: 'Chatify Support', containerColor: ChatifyColors.greenSlate)));
           },
           child: Container(
             width: 120,
@@ -197,7 +197,7 @@ class _SupportInfoScreenState extends State<SupportInfoScreen> {
         const SizedBox(height: 14),
         GestureDetector(
           onTap: () {
-            showVerifiedBadeBottomSheetDialog(context);
+            showVerifiedBadgeBottomSheetDialog(context);
           },
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
@@ -216,7 +216,7 @@ class _SupportInfoScreenState extends State<SupportInfoScreen> {
         const SizedBox(height: 2),
         GestureDetector(
           onTap: () {
-            showVerifiedBadeBottomSheetDialog(context);
+            showVerifiedBadgeBottomSheetDialog(context);
           },
           child: Text(
             widget.support.description,

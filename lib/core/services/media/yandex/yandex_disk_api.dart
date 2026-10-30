@@ -184,5 +184,70 @@ class YandexDiskApi {
   /// NOTE:
   /// The corresponding backend endpoint still needs to be
   /// implemented on the Node.js server.
-  Future<void> delete(String path) async {}
+  Future<void> delete(String path) async {
+    final uri = Uri.parse('${AppLinks.baseUrl}/api/yandex-disk/file').replace(queryParameters: {'path': path});
+
+    try {
+      log('YANDEX API: deleting file, path = $path');
+
+      final response = await http.delete(uri, headers: {'Accept': 'application/json'}).timeout(const Duration(seconds: 30));
+
+      log('YANDEX API: delete status = ${response.statusCode}');
+      log('YANDEX API: delete body = ${response.body}');
+
+      if (response.statusCode < 200 || response.statusCode >= 300) {
+        throw HttpException('Yandex Disk delete failed: ''${response.statusCode} ${response.body}');
+      }
+
+      final json = jsonDecode(response.body);
+
+      if (json['success'] != true) {
+        throw Exception('Backend failed to delete file: ${response.body}');
+      }
+    } on TimeoutException {
+      log('YANDEX API: delete timed out');
+      rethrow;
+    } catch (e, st) {
+      log('YANDEX API: delete error: $e', stackTrace: st);
+      rethrow;
+    }
+  }
+
+  /// Replaces an existing file on Yandex Disk through our backend.
+  Future<String?> updateFile({required File file, required String path}) async {
+    try {
+      log('YANDEX API: updating file, path = $path');
+
+      final uri = Uri.parse('${AppLinks.baseUrl}/api/yandex-disk/file');
+
+      final request = http.MultipartRequest('PUT', uri)
+        ..fields['path'] = path
+        ..files.add(await http.MultipartFile.fromPath('file', file.path, filename: file.uri.pathSegments.last));
+
+      final streamedResponse = await request.send().timeout(const Duration(minutes: 5));
+
+      final response = await http.Response.fromStream(streamedResponse);
+
+      log('YANDEX API: update status = ${response.statusCode}');
+      log('YANDEX API: update body = ${response.body}');
+
+      if (response.statusCode < 200 || response.statusCode >= 300) {
+        throw HttpException('Yandex Disk update failed: ''${response.statusCode} ${response.body}');
+      }
+
+      final json = jsonDecode(response.body);
+
+      if (json['success'] != true) {
+        throw Exception('Backend failed to update file: ${response.body}');
+      }
+
+      return json['data']?['path'] as String? ?? path;
+    } on TimeoutException {
+      log('YANDEX API: update timed out');
+      rethrow;
+    } catch (e, st) {
+      log('YANDEX API: update error: $e', stackTrace: st);
+      rethrow;
+    }
+  }
 }

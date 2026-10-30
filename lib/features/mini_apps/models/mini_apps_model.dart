@@ -1,5 +1,5 @@
 import 'dart:convert';
-import '../../../core/enums/mini_app_aunch_mode_type.dart';
+import '../../../core/enums/mini_app_launch_mode_type.dart';
 import '../../../core/enums/mini_app_status_type.dart';
 
 class MiniAppsModel {

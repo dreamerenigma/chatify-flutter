@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!-- Скачано с сайта svg4.ru / Downloaded from svg4.ru -->
+
+<svg
+   width="800"
+   height="800"
+   viewBox="0 0 175 175"
+   fill="none"
+   version="1.1"
+   id="svg2"
+   sodipodi:docname="search.svg"
+   inkscape:version="1.4.4 (dcaf3e7, 2026-05-05)"
+   xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
+   xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:svg="http://www.w3.org/2000/svg">
+  <defs
+     id="defs2" />
+  <sodipodi:namedview
+     id="namedview2"
+     pagecolor="#ffffff"
+     bordercolor="#000000"
+     borderopacity="0.25"
+     inkscape:showpageshadow="2"
+     inkscape:pageopacity="0.0"
+     inkscape:pagecheckerboard="0"
+     inkscape:deskcolor="#d1d1d1"
+     inkscape:zoom="0.39404297"
+     inkscape:cx="581.15489"
+     inkscape:cy="272.81289"
+     inkscape:window-width="1920"
+     inkscape:window-height="1009"
+     inkscape:window-x="-8"
+     inkscape:window-y="-8"
+     inkscape:window-maximized="1"
+     inkscape:current-layer="svg2" />
+  <path
+     clip-rule="evenodd"
+     d="m 75.019944,15.04957 c -33.120616,0 -59.970277,26.849661 -59.970277,59.970277 0,33.120753 26.849661,59.970573 59.970277,59.970573 33.120756,0 59.970576,-26.84982 59.970576,-59.970573 0,-33.120616 -26.84982,-59.970277 -59.970576,-59.970277 z M 0.05709837,75.019847 c 0,-41.40077 33.56207563,-74.96284576 74.96284563,-74.96284576 41.401136,0 74.962846,33.56207576 74.962846,74.96284576 0,41.401133 -33.56171,74.962843 -74.962846,74.962843 -41.40077,0 -74.96284563,-33.56171 -74.96284563,-74.962843 z"
+     fill="#000000"
+     fill-rule="evenodd"
+     id="path1"
+     style="stroke-width:7.28841" />
+  <path
+     d="m 130.36383,119.21318 42.30417,42.30416 c 3.08154,3.08155 3.08154,8.07776 0,11.1593 -3.08155,3.08155 -8.07776,3.08155 -11.15931,0 l -42.30416,-42.30417 z"
+     fill="#000000"
+     id="path2"
+     style="stroke-width:7.28841" />
+</svg>

@@ -41,6 +41,7 @@ class MediaWidget extends StatefulWidget {
   final List<String> imageUrls;
   final ValueChanged<Duration>? onVideoPositionChanged;
   final VoidCallback? onVideoStarted;
+  final List<String> mediaPaths;
 
   const MediaWidget({
     super.key,
@@ -49,6 +50,7 @@ class MediaWidget extends StatefulWidget {
     required this.isDownloading,
     required this.onDownload,
     required this.imageUrls,
+    required this.mediaPaths,
     this.onVideoPositionChanged,
     this.onVideoStarted,
     this.localImagePath,
@@ -209,6 +211,10 @@ class MediaWidgetState extends State<MediaWidget> {
   Widget build(BuildContext context) {
     switch (widget.message.type) {
       case MessageType.image:
+        if (widget.message.type == MessageType.image && widget.mediaPaths.length > 1) {
+          return _buildImageAlbumWidget(context);
+        }
+
         return _buildImageWidget(context);
       case MessageType.gif:
         return _buildGifWidget(context);
@@ -238,7 +244,6 @@ class MediaWidgetState extends State<MediaWidget> {
         return const SizedBox.shrink();
     }
   }
-
 
   Widget _buildImageWidget(BuildContext context) {
     const borderRadius = BorderRadius.all(Radius.circular(14));
@@ -316,6 +321,111 @@ class MediaWidgetState extends State<MediaWidget> {
                 Container(color: ChatifyColors.black, alignment: Alignment.center, child: const Icon(Icons.error_outline, size: 32, color: ChatifyColors.white)),
             ],
           ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildImageAlbumWidget(BuildContext context) {
+    final paths = widget.mediaPaths;
+    final urls = paths.map((path) => _resolvedImageUrls[path.trim()]).whereType<String>().where((url) => url.isNotEmpty).toList();
+    final imageCount = paths.length;
+    final visibleCount = imageCount > 4 ? 4 : imageCount;
+
+    return SizedBox(width: 280, height: 280, child: _buildAlbumGrid(imageCount: imageCount, visibleCount: visibleCount, paths: paths, urls: urls));
+  }
+
+  Widget _buildAlbumGrid({required int imageCount, required int visibleCount, required List<String> paths, required List<String> urls}) {
+    if (imageCount == 1) {
+      return _buildAlbumTile(0, paths, urls, imageCount);
+    }
+
+    if (imageCount == 2) {
+      return Row(
+        children: [
+          Expanded(child: _buildAlbumTile(0, paths, urls, imageCount)),
+          const SizedBox(width: 3),
+          Expanded(child: _buildAlbumTile(1, paths, urls, imageCount)),
+        ],
+      );
+    }
+
+    if (imageCount == 3) {
+      return Row(
+        children: [
+          Expanded(flex: 2, child: _buildAlbumTile(0, paths, urls, imageCount)),
+          const SizedBox(width: 3),
+          Expanded(
+            child: Column(
+              children: [
+                Expanded(child: _buildAlbumTile(1, paths, urls, imageCount)),
+                const SizedBox(height: 3),
+                Expanded(child: _buildAlbumTile(2, paths, urls, imageCount)),
+              ],
+            ),
+          ),
+        ],
+      );
+    }
+
+    return GridView.builder(
+      physics: const NeverScrollableScrollPhysics(),
+      padding: EdgeInsets.zero,
+      itemCount: visibleCount,
+      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 2, crossAxisSpacing: 3, mainAxisSpacing: 3, childAspectRatio: 1),
+      itemBuilder: (context, index) {
+        return _buildAlbumTile(index, paths, urls, imageCount);
+      },
+    );
+  }
+
+  Widget _buildAlbumTile(int index, List<String> paths, List<String> urls, int imageCount) {
+    final url = _resolvedImageUrls[paths[index].trim()];
+    final isLast = index == 3 && imageCount > 4;
+    final resolvedIndex = paths.take(index + 1).map((path) => _resolvedImageUrls[path.trim()]).whereType<String>().where((url) => url.isNotEmpty).length - 1;
+
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(10),
+      child: GestureDetector(
+        onTap: () {
+          if (urls.isEmpty || resolvedIndex < 0) return;
+
+          final initialIndex = resolvedIndex.clamp(0, urls.length - 1);
+
+          if (Platform.isWindows) {
+            showDialog(context: context, builder: (context) => FullScreenImageWidget(imageUrls: urls, initialIndex: initialIndex));
+          } else {
+            Navigator.push(context, createPageRoute(FullScreenImageScreen(imageUrls: urls, initialIndex: initialIndex, message: widget.message)));
+          }
+        },
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            if (url != null && url.isNotEmpty)
+              CachedNetworkImage(
+                imageUrl: url,
+                fit: BoxFit.cover,
+                placeholder: (_, _) => const ColoredBox(color: Color(0xFF252525)),
+                errorWidget: (_, _, _) => const Icon(Icons.broken_image_outlined, size: 35),
+              )
+            else
+              ColoredBox(
+                color: const Color(0xFF252525),
+                child: Center(
+                  child: CircularProgressIndicator(
+                    valueColor: AlwaysStoppedAnimation<Color>(colorsController.getColor(colorsController.selectedColorScheme.value)),
+                    strokeWidth: 3,
+                  ),
+                ),
+              ),
+
+            if (isLast)
+              Container(
+                color: ChatifyColors.black.withValues(alpha: 0.4),
+                alignment: Alignment.center,
+                child: Text('+ ${imageCount - 4}', style: TextStyle(color: ChatifyColors.white, fontSize: 26, fontWeight: FontWeight.w400)),
+              ),
+          ],
         ),
       ),
     );

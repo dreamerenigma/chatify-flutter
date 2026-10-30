@@ -17,6 +17,7 @@ class CustomRadioButton extends StatefulWidget {
   final double? fontSize;
   final bool showVerticalMargin;
   final double radioTextSpacing;
+  final bool radioOnly;
 
   const CustomRadioButton({
     super.key,
@@ -30,6 +31,7 @@ class CustomRadioButton extends StatefulWidget {
     this.subtitle,
     this.showVerticalMargin = true,
     this.radioTextSpacing = 14,
+    this.radioOnly = false,
   });
 
   @override
@@ -44,6 +46,34 @@ class _CustomRadioButtonState extends State<CustomRadioButton> {
     final bool isSelected = widget.value == widget.groupValue;
     final Color selectedColor = colorsController.getColor(colorsController.selectedColorScheme.value);
     final double textSize = widget.fontSize ?? (isWebOrWindows ? 15 : ChatifySizes.fontSizeMd);
+
+    if (widget.radioOnly) {
+      return Material(
+        color: ChatifyColors.transparent,
+        child: InkWell(
+          splashFactory: NoSplash.splashFactory,
+          splashColor: context.isDarkMode ? ChatifyColors.darkerGrey.withAlpha((0.15 * 255).toInt()) : ChatifyColors.grey,
+          highlightColor: context.isDarkMode ? ChatifyColors.darkerGrey.withAlpha((0.15 * 255).toInt()) : ChatifyColors.grey,
+          hoverColor: context.isDarkMode ? ChatifyColors.darkerGrey.withAlpha((0.15 * 255).toInt()) : ChatifyColors.grey,
+          onTap: () => widget.onChanged(widget.value),
+          customBorder: const CircleBorder(),
+          child: SizedBox(
+            width: 40,
+            height: 40,
+            child: Center(
+              child: Container(
+                width: 20,
+                height: 20,
+                decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: isSelected ? selectedColor : ChatifyColors.darkGrey, width: 1.5)),
+                child: Center(
+                  child: Container(width: 11, height: 11, decoration: BoxDecoration(shape: BoxShape.circle, color: isSelected ? selectedColor : ChatifyColors.transparent)),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+    }
 
     return Material(
       color: ChatifyColors.transparent,

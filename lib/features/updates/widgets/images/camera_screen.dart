@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
-import '../../../../domain/entities/chat_target.dart';
+import '../../../../domain/targets/chat_target.dart';
 import '../../../../utils/constants/app_colors.dart';
 import 'camera_preview_widget.dart';
 

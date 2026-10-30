@@ -20,6 +20,7 @@ import '../../../../utils/constants/app_color_assets.dart';
 import '../../../../utils/constants/app_colors.dart';
 import '../../../../utils/constants/app_keys.dart';
 import '../../../../utils/constants/app_sizes.dart';
+import '../../../bot/models/bot_model.dart';
 import '../../../bot/models/info_app_model.dart';
 import '../../../bot/models/support_model.dart';
 import '../../../calls/screens/add_favorite_screen.dart';
@@ -65,6 +66,7 @@ class HomeScreenWidget extends StatefulWidget {
   final List<UserModel> searchList;
   final List<SupportAppModel> supports;
   final List<InfoAppModel> infosApp;
+  final List<BotModel> bot;
   final Set<String> selectedChats;
   final Set<String> selectedNewsletterIds;
   final Set<String> selectedCommunityIds;
@@ -95,6 +97,7 @@ class HomeScreenWidget extends StatefulWidget {
     required this.searchList,
     required this.supports,
     required this.infosApp,
+    required this.bot,
     required this.selectedChats,
     required this.selectedNewsletterIds,
     required this.selectedCommunityIds,
@@ -382,6 +385,7 @@ class _HomeScreenWidgetState extends State<HomeScreenWidget> with TickerProvider
                                                         users: _tabController.index == 1 ? unreadChats : widget.users,
                                                         supports: widget.supports,
                                                         infosApp: widget.infosApp,
+                                                        bots: widget.bot,
                                                         isSearching: widget.isSearching,
                                                         isTabsVisible: showTabBar,
                                                         isAccessKeyVisible: showPasskeyCard,
@@ -398,6 +402,7 @@ class _HomeScreenWidgetState extends State<HomeScreenWidget> with TickerProvider
                                                         selectedGroupIds: widget.selectedGroupIds,
                                                         onCommunitySelected: widget.onCommunitySelected,
                                                         onGroupSelected: widget.onGroupSelected,
+                                                        onBotSelected: (BotModel value) {},
                                                       ),
                                                       StreamBuilder<int>(
                                                         stream: ChatApi.getArchivedUsersCount(widget.user.id),
@@ -602,6 +607,7 @@ class _HomeScreenWidgetState extends State<HomeScreenWidget> with TickerProvider
         users: chats,
         supports: const [],
         infosApp: const [],
+        bots: [],
         isSearching: false,
         isTabsVisible: showTabBar,
         isAccessKeyVisible: showPasskeyCard,
@@ -618,6 +624,7 @@ class _HomeScreenWidgetState extends State<HomeScreenWidget> with TickerProvider
         selectedGroupIds: widget.selectedGroupIds,
         onCommunitySelected: widget.onCommunitySelected,
         onGroupSelected: widget.onGroupSelected,
+        onBotSelected: (BotModel value) {},
       );
     }
 

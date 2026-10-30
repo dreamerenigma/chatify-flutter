@@ -112,4 +112,39 @@ class NewsletterApi {
   static Future<void> sendNewsletterAudio(NewsletterModel newsletter, File file, String fileName, {int? audioDuration}) async {
     log('sendNewsletterAudio: ''newsletterId=${newsletter.id}, ''file=${file.path}, ''fileName=$fileName, ''audioDuration=$audioDuration');
   }
+
+  /// -- Send voice to newsletter chat.
+  static Future<String> sendVoiceMessage(
+    NewsletterModel newsletter,
+    String localPath, {
+    String? fileName,
+    String? fileSize,
+    int? audioDuration,
+    String? replyToMessageId,
+    List<double>? waveform,
+  }) async {
+    try {
+      log('sendNewsletterVoiceMessage: ''newsletterId=${newsletter.id}, ''fileName=$fileName, ''audioDuration=$audioDuration');
+
+      final file = File(localPath);
+
+      if (!await file.exists()) {
+        throw Exception('Voice file does not exist: $localPath');
+      }
+
+      final localFileSize = await file.length();
+
+      if (localFileSize == 0) {
+        throw Exception('Voice file is empty: $localPath');
+      }
+
+      final messageId = DateTime.now().millisecondsSinceEpoch.toString();
+
+      return messageId;
+    } catch (e, stack) {
+      log('SEND NEWSLETTER VOICE ERROR: $e');
+      log('$stack');
+      rethrow;
+    }
+  }
 }

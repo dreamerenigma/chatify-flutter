@@ -116,28 +116,28 @@ class AddParticipantsScreenState extends State<AddParticipantsScreen> {
             child: AppBar(
               titleSpacing: 0,
               title: isSearching
-                  ? TextSelectionTheme(
-                data: TextSelectionThemeData(
-                  cursorColor: colorsController.getColor(colorsController.selectedColorScheme.value),
-                  selectionColor: colorsController.getColor(colorsController.selectedColorScheme.value).withAlpha((0.3 * 255).toInt()),
-                  selectionHandleColor: colorsController.getColor(colorsController.selectedColorScheme.value),
-                ),
-                child: TextField(
-                  focusNode: searchFocusNode,
-                  cursorColor: colorsController.getColor(colorsController.selectedColorScheme.value),
-                  controller: searchController,
-                  style: TextStyle(fontSize: ChatifySizes.fontSizeMd, letterSpacing: 0.5),
-                  decoration: InputDecoration(
-                    hintText: S.of(context).settingsSearch,
-                    hintStyle:
-                    TextStyle(fontSize: ChatifySizes.fontSizeMd),
-                    border: InputBorder.none,
-                    enabledBorder: InputBorder.none,
-                    focusedBorder: InputBorder.none,
-                  ),
-                  onChanged: onSearchChanged,
-                ),
-              )
+                ? TextSelectionTheme(
+                    data: TextSelectionThemeData(
+                      cursorColor: colorsController.getColor(colorsController.selectedColorScheme.value),
+                      selectionColor: colorsController.getColor(colorsController.selectedColorScheme.value).withAlpha((0.3 * 255).toInt()),
+                      selectionHandleColor: colorsController.getColor(colorsController.selectedColorScheme.value),
+                    ),
+                    child: TextField(
+                      focusNode: searchFocusNode,
+                      cursorColor: colorsController.getColor(colorsController.selectedColorScheme.value),
+                      controller: searchController,
+                      style: TextStyle(fontSize: ChatifySizes.fontSizeMd, letterSpacing: 0.5),
+                      decoration: InputDecoration(
+                        hintText: S.of(context).settingsSearch,
+                        hintStyle:
+                        TextStyle(fontSize: ChatifySizes.fontSizeMd),
+                        border: InputBorder.none,
+                        enabledBorder: InputBorder.none,
+                        focusedBorder: InputBorder.none,
+                      ),
+                      onChanged: onSearchChanged,
+                    ),
+                  )
               : Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
