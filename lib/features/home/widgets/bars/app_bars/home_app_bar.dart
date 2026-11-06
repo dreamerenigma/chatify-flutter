@@ -2,6 +2,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:get/get.dart';
+import '../../../../../api/apis.dart';
 import '../../../../../generated/l10n/l10n.dart';
 import '../../../../../utils/constants/app_colors.dart';
 import '../../../../../utils/constants/app_sizes.dart';
@@ -20,6 +21,7 @@ class HomeAppBar extends StatelessWidget implements PreferredSizeWidget {
   final bool selectionMode;
   final bool isFavorite;
   final int selectedCount;
+  final int selectedIndex;
   final String hintText;
   final double titleSpacing;
   final VoidCallback onToggleSearch;
@@ -46,6 +48,7 @@ class HomeAppBar extends StatelessWidget implements PreferredSizeWidget {
     this.selectionMode = false,
     this.isFavorite = false,
     this.selectedCount = 0,
+    required this.selectedIndex,
     this.onSelectionBack,
     this.onDelete,
     this.onFavorite,
@@ -100,7 +103,7 @@ class HomeAppBar extends StatelessWidget implements PreferredSizeWidget {
     }
 
     return [
-      // if (APIs.me.role == 'Admin')
+      if (APIs.me.role == 'Admin' && selectedIndex == 0)
         TooltipTheme(
           data: TooltipThemeData(
             decoration: BoxDecoration(color: context.isDarkMode ? ChatifyColors.darkBackground : ChatifyColors.white, borderRadius: BorderRadius.circular(8)),

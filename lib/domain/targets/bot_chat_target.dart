@@ -12,7 +12,7 @@ class BotChatTarget implements ChatTarget {
 
   @override
   Future<void> sendText(String text, {String? replyToMessageId, List<MentionDataModel>? mentions}) async {
-    await BotApi.sendBotMessage(bot.id, text, mentions: mentions, replyToMessageId: replyToMessageId);
+    await BotApi.sendBotMessage(bot.id, text);
   }
 
   @override

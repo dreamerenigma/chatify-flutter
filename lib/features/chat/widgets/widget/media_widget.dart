@@ -405,12 +405,12 @@ class MediaWidgetState extends State<MediaWidget> {
               CachedNetworkImage(
                 imageUrl: url,
                 fit: BoxFit.cover,
-                placeholder: (_, _) => const ColoredBox(color: Color(0xFF252525)),
+                placeholder: (_, _) => const ColoredBox(color: ChatifyColors.greenBubbleMessageDark),
                 errorWidget: (_, _, _) => const Icon(Icons.broken_image_outlined, size: 35),
               )
             else
               ColoredBox(
-                color: const Color(0xFF252525),
+                color: ChatifyColors.greenBubbleMessageDark,
                 child: Center(
                   child: CircularProgressIndicator(
                     valueColor: AlwaysStoppedAnimation<Color>(colorsController.getColor(colorsController.selectedColorScheme.value)),
@@ -418,7 +418,6 @@ class MediaWidgetState extends State<MediaWidget> {
                   ),
                 ),
               ),
-
             if (isLast)
               Container(
                 color: ChatifyColors.black.withValues(alpha: 0.4),
@@ -460,7 +459,7 @@ class MediaWidgetState extends State<MediaWidget> {
             fit: BoxFit.cover,
             loop: true,
             progressBuilder: (context) {
-              return const Padding(padding: EdgeInsets.all(8), child: GifLoadingIndicator(text: 'Gif'));
+              return const Padding(padding: EdgeInsets.all(8), child: GifLoadingIndicator(text: 'GIF'));
             },
             errorBuilder: (context, error, tryAgain) {
               log('GIF WIDGET: loading error = $error');

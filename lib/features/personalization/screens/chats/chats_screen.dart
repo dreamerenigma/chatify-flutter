@@ -10,11 +10,13 @@ import '../../../../../generated/l10n/l10n.dart';
 import '../../../../api/chat_api.dart';
 import '../../../../common/widgets/switches/custom_switch.dart';
 import '../../../../core/enums/chat_target_type.dart';
+import '../../../../core/settings/chatify_settings.dart';
 import '../../../../utils/constants/app_colors.dart';
 import '../../../../utils/constants/app_sizes.dart';
 import '../../../../utils/constants/app_vectors.dart';
 import '../../../chat/models/chat_theme_target.dart';
 import '../../../chat/models/user_model.dart';
+import '../../../utils/widgets/dividers/custom_divider.dart';
 import '../../../utils/widgets/scrolls/no_glow_scroll_behavior.dart';
 import '../../controllers/seasons_controller.dart';
 import '../../controllers/settings_controller.dart';
@@ -41,6 +43,7 @@ class ChatSettingsScreenState extends State<ChatsScreen> {
   bool isVisibilityMedia = false;
   bool isTranscriptVoiceMsg = false;
   bool isArchiveChats = false;
+  bool showChatifyAIButton = false;
   String? imagePath;
 
   @override
@@ -378,10 +381,43 @@ class ChatSettingsScreenState extends State<ChatsScreen> {
                           ),
                         ),
                       ),
+                      ValueListenableBuilder<bool>(
+                        valueListenable: ChatifySettings.showChatifyAIButton,
+                        builder: (context, showChatifyAIButton, child) {
+                          return Material(
+                            color: ChatifyColors.transparent,
+                            child: InkWell(
+                              splashFactory: NoSplash.splashFactory,
+                              splashColor: context.isDarkMode ? ChatifyColors.darkGrey.withAlpha((0.15 * 255).toInt()) : ChatifyColors.darkerGrey.withAlpha((0.4 * 255).toInt()),
+                              highlightColor: context.isDarkMode ? ChatifyColors.darkGrey.withAlpha((0.15 * 255).toInt()) : ChatifyColors.grey.withAlpha((0.4 * 255).toInt()),
+                              hoverColor: context.isDarkMode ? ChatifyColors.darkGrey.withAlpha((0.15 * 255).toInt()) : ChatifyColors.grey.withAlpha((0.4 * 255).toInt()),
+                              onTap: () {
+                                ChatifySettings.setShowChatifyAIButton(!showChatifyAIButton);
+                              },
+                              child: Padding(
+                                padding: const EdgeInsets.only(left: 55, right: 12, top: 12, bottom: 12),
+                                child: Row(
+                                  children: [
+                                    Expanded(child: Text('Показать кнопку Chatify AI', style: TextStyle(fontSize: ChatifySizes.fontSizeMd, fontWeight: FontWeight.w400))),
+                                    CustomSwitch(
+                                      value: showChatifyAIButton,
+                                      onChanged: ChatifySettings.setShowChatifyAIButton,
+                                      switchWidth: 55,
+                                      switchHeight: 33,
+                                      thumbSize: 25,
+                                      thumbPadding: 3,
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          );
+                        }
+                      ),
                     ],
                   ),
                   const SizedBox(height: 8),
-                  const Divider(height: 0, thickness: 1),
+                  CustomDivider(indent: 0, endIndent: 0, left: 0, right: 0, top: 0, bottom: 0),
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -434,7 +470,7 @@ class ChatSettingsScreenState extends State<ChatsScreen> {
                     ],
                   ),
                   const SizedBox(height: 8),
-                  const Divider(height: 0, thickness: 1),
+                  CustomDivider(indent: 0, endIndent: 0, left: 0, right: 0, top: 0, bottom: 0),
                   Material(
                     color: ChatifyColors.transparent,
                     child: InkWell(

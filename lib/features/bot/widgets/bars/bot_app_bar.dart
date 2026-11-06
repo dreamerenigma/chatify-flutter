@@ -249,7 +249,7 @@ class BotAppBarState extends State<BotAppBar> with SingleTickerProviderStateMixi
           if (widget.bot != null) {
             final bot = widget.bot!;
 
-            Navigator.push(context, createPageRoute(BotInfoScreen(bot: bot, user: widget.user)));
+            Navigator.push(context, createPageRoute(BotInfoScreen(bot: bot)));
 
             return;
           }

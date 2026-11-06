@@ -1,9 +1,9 @@
 import 'dart:developer';
 import 'dart:io';
 import 'dart:typed_data';
+import 'package:archive/archive.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/svg.dart';
 import 'package:get/get_utils/src/extensions/context_extensions.dart';
 import 'package:open_filex_plus/open_filex_plus.dart';
 import 'package:path_provider/path_provider.dart';
@@ -11,10 +11,10 @@ import 'package:pdfx/pdfx.dart';
 import '../../../../api/apis.dart';
 import '../../../../utils/constants/app_colors.dart';
 import '../../../../utils/constants/app_sizes.dart';
-import '../../../../utils/constants/app_vectors.dart';
 import '../../../../utils/formatters/formatter.dart';
 import '../../../personalization/widgets/dialogs/light_dialog.dart';
 import '../../models/message_model.dart';
+import '../icons/file_type_icon.dart';
 
 class DocumentMessageWidget extends StatefulWidget {
   final MessageModel message;
@@ -46,7 +46,6 @@ class _DocumentMessageWidgetState extends State<DocumentMessageWidget> {
   Future<Widget> _buildDocumentPreview(String fileExtension) async {
     try {
       final mediaPath = widget.message.msg;
-
       final url = await APIs.getMediaUrl(mediaPath);
 
       if (url == null || url.isEmpty) {
@@ -54,31 +53,45 @@ class _DocumentMessageWidgetState extends State<DocumentMessageWidget> {
       }
 
       final response = await Dio().get<List<int>>(url, options: Options(responseType: ResponseType.bytes));
+
       final bytes = Uint8List.fromList(response.data!);
-      final document = await PdfDocument.openData(bytes);
 
-      if (mounted) {
-        setState(() {
-          _pageCount = document.pagesCount;
-        });
+      if (fileExtension == 'pdf') {
+        final document = await PdfDocument.openData(bytes);
+
+        if (mounted) {
+          setState(() {
+            _pageCount = document.pagesCount;
+          });
+        }
+
+        final page = await document.getPage(1);
+        final pageImage = await page.render(width: page.width, height: page.height, format: PdfPageImageFormat.png);
+
+        await page.close();
+        await document.close();
+
+        if (pageImage == null) {
+          return FileTypeIcon(extension: fileExtension, size: 28);
+        }
+
+        return Transform.scale(
+          scale: 2.2,
+          alignment: Alignment.topCenter,
+          child: Image.memory(pageImage.bytes, fit: BoxFit.fitWidth, alignment: Alignment.topCenter),
+        );
       }
 
-      final page = await document.getPage(1);
-      final pageImage = await page.render(width: page.width, height: page.height, format: PdfPageImageFormat.png);
-
-      await page.close();
-      await document.close();
-
-      if (pageImage == null) {
-        return getFileIconWidget(fileExtension);
+      if (fileExtension == 'pptx') {
+        return _extractPptxPreview(bytes);
       }
 
-      return Transform.scale(scale: 2.2, alignment: Alignment.topCenter, child: Image.memory(pageImage.bytes, fit: BoxFit.fitWidth, alignment: Alignment.topCenter));
+      return FileTypeIcon(extension: fileExtension, size: 28);
     } catch (e, st) {
       log('DOCUMENT PREVIEW ERROR: $e');
       log('DOCUMENT PREVIEW STACK: $st');
 
-      return getFileIconWidget(fileExtension);
+      return FileTypeIcon(extension: fileExtension, size: 28);
     }
   }
 
@@ -113,6 +126,38 @@ class _DocumentMessageWidgetState extends State<DocumentMessageWidget> {
     }
   }
 
+  Widget _extractPptxPreview(Uint8List bytes) {
+    final archive = ZipDecoder().decodeBytes(bytes);
+
+    final thumbnail = archive.files.where((file) {
+      final name = file.name.toLowerCase();
+
+      return file.isFile && (name == 'docprops/thumbnail.jpeg' || name == 'docprops/thumbnail.jpg' || name == 'docprops/thumbnail.png');
+    }).firstOrNull;
+
+    if (thumbnail != null) {
+      final imageBytes = thumbnail.content as List<int>;
+
+      return Image.memory(Uint8List.fromList(imageBytes), fit: BoxFit.contain, alignment: Alignment.center);
+    }
+
+    final images = archive.files.where((file) {
+      final name = file.name.toLowerCase();
+
+      return file.isFile && name.startsWith('ppt/media/') && (name.endsWith('.png') || name.endsWith('.jpg') || name.endsWith('.jpeg') || name.endsWith('.webp'));
+    }).toList();
+
+    images.sort((a, b) => a.name.compareTo(b.name));
+
+    if (images.isEmpty) {
+      return FileTypeIcon(extension: 'pptx', size: 28);
+    }
+
+    final imageBytes = images.first.content as List<int>;
+
+    return Image.memory(Uint8List.fromList(imageBytes), fit: BoxFit.contain, alignment: Alignment.center);
+  }
+
   @override
   Widget build(BuildContext context) {
     final fileName = widget.message.documentName ?? 'Unknown';
@@ -123,6 +168,9 @@ class _DocumentMessageWidgetState extends State<DocumentMessageWidget> {
     final double fileSizeBytes = double.tryParse(cleanedFileSize) ?? 0;
     final fileSize = fileSizeBytes > 0 ? Formatter.formatFileSize(fileSizeBytes) : 'Unknown size';
     final infoBackgroundColor = context.isDarkMode ? ChatifyColors.black.withAlpha((0.18 * 255).toInt()) : ChatifyColors.black.withAlpha((0.06 * 255).toInt());
+    final pageInfo = fileExtension == 'pdf'
+      ? '${_pageCount ?? '...'} ${_pageCount == 1 ? 'страница' : 'страниц'}'
+      : fileExtension == 'pptx' ? 'Презентация' : fileTypeDescription;
 
     return Padding(
       padding: const EdgeInsets.only(bottom: 16),
@@ -167,7 +215,7 @@ class _DocumentMessageWidgetState extends State<DocumentMessageWidget> {
                         }
 
                         if (snapshot.hasError || !snapshot.hasData) {
-                          return Center(child: getFileIconWidget(fileExtension));
+                          return Center(child: FileTypeIcon(extension: fileExtension, size: 28));
                         }
 
                         return ClipRect(child: Align(alignment: Alignment.topCenter, child: snapshot.data!));
@@ -188,7 +236,7 @@ class _DocumentMessageWidgetState extends State<DocumentMessageWidget> {
                         ),
                         const SizedBox(height: 4),
                         Text(
-                          '${_pageCount ?? '...'} ${_pageCount == 1 ? 'страница' : 'страниц'} · ''$fileSize · $fileTypeDescription',
+                          '$pageInfo · $fileSize · $fileTypeDescription',
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(color: ChatifyColors.grey, fontSize: ChatifySizes.fontSizeLm, fontWeight: FontWeight.w400, height: 1.2),
@@ -203,25 +251,5 @@ class _DocumentMessageWidgetState extends State<DocumentMessageWidget> {
         ),
       ),
     );
-  }
-
-  Widget getFileIconWidget(String fileExtension) {
-    switch (fileExtension.toLowerCase()) {
-      case 'pdf':
-        return SvgPicture.asset(ChatifyVectors.filePdf, width: 28, height: 28);
-      case 'doc':
-      case 'docx':
-        return SvgPicture.asset(ChatifyVectors.fileDoc, width: 28, height: 28);
-      case 'xls':
-      case 'xlsx':
-        return SvgPicture.asset(ChatifyVectors.fileXls, width: 28, height: 28);
-      case 'zip':
-      case 'rar':
-        return Icon(Icons.archive, color: ChatifyColors.orange);
-      case 'apk':
-        return Icon(Icons.android, color: ChatifyColors.green);
-      default:
-        return Icon(Icons.insert_drive_file, color: ChatifyColors.grey);
-    }
   }
 }

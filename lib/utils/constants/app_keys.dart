@@ -17,4 +17,5 @@ class AppKeys {
   static const String introShownKey = 'create_channel_intro_shown';
   static const String collection = 'mini_apps';
   static const String prefix = 'chat_draft_';
+  static const String showChatifyAIButtonKey = 'show_chatify_ai_button';
 }

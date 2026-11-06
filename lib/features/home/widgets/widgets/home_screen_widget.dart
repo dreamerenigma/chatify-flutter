@@ -7,6 +7,7 @@ import 'package:flutter_svg/svg.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../../../../api/ai_api.dart';
 import '../../../../api/chat_api.dart';
 import '../../../../core/enums/chat_list_type.dart';
 import '../../../../core/enums/selection_type.dart';
@@ -20,6 +21,7 @@ import '../../../../utils/constants/app_color_assets.dart';
 import '../../../../utils/constants/app_colors.dart';
 import '../../../../utils/constants/app_keys.dart';
 import '../../../../utils/constants/app_sizes.dart';
+import '../../../ai/models/system_ai_model.dart';
 import '../../../bot/models/bot_model.dart';
 import '../../../bot/models/info_app_model.dart';
 import '../../../bot/models/support_model.dart';
@@ -33,6 +35,7 @@ import '../../../group/models/group_model.dart';
 import '../../../group/screens/groups_management_screen.dart';
 import '../../../personalization/controllers/seasons_controller.dart';
 import '../../../personalization/controllers/user_controller.dart';
+import '../../../personalization/screens/data_storage/storage_management_screen.dart';
 import '../../../personalization/screens/favorite/favorite_screen.dart';
 import '../../../personalization/widgets/dialogs/light_dialog.dart';
 import '../../../personalization/widgets/dialogs/new_list_bottom_dialog.dart';
@@ -67,6 +70,7 @@ class HomeScreenWidget extends StatefulWidget {
   final List<SupportAppModel> supports;
   final List<InfoAppModel> infosApp;
   final List<BotModel> bot;
+  final List<SystemAIModel> aiAssistants;
   final Set<String> selectedChats;
   final Set<String> selectedNewsletterIds;
   final Set<String> selectedCommunityIds;
@@ -80,8 +84,11 @@ class HomeScreenWidget extends StatefulWidget {
   final Function(UserModel) onUserSelected;
   final ValueChanged<NewsletterModel> onNewsletterSelected;
   final ValueChanged<CommunityModel> onCommunitySelected;
+  final ValueChanged<BotModel> onBotSelected;
+  final ValueChanged<SystemAIModel> onAiAssistantSelected;
   final List<MyUserModel> myUsers;
   final Map<String, int> userLastMessageTimes;
+  final Map<String, DateTime> lastMessageTimes;
 
   const HomeScreenWidget({
     super.key,
@@ -98,6 +105,7 @@ class HomeScreenWidget extends StatefulWidget {
     required this.supports,
     required this.infosApp,
     required this.bot,
+    required this.aiAssistants,
     required this.selectedChats,
     required this.selectedNewsletterIds,
     required this.selectedCommunityIds,
@@ -111,8 +119,11 @@ class HomeScreenWidget extends StatefulWidget {
     required this.onUserSelected,
     required this.onNewsletterSelected,
     required this.onCommunitySelected,
+    required this.onBotSelected,
+    required this.onAiAssistantSelected,
     required this.myUsers,
     required this.userLastMessageTimes,
+    required this.lastMessageTimes,
   });
 
   @override
@@ -135,6 +146,10 @@ class _HomeScreenWidgetState extends State<HomeScreenWidget> with TickerProvider
   bool showTabBar = true;
   bool showPasskeyCard = true;
   bool showSurveysBanner = true;
+  bool showStorageWarningBanner = true;
+  bool _isLoadingAiAssistants = false;
+  String? _aiAssistantsError;
+  List<SystemAIModel> _aiAssistants = [];
 
   String capitalize(String text) {
     if (text.isEmpty) return text;
@@ -188,6 +203,9 @@ class _HomeScreenWidgetState extends State<HomeScreenWidget> with TickerProvider
     _tabController.addListener(_onTabChanged);
     _loadAccessKeyVisibility();
     _loadSurveysBannerState();
+    _loadStorageManagerBannerState();
+    _aiAssistants = widget.aiAssistants;
+    _loadAiAssistants();
   }
 
   @override
@@ -195,6 +213,14 @@ class _HomeScreenWidgetState extends State<HomeScreenWidget> with TickerProvider
     _tabController.removeListener(_onTabChanged);
     _tabController.dispose();
     super.dispose();
+  }
+
+  @override
+  void didUpdateWidget(covariant HomeScreenWidget oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.aiAssistants != widget.aiAssistants && _aiAssistants.isEmpty) {
+      _aiAssistants = widget.aiAssistants;
+    }
   }
 
   void _loadAccessKeyVisibility() {
@@ -285,6 +311,30 @@ class _HomeScreenWidgetState extends State<HomeScreenWidget> with TickerProvider
     });
   }
 
+  Future<void> _loadStorageManagerBannerState() async {
+    final prefs = await SharedPreferences.getInstance();
+
+    final dismissed = prefs.getBool('storage_manager_banner_dismissed') ?? false;
+
+    if (!mounted) return;
+
+    setState(() {
+      showStorageWarningBanner = !dismissed;
+    });
+  }
+
+  Future<void> _dismissStorageManagerBanner() async {
+    final prefs = await SharedPreferences.getInstance();
+
+    await prefs.setBool('storage_manager_banner_dismissed', true);
+
+    if (!mounted) return;
+
+    setState(() {
+      showStorageWarningBanner = false;
+    });
+  }
+
   Future<void> _checkAndShowDialog() async {
     final now = DateTime.now();
     final lastShownStr = GetStorage().read<String>('last_confirmation_dialog_shown');
@@ -301,6 +351,38 @@ class _HomeScreenWidgetState extends State<HomeScreenWidget> with TickerProvider
     dialogManager.showMonthlyRatingDialog(context);
 
     GetStorage().write('last_confirmation_dialog_shown', now.toIso8601String());
+  }
+
+  Future<void> _loadAiAssistants() async {
+    try {
+      setState(() {
+        _isLoadingAiAssistants = true;
+        _aiAssistantsError = null;
+      });
+
+      final assistants = await AIApi.getAssistants();
+
+      if (!mounted) return;
+
+      setState(() {
+        _aiAssistants = assistants;
+        _isLoadingAiAssistants = false;
+      });
+
+      debugPrint(
+        'AI assistants loaded: ${assistants.length}',
+      );
+    } catch (e, stackTrace) {
+      if (!mounted) return;
+
+      debugPrint('Failed to load AI assistants: $e');
+      debugPrintStack(stackTrace: stackTrace);
+
+      setState(() {
+        _aiAssistantsError = e.toString();
+        _isLoadingAiAssistants = false;
+      });
+    }
   }
 
   @override
@@ -362,6 +444,22 @@ class _HomeScreenWidgetState extends State<HomeScreenWidget> with TickerProvider
                                                     onClose: _dismissSurveysBanner,
                                                   ),
                                                 ),
+                                              if (showStorageWarningBanner)
+                                                SliverToBoxAdapter(
+                                                  child: InfoBannerCard(
+                                                    title: 'Хранилище устройства почти заполнено',
+                                                    subtitle: 'Освободите место в хранилище, чтобы продолжить пользоваться Chatify. ',
+                                                    actionText: 'Управление хранилищем',
+                                                    padding: EdgeInsetsGeometry.only(left: 8, right: 8, top: 2, bottom: 6),
+                                                    backgroundColor: const Color(0xFF332C21),
+                                                    iconColor: const Color(0xFFF3D285),
+                                                    icon: Icons.warning_amber_outlined,
+                                                    onActionTap: () async {
+                                                      Navigator.push(context, createPageRoute(StorageManagementScreen()));
+                                                    },
+                                                    onClose: _dismissStorageManagerBanner,
+                                                  ),
+                                                ),
                                               if (hasChats)
                                                 SliverToBoxAdapter(child: _buildCategoryMessages()),
                                             ];
@@ -402,7 +500,12 @@ class _HomeScreenWidgetState extends State<HomeScreenWidget> with TickerProvider
                                                         selectedGroupIds: widget.selectedGroupIds,
                                                         onCommunitySelected: widget.onCommunitySelected,
                                                         onGroupSelected: widget.onGroupSelected,
-                                                        onBotSelected: (BotModel value) {},
+                                                        onBotSelected: widget.onBotSelected,
+                                                        aiAssistants: _aiAssistants,
+                                                        lastMessageTimes: widget.lastMessageTimes,
+                                                        onAiAssistantSelected: (assistant) {
+                                                          widget.onAiAssistantSelected(assistant);
+                                                        },
                                                       ),
                                                       StreamBuilder<int>(
                                                         stream: ChatApi.getArchivedUsersCount(widget.user.id),
@@ -624,7 +727,10 @@ class _HomeScreenWidgetState extends State<HomeScreenWidget> with TickerProvider
         selectedGroupIds: widget.selectedGroupIds,
         onCommunitySelected: widget.onCommunitySelected,
         onGroupSelected: widget.onGroupSelected,
-        onBotSelected: (BotModel value) {},
+        onBotSelected: widget.onBotSelected,
+        aiAssistants: widget.aiAssistants,
+        onAiAssistantSelected: widget.onAiAssistantSelected,
+        lastMessageTimes: widget.lastMessageTimes,
       );
     }
 
@@ -903,7 +1009,7 @@ class _HomeScreenWidgetState extends State<HomeScreenWidget> with TickerProvider
 
     return Container(
       width: double.infinity,
-      margin: const EdgeInsets.only(left: 8, right: 8, bottom: 8),
+      margin: const EdgeInsets.only(left: 8, right: 8, top: 2, bottom: 2),
       padding: const EdgeInsets.only(left: 16, right: 16, top: 16, bottom: 16),
       decoration: BoxDecoration(
         color: ChatifyColors.transparent,

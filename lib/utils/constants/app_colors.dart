@@ -108,6 +108,8 @@ class ChatifyColors {
   static const Color blueGreenDark = Color(0xFF02968B);
 
   // Message colors
+  static const Color botMessageBubble = Color(0xFF1D3042);
+  static const Color botMessageBubbleBorder = Color(0xFF294A63);
   static const Color greenMessageBubbleRecipient = Color(0xFFD9FDD3);
   static const Color messageBubbleRecipientBorder = Color(0xFFDAFFB0);
   static const Color greenMessageLight = Color(0xFFDAFFB0);

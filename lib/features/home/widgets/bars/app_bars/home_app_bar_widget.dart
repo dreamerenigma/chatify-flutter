@@ -23,6 +23,7 @@ import 'home_app_bar.dart';
 
 class HomeAppBarWidget extends StatelessWidget implements PreferredSizeWidget {
   final bool isSearching;
+  final int selectedIndex;
   final UserModel user;
   final List<UserModel> users;
   final List<UserModel> searchList;
@@ -38,6 +39,7 @@ class HomeAppBarWidget extends StatelessWidget implements PreferredSizeWidget {
     required this.isSearching,
     required this.users,
     required this.searchList,
+    required this.selectedIndex,
     required this.onSearch,
     required this.onToggleSearch,
     required this.onCameraPressed,
@@ -59,6 +61,7 @@ class HomeAppBarWidget extends StatelessWidget implements PreferredSizeWidget {
         onToggleSearch: onToggleSearch,
         onCameraPressed: onCameraPressed,
         onTestPressed: onTestPressed,
+        selectedIndex: selectedIndex,
         hintText: hintText,
         title: Obx(() {
           final seasonIcon = SeasonsController.instance.getSeasonalIcon();

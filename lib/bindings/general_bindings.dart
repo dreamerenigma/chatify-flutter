@@ -1,3 +1,4 @@
+import 'package:chatify/features/chat/controllers/audio_files_controller.dart';
 import 'package:chatify/features/home/controllers/dialog_controller.dart';
 import 'package:get/get.dart';
 import '../core/services/bot/support_bot_service.dart';
@@ -9,12 +10,15 @@ import '../core/services/media/yandex/yandex_disk_service.dart';
 import '../core/services/voice/voice_playback_service.dart';
 import '../core/services/voice/voice_recorder_service.dart';
 import '../features/calls/controllers/call_controller.dart';
+import '../features/chat/controllers/audio_player_controller.dart';
 import '../features/chat/controllers/chat_draft_controller.dart';
+import '../features/chat/controllers/recent_files_controller.dart';
 import '../features/chat/controllers/zoom_controller.dart';
 import '../features/community/controllers/country_controller.dart';
 import '../features/group/controllers/current_group_controller.dart';
 import '../features/home/controllers/chat_lists_controller.dart';
 import '../features/home/controllers/overlay_color_controller.dart';
+import '../features/mini_apps/controllers/mini_app_controller.dart';
 import '../features/personalization/controllers/colors_controller.dart';
 import '../features/personalization/controllers/fonts_controller.dart';
 import '../features/personalization/controllers/language_controller.dart';
@@ -44,19 +48,22 @@ class GeneralBindings extends Bindings {
     Get.put<ChatListsController>(ChatListsController());
     Get.put<CurrentGroupController>(CurrentGroupController(), permanent: true);
     Get.put<ChatDraftController>(ChatDraftController(), permanent: true);
+    Get.put<RecentFilesController>(RecentFilesController());
+    Get.put<MiniAppController>(MiniAppController());
+    Get.put<AudioFilesController>(AudioFilesController());
+    Get.put<AudioPlayerController>(AudioPlayerController());
 
     Get.put<EmailSendRepository>(EmailSendRepository());
 
     Get.put<CallService>(CallService());
     Get.put<AgoraCallService>(AgoraCallService());
     Get.put<CallController>(CallController());
+    Get.put<SupportBotService>(SupportBotService());
 
     Get.put<VoiceRecorderService>(VoiceRecorderService());
     Get.put<VoicePlaybackService>(VoicePlaybackService());
 
     Get.put<YandexDiskApi>(YandexDiskApi());
     Get.put<MediaService>(YandexDiskService(Get.find<YandexDiskApi>()));
-
-    Get.put<SupportBotService>(SupportBotService());
   }
 }

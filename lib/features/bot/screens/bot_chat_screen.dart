@@ -10,21 +10,23 @@ import '../../../api/apis.dart';
 import '../../../api/bot_api.dart';
 import '../../../core/enums/custom_scale_button_type.dart';
 import '../../../core/enums/message_bubble_type.dart';
-import '../../../core/enums/message_type.dart';
 import '../../../domain/targets/bot_chat_target.dart';
 import '../../../provider/wallpaper_provider.dart';
 import '../../../utils/constants/app_colors.dart';
 import '../../../utils/constants/app_images.dart';
 import '../../../utils/constants/app_sizes.dart';
 import '../../../utils/constants/app_vectors.dart';
-import '../../chat/models/message_model.dart';
+import '../../../utils/platforms/platform_utils.dart';
 import '../../chat/models/user_model.dart';
 import '../../chat/widgets/input/chat_input.dart';
 import '../../chat/widgets/painters/triangle_painter.dart';
 import '../../personalization/widgets/dialogs/light_dialog.dart';
 import '../../utils/widgets/buttons/custom_scale_button.dart';
+import '../models/bot_message_model.dart';
 import '../models/bot_model.dart';
 import '../widgets/bars/bot_app_bar.dart';
+import '../widgets/messages/bot_message_meta.dart';
+import '../widgets/messages/markdown_message.dart';
 
 class BotChatScreen extends StatefulWidget {
   final BotModel bot;
@@ -42,50 +44,50 @@ class BotChatScreen extends StatefulWidget {
 
 class _BotChatScreenState extends State<BotChatScreen> {
   final FocusNode inputFocusNode = FocusNode();
-  final List<MessageModel> messages = [];
+  final Map<String, String> _botUsernameCache = {};
+  late Stream<List<BotMessageModel>> messagesStream;
   bool showEmoji = false;
   bool isChatStarted = false;
   bool isStartingChat = false;
   bool isCheckingChat = true;
   String? startError;
 
-  MessageModel _createStartMessage() {
-    return MessageModel(
-      id: DateTime.now().microsecondsSinceEpoch.toString(),
-      toId: widget.bot.id,
-      msg: '/start',
-      read: '',
-      fromId: APIs.me.id,
-      sent: Timestamp.now(),
-      type: MessageType.text,
-      deletedBy: [],
-      mentions: [],
-      reactions: {},
-      deletedAt: null,
-      mediaPaths: [],
-    );
+  String? getBotIdFromCallbackData(String callbackData) {
+    final parts = callbackData.split(':');
+
+    if (parts.length != 2 || parts[0] != 'mybot') {
+      return null;
+    }
+
+    return parts[1].isEmpty ? null : parts[1];
   }
 
-  MessageModel _createUserMessage(String text) {
-    return MessageModel(
-      id: DateTime.now().microsecondsSinceEpoch.toString(),
-      toId: widget.bot.id,
-      msg: text,
-      read: '',
-      fromId: APIs.me.id,
-      sent: Timestamp.now(),
-      type: MessageType.text,
-      deletedBy: [],
-      mentions: [],
-      reactions: {},
-      deletedAt: null,
-      mediaPaths: [],
-    );
+  Stream<List<BotMessageModel>> watchBotMessages(String botId, String userId) {
+    return BotApi.watchBotMessages(botId, userId);
+  }
+
+  Map<String, dynamic>? _getInlineKeyboard(BotMessageModel message) {
+    final metadata = message.metadata;
+
+    if (metadata == null) return null;
+
+    final keyboard = metadata['keyboard'];
+
+    if (keyboard is! Map) return null;
+
+    if (keyboard['type'] != 'inline') return null;
+
+    final buttons = keyboard['buttons'];
+
+    if (buttons is! List || buttons.isEmpty) return null;
+
+    return Map<String, dynamic>.from(keyboard);
   }
 
   @override
   void initState() {
     super.initState();
+    messagesStream = watchBotMessages(widget.bot.id, APIs.me.id);
     _checkExistingChat();
   }
 
@@ -108,20 +110,13 @@ class _BotChatScreenState extends State<BotChatScreen> {
 
   Future<void> _checkExistingChat() async {
     try {
-      final exists = await BotApi.hasBotChat(
-        widget.bot.id,
-        APIs.me.id,
-      );
+      final exists = await BotApi.hasBotChat(widget.bot.id, APIs.me.id);
 
       if (!mounted) return;
 
       setState(() {
         isChatStarted = exists;
         isCheckingChat = false;
-
-        if (exists && messages.isEmpty) {
-          messages.add(_createUserMessage('/start'));
-        }
       });
     } catch (e, stackTrace) {
       log('Ошибка проверки чата с ботом: $e\n$stackTrace');
@@ -140,41 +135,20 @@ class _BotChatScreenState extends State<BotChatScreen> {
     setState(() {
       isStartingChat = true;
       startError = null;
-      isChatStarted = true;
     });
 
     try {
       await BotApi.addBotUser(widget.bot.id);
+      await BotApi.sendBotMessage(widget.bot.id, '/start');
 
       if (!mounted) return;
 
       setState(() {
-        messages.add(_createStartMessage());
+        isChatStarted = true;
       });
+    } catch (e, stackTrace) {
+      log('Ошибка запуска бота: $e\n$stackTrace');
 
-      final response = await BotApi.sendBotMessage(widget.bot.id, '/start');
-
-      if (!mounted) return;
-
-      setState(() {
-        messages.add(
-          MessageModel(
-            id: DateTime.now().microsecondsSinceEpoch.toString(),
-            toId: APIs.me.id,
-            msg: response,
-            read: '',
-            fromId: widget.bot.id,
-            sent: Timestamp.now(),
-            type: MessageType.text,
-            deletedBy: [],
-            mentions: [],
-            reactions: {},
-            deletedAt: null,
-            mediaPaths: [],
-          ),
-        );
-      });
-    } catch (e) {
       if (!mounted) return;
 
       setState(() {
@@ -186,6 +160,62 @@ class _BotChatScreenState extends State<BotChatScreen> {
           isStartingChat = false;
         });
       }
+    }
+  }
+
+  Future<void> _onInlineButtonPressed(String callbackData, String messageId) async {
+    if (isStartingChat) return;
+
+    setState(() {
+      isStartingChat = true;
+    });
+
+    try {
+      log('Нажата inline-кнопка: $callbackData');
+
+      final updatedMessage = await BotApi.handleMyBotsCallback(
+        botId: widget.bot.id,
+        conversationId: APIs.me.id,
+        messageId: messageId,
+        callbackData: callbackData,
+      );
+
+      log('Сообщение успешно обновлено: ${updatedMessage.id}');
+    } catch (e, stackTrace) {
+      log('Ошибка обработки inline-кнопки: $e\n$stackTrace');
+
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Не удалось выполнить действие: $e')));
+    } finally {
+      if (mounted) {
+        setState(() {
+          isStartingChat = false;
+        });
+      }
+    }
+  }
+
+  Future<String?> _getBotUsername(String botId) async {
+    if (_botUsernameCache.containsKey(botId)) {
+      return _botUsernameCache[botId];
+    }
+
+    try {
+      final doc = await FirebaseFirestore.instance.collection('Bots').doc(botId).get();
+
+      if (!doc.exists) return null;
+
+      final username = doc.data()?['username']?.toString();
+
+      if (username == null || username.isEmpty) return null;
+
+      _botUsernameCache[botId] = username;
+
+      return username;
+    } catch (e) {
+      log('Ошибка получения username бота: $e');
+      return null;
     }
   }
 
@@ -255,35 +285,67 @@ class _BotChatScreenState extends State<BotChatScreen> {
             if (isChatStarted)
               Positioned.fill(
                 bottom: 62,
-                child: ListView.builder(
-                  padding: const EdgeInsets.all(16),
-                  itemCount: messages.length + (isStartingChat ? 1 : 0),
-                  itemBuilder: (context, index) {
-                    if (index >= messages.length) {
-                      return Padding(
-                        padding: EdgeInsets.all(12),
-                        child: Align(
-                          alignment: Alignment.centerLeft,
-                          child: SizedBox(width: 20, height: 20, child: CircularProgressIndicator(valueColor: AlwaysStoppedAnimation<Color>(colorsController.getColor(colorsController.selectedColorScheme.value)), strokeWidth: 2)),
+                child: StreamBuilder<List<BotMessageModel>>(
+                  stream: messagesStream,
+                  builder: (context, snapshot) {
+                    if (snapshot.connectionState == ConnectionState.waiting) {
+                      return Center(child: CircularProgressIndicator(valueColor: AlwaysStoppedAnimation<Color>(colorsController.getColor(colorsController.selectedColorScheme.value)), strokeWidth: 3));
+                    }
+
+                    if (snapshot.hasError) {
+                      log('Ошибка загрузки сообщений: ${snapshot.error}', stackTrace: snapshot.stackTrace);
+
+                      return Center(
+                        child: Padding(
+                          padding: const EdgeInsets.all(16),
+                          child: Text('Не удалось загрузить сообщения:\n${snapshot.error}', style: TextStyle(fontSize: ChatifySizes.fontSizeMd, fontWeight: FontWeight.w400), textAlign: TextAlign.center),
                         ),
                       );
                     }
 
-                    final message = messages[index];
-                    final isBotMessage = message.fromId == widget.bot.id;
-                    final isFirstBotReply = isBotMessage && messages.take(index).where((item) => item.fromId == widget.bot.id).isEmpty;
-                    final isStartMessage = message.fromId == APIs.me.id && message.msg == '/start';
-                    final isCommandMessage = message.fromId == APIs.me.id && message.msg.startsWith('/');
+                    final messages = snapshot.data ?? [];
 
-                    return Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        _buildMessageBubble(message, isStartCommand: isCommandMessage),
-                        if (isStartMessage || isFirstBotReply)
-                          _buildBotCommands(),
-                      ],
+                    final startMessageIndex = messages.indexWhere((message) => message.senderType == 'user' && message.text == '/start');
+
+                    if (messages.isEmpty) {
+                      return Center(child: Text('Пока нет сообщений.', style: TextStyle(fontSize: ChatifySizes.fontSizeMd, fontWeight: FontWeight.w400)));
+                    }
+
+                    return ListView.builder(
+                      padding: const EdgeInsets.all(16),
+                      itemCount: messages.length + (isStartingChat ? 1 : 0),
+                      itemBuilder: (context, index) {
+                        if (index >= messages.length) {
+                          return Padding(
+                            padding: const EdgeInsets.all(12),
+                            child: Align(
+                              alignment: Alignment.centerLeft,
+                              child: SizedBox(
+                                width: 20,
+                                height: 20,
+                                child: CircularProgressIndicator(
+                                  valueColor: AlwaysStoppedAnimation<Color>(colorsController.getColor(colorsController.selectedColorScheme.value)),
+                                  strokeWidth: 2,
+                                ),
+                              ),
+                            ),
+                          );
+                        }
+
+                        final message = messages[index];
+                        final isCommandMessage = message.senderType == 'user' && message.text.startsWith('/');
+
+                        return Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            _buildBotMessageBubble(message, isStartCommand: isCommandMessage),
+                            if (index == startMessageIndex)
+                              _buildBotCommands(isBotMessage: true),
+                          ],
+                        );
+                      },
                     );
-                  },
+                  }
                 ),
               ),
             if (!isCheckingChat)
@@ -334,65 +396,162 @@ class _BotChatScreenState extends State<BotChatScreen> {
         showBotMenu: true,
         onBotMenuPressed: () {},
         onSendMessage: (text, mentions) async {
-          await BotApi.sendBotMessage(widget.bot.id, text, mentions: mentions);
+          await BotApi.sendBotMessage(widget.bot.id, text);
         },
       ),
     );
   }
 
-  Widget _buildMessageBubble(MessageModel message, {bool isStartCommand = false}) {
-    final isBotMessage = message.fromId == widget.bot.id;
-    final bubbleColor = context.isDarkMode ? ChatifyColors.youngNight : ChatifyColors.grey;
-    final textColor = isStartCommand ? ChatifyColors.lightBlueLink : (context.isDarkMode ? Colors.white : Colors.black);
+
+  Widget _buildBotMessageBubble(BotMessageModel message, {bool isStartCommand = false}) {
+    final isBotMessage = message.senderType == 'bot';
+    final bubbleColor = isBotMessage
+      ? (context.isDarkMode ? ChatifyColors.botMessageBubble : ChatifyColors.blueMessageLight)
+      : (context.isDarkMode ? ChatifyColors.greenMessageBorderDark : ChatifyColors.greenMessageBubbleRecipient);
+    final keyboard = _getInlineKeyboard(message);
+    final hasReply = message.replyToMessageId != null;
+    final hasActions = _getInlineKeyboard(message) != null;
+    final hasInlineKeyboard = isBotMessage && keyboard != null;
+    final maxWidth = MediaQuery.of(context).size.width * 0.8;
 
     return Align(
-      alignment:
-      isBotMessage ? Alignment.centerLeft : Alignment.centerRight,
+      alignment: isBotMessage ? Alignment.centerLeft : Alignment.centerRight,
       child: Padding(
         padding: const EdgeInsets.only(bottom: 8),
-        child: Row(
-          mainAxisSize: MainAxisSize.max,
-          mainAxisAlignment:
-          isBotMessage ? MainAxisAlignment.start : MainAxisAlignment.end,
-          crossAxisAlignment: CrossAxisAlignment.end,
+        child: Column(
+          crossAxisAlignment: isBotMessage ? CrossAxisAlignment.start : CrossAxisAlignment.end,
+          mainAxisSize: MainAxisSize.min,
           children: [
-            Flexible(
-              child: Stack(
-                clipBehavior: Clip.none,
-                children: [
-                  Container(
-                    constraints: BoxConstraints(maxWidth: MediaQuery.of(context).size.width * 0.8),
-                    padding: const EdgeInsets.all(12),
-                    decoration: BoxDecoration(
-                      color: bubbleColor,
-                      borderRadius: BorderRadius.only(topLeft: const Radius.circular(14), topRight: Radius.zero, bottomLeft: Radius.circular(14), bottomRight: Radius.circular(14)),
+            if (hasInlineKeyboard)
+              SizedBox(
+                width: maxWidth,
+                child: Stack(
+                  clipBehavior: Clip.none,
+                  children: [
+                    Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.only(left: 10, right: 10, top: 6, bottom: 4),
+                      decoration: BoxDecoration(
+                        color: bubbleColor,
+                        borderRadius: BorderRadius.only(
+                          topLeft: Radius.circular(isBotMessage ? 0 : 14),
+                          topRight: Radius.circular(isBotMessage ? 14 : 0),
+                          bottomLeft: const Radius.circular(14),
+                          bottomRight: const Radius.circular(14),
+                        ),
+                        border: Border(
+                          top: hasReply
+                            ? BorderSide.none
+                            : BorderSide(
+                            color: isBotMessage
+                              ? (context.isDarkMode ? ChatifyColors.botMessageBubbleBorder.withValues(alpha: 0.5) : ChatifyColors.grey)
+                              : (context.isDarkMode ? ChatifyColors.greenMessageDivider : ChatifyColors.messageBubbleRecipientBorder),
+                            width: 1,
+                          ),
+                          left: BorderSide(
+                            color: isBotMessage
+                              ? (context.isDarkMode ? ChatifyColors.botMessageBubbleBorder.withValues(alpha: 0.5) : ChatifyColors.grey)
+                              : (context.isDarkMode ? ChatifyColors.greenMessageDivider : ChatifyColors.messageBubbleRecipientBorder),
+                            width: 1,
+                          ),
+                          right: BorderSide(
+                            color: isBotMessage
+                              ? (context.isDarkMode ? ChatifyColors.botMessageBubbleBorder.withValues(alpha: 0.5) : ChatifyColors.grey)
+                              : (context.isDarkMode ? ChatifyColors.greenMessageDivider : ChatifyColors.messageBubbleRecipientBorder),
+                            width: 1,
+                          ),
+                          bottom: hasActions
+                              ? BorderSide.none
+                              : BorderSide(
+                            color: isBotMessage
+                              ? (context.isDarkMode ? ChatifyColors.botMessageBubbleBorder.withValues(alpha: 0.5) : ChatifyColors.grey)
+                              : (context.isDarkMode ? ChatifyColors.greenMessageDivider : ChatifyColors.messageBubbleRecipientBorder),
+                            width: 1,
+                          ),
+                        ),
+                      ),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          MarkdownMessage(text: message.text),
+                          const SizedBox(height: 5),
+                          Align(alignment: Alignment.centerRight, child: BotMessageMeta(message: message, isWebOrWindows: isWebOrWindows)),
+                        ],
+                      ),
                     ),
-                    child: Text(message.msg, style: TextStyle(color: textColor, fontSize: ChatifySizes.fontSizeMd, fontWeight: FontWeight.w400)),
+                    _buildBotMessageTail(isBotMessage: isBotMessage),
+                  ],
+                ),
+              )
+            else
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  Flexible(
+                    child: Stack(
+                      clipBehavior: Clip.none,
+                      children: [
+                        Container(
+                          constraints: BoxConstraints(maxWidth: maxWidth),
+                          padding: const EdgeInsets.only(left: 10, right: 10, top: 6, bottom: 4),
+                          decoration: BoxDecoration(
+                            color: bubbleColor,
+                            borderRadius: BorderRadius.only(
+                              topLeft: Radius.circular(isBotMessage ? 0 : 14),
+                              topRight: Radius.circular(isBotMessage ? 14 : 0),
+                              bottomLeft: const Radius.circular(14),
+                              bottomRight: const Radius.circular(14),
+                            ),
+                          ),
+                          child: IntrinsicWidth(
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                MarkdownMessage(text: message.text),
+                                const SizedBox(height: 5),
+                                Align(alignment: Alignment.centerRight, child: BotMessageMeta(message: message, isWebOrWindows: isWebOrWindows)),
+                              ],
+                            ),
+                          ),
+                        ),
+                        _buildBotMessageTail(isBotMessage: isBotMessage),
+                      ],
+                    ),
                   ),
-                  _buildMessageTail(message: message, isPressed: false),
                 ],
               ),
-            ),
+            if (hasInlineKeyboard)
+              _buildInlineKeyboard(keyboard, message.id, isBotMessage: isBotMessage),
           ],
         ),
       ),
     );
   }
 
-  Widget _buildMessageTail({required MessageModel message, required bool isPressed}) {
-    final isBotMessage = message.fromId == widget.bot.id;
-    final fillColor = isPressed ? (context.isDarkMode ? ChatifyColors.darkerGrey : ChatifyColors.grey) : (context.isDarkMode ? ChatifyColors.youngNight : ChatifyColors.grey);
+  Widget _buildBotMessageTail({required bool isBotMessage}) {
+    final fillColor = isBotMessage
+      ? (context.isDarkMode ? ChatifyColors.botMessageBubble : ChatifyColors.blueMessageLight)
+      : (context.isDarkMode ? ChatifyColors.greenMessageBorderDark : ChatifyColors.greenMessageBubbleRecipient);
 
     return Positioned(
-      top: 1,
-      left: isBotMessage ? -5 : null,
+      top: 0.5,
+      left: isBotMessage ? -9 : null,
       right: isBotMessage ? null : -9,
-      child: CustomPaint(size: const Size(10, 10), painter: TrianglePainter(fillColor: fillColor, borderColor: fillColor)),
+      child: Transform(
+        alignment: Alignment.center,
+        transform: Matrix4.identity()..scaleByDouble(isBotMessage ? -1.0 : 1.0, 1.0, 1.0, 1.0),
+        child: CustomPaint(size: const Size(10, 10), painter: TrianglePainter(fillColor: fillColor, borderColor: fillColor),),
+      ),
     );
   }
 
-  Widget _buildBotCommands() {
-    final bubbleColor = context.isDarkMode ? ChatifyColors.youngNight : ChatifyColors.grey;
+  Widget _buildBotCommands({required bool isBotMessage}) {
+    final bubbleColor = isBotMessage
+      ? (context.isDarkMode ? ChatifyColors.botMessageBubble : ChatifyColors.blueMessageLight)
+      : (context.isDarkMode ? ChatifyColors.greenMessageBorderDark : ChatifyColors.greenMessageBubbleRecipient);
 
     return Stack(
       clipBehavior: Clip.none,
@@ -401,7 +560,7 @@ class _BotChatScreenState extends State<BotChatScreen> {
           margin: const EdgeInsets.only(right: 20, bottom: 12),
           padding: const EdgeInsets.all(14),
           decoration: BoxDecoration(
-            color: context.isDarkMode ? ChatifyColors.youngNight : ChatifyColors.grey,
+            color: context.isDarkMode ? ChatifyColors.botMessageBubble : ChatifyColors.grey,
             borderRadius: const BorderRadius.only(topLeft: Radius.zero, topRight: Radius.circular(16), bottomLeft: Radius.circular(16), bottomRight: Radius.circular(16)),
           ),
           child: Column(
@@ -480,58 +639,116 @@ class _BotChatScreenState extends State<BotChatScreen> {
   }
 
   Widget _buildCommandButton(String command, String description) {
-    return InkWell(
-      onTap: isStartingChat ? null : () async {
-        final userMessage = _createUserMessage(command);
-
-        setState(() {
-          isStartingChat = true;
-          messages.add(userMessage);
-        });
-
-        try {
-          final response = await BotApi.sendBotMessage(widget.bot.id, command);
-
-          if (!mounted) return;
-
-          setState(() {
-            messages.add(
-              MessageModel(
-                id: DateTime.now().microsecondsSinceEpoch.toString(),
-                toId: APIs.me.id,
-                msg: response,
-                read: '',
-                fromId: widget.bot.id,
-                sent: Timestamp.now(),
-                type: MessageType.text,
-                deletedBy: [],
-                mentions: [],
-                reactions: {},
-                deletedAt: null,
-                mediaPaths: [],
-              ),
-            );
-          });
-        } catch (e, stackTrace) {
-          log('Ошибка выполнения команды $command: $e\n$stackTrace');
-        } finally {
-          if (mounted) {
-            setState(() {
-              isStartingChat = false;
-            });
-          }
-        }
-      },
-      borderRadius: BorderRadius.circular(8),
+    return Material(
+      color: ChatifyColors.transparent,
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(command, style: TextStyle(color: ChatifyColors.lightBlueLink, fontSize: ChatifySizes.fontSizeSm, fontWeight: FontWeight.w400)),
-          SizedBox(width: 3),
+          Material(
+            color: ChatifyColors.transparent,
+            borderRadius: BorderRadius.circular(4),
+            clipBehavior: Clip.antiAlias,
+            child: InkWell(
+              splashFactory: NoSplash.splashFactory,
+              highlightColor: context.isDarkMode ? ChatifyColors.lightBlueLink.withAlpha((0.15 * 255).toInt()) : ChatifyColors.grey.withAlpha((0.5 * 255).toInt()),
+              hoverColor: context.isDarkMode ? ChatifyColors.lightBlueLink.withAlpha((0.15 * 255).toInt()) : ChatifyColors.grey.withAlpha((0.4 * 255).toInt()),
+              borderRadius: BorderRadius.circular(4),
+              onTap: isStartingChat
+                ? null
+                : () async {
+                    setState(() {
+                      isStartingChat = true;
+                    });
+
+                    try {
+                      await BotApi.sendBotMessage(widget.bot.id, command);
+                    } catch (e, stackTrace) {
+                      log('Ошибка выполнения команды $command: $e\n$stackTrace');
+                    } finally {
+                      if (mounted) {
+                        setState(() {
+                          isStartingChat = false;
+                        });
+                      }
+                    }
+                  },
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 3),
+                child: Text(command, style: TextStyle(color: ChatifyColors.lightBlueLink, fontSize: ChatifySizes.fontSizeSm, fontWeight: FontWeight.w400)),
+              ),
+            ),
+          ),
+          const SizedBox(width: 3),
           Text('—', style: TextStyle(fontSize: ChatifySizes.fontSizeSm, fontWeight: FontWeight.w400)),
-          SizedBox(width: 3),
-          Expanded(child: Text(description, style: TextStyle(fontSize: ChatifySizes.fontSizeSm, fontWeight: FontWeight.w400, overflow: TextOverflow.ellipsis), maxLines: 1)),
+          const SizedBox(width: 3),
+          Expanded(
+            child: Text(description, style: TextStyle(fontSize: ChatifySizes.fontSizeSm, fontWeight: FontWeight.w400, overflow: TextOverflow.ellipsis), maxLines: 1),
+          ),
         ],
+      ),
+    );
+  }
+
+  Widget _buildInlineKeyboard(Map<String, dynamic> keyboard, String messageId, {required bool isBotMessage}) {
+    final buttons = (keyboard['buttons'] as List).whereType<Map>().map((button) => Map<String, dynamic>.from(button)).toList();
+    final columns = keyboard['columns'] is int ? (keyboard['columns'] as int).clamp(1, 4) : 2;
+
+    const spacing = 4.0;
+
+    final maxWidth = MediaQuery.of(context).size.width * 0.8;
+    final buttonWidth = (maxWidth - spacing * (columns - 1)) / columns;
+
+    return Padding(
+      padding: const EdgeInsets.only(top: 4, bottom: 4),
+      child: Wrap(
+        spacing: spacing,
+        runSpacing: spacing,
+        children: buttons.map((button) {
+          final text = button['text']?.toString() ?? '';
+          final callbackData = button['callbackData']?.toString() ?? '';
+          final colSpan = button['colSpan'] is int ? (button['colSpan'] as int).clamp(1, columns) : 1;
+          final isMyBotsButton = callbackData.startsWith('mybot:');
+          final botId = isMyBotsButton ? callbackData.substring('mybot:'.length) : null;
+
+          if (text.isEmpty || callbackData.isEmpty) {
+            return const SizedBox.shrink();
+          }
+
+          return SizedBox(
+            width: buttonWidth * colSpan + spacing * (colSpan - 1),
+            child: Material(
+              color: context.isDarkMode ? ChatifyColors.botMessageBubble : ChatifyColors.blueMessageLight,
+              borderRadius: BorderRadius.circular(8),
+              child: InkWell(
+                splashFactory: NoSplash.splashFactory,
+                borderRadius: BorderRadius.circular(8),
+                splashColor: context.isDarkMode ? ChatifyColors.darkGrey.withAlpha((0.15 * 255).toInt()) : ChatifyColors.grey,
+                highlightColor: context.isDarkMode ? ChatifyColors.darkGrey.withAlpha((0.15 * 255).toInt()) : ChatifyColors.grey,
+                hoverColor: context.isDarkMode ? ChatifyColors.darkGrey.withAlpha((0.15 * 255).toInt()) : ChatifyColors.grey,
+                onTap: isStartingChat
+                  ? null
+                  : () => _onInlineButtonPressed(callbackData, messageId),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
+                        child: FutureBuilder<String?>(
+                          future: botId != null ? _getBotUsername(botId) : null,
+                          builder: (context, snapshot) {
+                            final displayText = snapshot.data != null ? '@${snapshot.data}' : text;
+
+                            return Text(
+                              displayText,
+                              textAlign: TextAlign.center,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(color: ChatifyColors.lightBlueLink, fontSize: ChatifySizes.fontSizeSm, fontWeight: FontWeight.w400),
+                            );
+                          },
+                        )
+                      ),
+              ),
+            ),
+          );
+        }).toList(),
       ),
     );
   }

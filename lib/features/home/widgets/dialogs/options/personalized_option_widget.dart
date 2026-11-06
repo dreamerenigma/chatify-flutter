@@ -1,4 +1,3 @@
-import 'dart:developer';
 import 'package:chatify/utils/constants/app_sizes.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
@@ -836,25 +835,9 @@ class _PersonalizedOptionWidgetState extends State<PersonalizedOptionWidget> {
     final isSelected = currentWallpaper == imagePath;
     final themeColor = colorsController.getColor(colorsController.selectedColorScheme.value);
 
-    log('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
-    log('🖼️ WALLPAPER PREVIEW');
-    log('User ID: ${widget.user.id}');
-    log('Wallpaper key: $wallpaperKey');
-    log('Image path: $imagePath');
-    log('Current wallpaper: $currentWallpaper');
-    log('Is selected: $isSelected');
-    log('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
-
     return GestureDetector(
       onTap: () async {
-        log('👉 Wallpaper tapped');
-        log('👉 Key: $wallpaperKey');
-        log('👉 Image: $imagePath');
         await context.read<WallpaperProvider>().setBackgroundImage(imagePath: imagePath, wallpaperKey: wallpaperKey);
-        log('✅ Wallpaper saved');
-        final savedWallpaper = context.read<WallpaperProvider>().getBackgroundImage(wallpaperKey);
-        log('🔎 Wallpaper after save: $savedWallpaper');
-        log('🔎 Match: ${savedWallpaper == imagePath}');
       },
       child: SizedBox(
         width: 120,

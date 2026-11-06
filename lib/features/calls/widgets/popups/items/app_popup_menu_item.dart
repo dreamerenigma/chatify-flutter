@@ -45,7 +45,9 @@ class AppPopupMenuItem extends StatelessWidget {
                 const SizedBox(width: 10),
               ],
               Expanded(child: Text(text, textAlign: TextAlign.left, style: TextStyle(color: itemColor, fontSize: fontSize ?? 17, fontWeight: FontWeight.w400))),
-              if (trailing != null) trailing!,
+              if (trailing != null) ...[
+                trailing!,
+              ]
             ],
           ),
         ),

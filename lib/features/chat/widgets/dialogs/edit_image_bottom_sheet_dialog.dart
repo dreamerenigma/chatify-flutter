@@ -27,6 +27,7 @@ import '../../models/message_model.dart';
 import '../../models/user_model.dart';
 import '../../screens/contact_seeding_screen.dart';
 import '../../screens/create_event_screen.dart';
+import '../../screens/files_screen.dart';
 import '../../screens/send_geolocation_screen.dart';
 import '../buttons/media_folder_button.dart';
 import '../image/gallery_image.dart';
@@ -38,9 +39,8 @@ void showEditBottomSheetDialog(
   required UserModel user,
   required bool isUploading,
   required ValueChanged<bool> setUploading,
+  bool showActionPanel = true,
 }) {
-  bool isLoadingAlbums = true;
-  List<AssetPathEntity> albums = [];
   OverlayEntry? albumsOverlay;
 
   void closeAlbumsOverlay() {
@@ -50,8 +50,6 @@ void showEditBottomSheetDialog(
 
     albumsOverlay = null;
   }
-
-  final overlayContext = context;
 
   showModalBottomSheet(
     context: context,
@@ -66,13 +64,11 @@ void showEditBottomSheetDialog(
         user: user,
         isUploading: isUploading,
         setUploading: setUploading,
-        isLoadingAlbums: isLoadingAlbums,
-        albums: albums,
-        overlayContext: overlayContext,
         closeAlbumsOverlay: closeAlbumsOverlay,
         onAlbumsOverlayChanged: (overlay) {
           albumsOverlay = overlay;
         },
+        showActionPanel: showActionPanel,
       );
     },
   );
@@ -83,9 +79,7 @@ class EditMediaBottomSheet extends StatefulWidget {
   final UserModel user;
   final bool isUploading;
   final ValueChanged<bool> setUploading;
-  final bool isLoadingAlbums;
-  final List<AssetPathEntity> albums;
-  final BuildContext overlayContext;
+  final bool showActionPanel;
   final VoidCallback closeAlbumsOverlay;
   final ValueChanged<OverlayEntry?> onAlbumsOverlayChanged;
 
@@ -95,11 +89,9 @@ class EditMediaBottomSheet extends StatefulWidget {
     required this.user,
     required this.isUploading,
     required this.setUploading,
-    required this.isLoadingAlbums,
-    required this.albums,
-    required this.overlayContext,
     required this.closeAlbumsOverlay,
     required this.onAlbumsOverlayChanged,
+    this.showActionPanel = true,
   });
 
   @override
@@ -113,6 +105,7 @@ class EditMediaBottomSheetState extends State<EditMediaBottomSheet> {
   final List<AssetEntity> _assets = [];
   final List<AssetEntity> _selectedAssets = [];
   final ImagePicker _imagePicker = ImagePicker();
+  final LayerLink _albumsLayerLink = LayerLink();
   List<AssetPathEntity> _albums = [];
   AssetPathEntity? _currentAlbum;
   bool _isLoading = true;
@@ -129,8 +122,10 @@ class EditMediaBottomSheetState extends State<EditMediaBottomSheet> {
   @override
   void initState() {
     super.initState();
+    log('BOTTOM SHEET INIT: ${identityHashCode(this)}');
     _sheetController.addListener(_onSheetSizeChanged);
     _loadGallery();
+    _loadAlbums();
   }
 
   @override
@@ -234,10 +229,6 @@ class EditMediaBottomSheetState extends State<EditMediaBottomSheet> {
         requestOption: const PermissionRequestOption(androidPermission: AndroidPermission(type: RequestType.common, mediaLocation: false)),
       );
 
-      log('GALLERY PERMISSION: $permission');
-      log('GALLERY HAS ACCESS: ${permission.hasAccess}');
-      log('GALLERY IS AUTH: ${permission.isAuth}');
-
       if (!permission.hasAccess) {
         if (!mounted) return;
 
@@ -246,7 +237,6 @@ class EditMediaBottomSheetState extends State<EditMediaBottomSheet> {
           _isLoadingMore = false;
         });
 
-        log('GALLERY: доступ к медиа отсутствует');
         return;
       }
 
@@ -254,16 +244,10 @@ class EditMediaBottomSheetState extends State<EditMediaBottomSheet> {
         await PhotoManager.presentLimited(type: RequestType.video);
 
         permission = await PhotoManager.requestPermissionExtend();
-
-        log('GALLERY PERMISSION AFTER PICKER: $permission');
       }
 
       final images = await _loadAllAssets(RequestType.image);
       final videos = await _loadAllAssets(RequestType.video);
-
-      log('GALLERY IMAGES: ${images.length}');
-      log('GALLERY VIDEOS: ${videos.length}');
-
       final assetsById = <String, AssetEntity>{};
 
       for (final asset in [...images, ...videos]) {
@@ -275,8 +259,6 @@ class EditMediaBottomSheetState extends State<EditMediaBottomSheet> {
       if (!mounted) return;
 
       setState(() {
-        _albums = [];
-        _currentAlbum = null;
         _assets..clear()..addAll(allAssets);
         _page = 0;
         _hasMore = false;
@@ -297,19 +279,7 @@ class EditMediaBottomSheetState extends State<EditMediaBottomSheet> {
 
   Future<List<AssetEntity>> _loadAllAssets(RequestType type) async {
     final paths = await PhotoManager.getAssetPathList(type: type, onlyAll: true);
-
-    log('GALLERY TYPE: $type');
-    log('GALLERY PATHS: ${paths.length}');
-
-    if (paths.isEmpty) {
-      log('GALLERY: для типа $type альбомы не найдены');
-      return [];
-    }
-
     final path = paths.first;
-
-    log('GALLERY ALBUM: ${path.name}');
-    log('GALLERY ALBUM COUNT: ${await path.assetCountAsync}');
 
     const pageSize = 200;
     final result = <AssetEntity>[];
@@ -317,12 +287,6 @@ class EditMediaBottomSheetState extends State<EditMediaBottomSheet> {
 
     while (true) {
       final assets = await path.getAssetListPaged(page: page, size: pageSize);
-
-      log('GALLERY PAGE: type=$type, page=$page, ''count=${assets.length}');
-
-      for (final asset in assets) {
-        log('GALLERY ASSET: type=${asset.type}, ''title=${asset.title}, id=${asset.id}');
-      }
 
       if (assets.isEmpty) break;
 
@@ -332,8 +296,6 @@ class EditMediaBottomSheetState extends State<EditMediaBottomSheet> {
       page++;
     }
 
-    log('GALLERY TOTAL: type=$type, count=${result.length}');
-
     return result;
   }
 
@@ -342,16 +304,6 @@ class EditMediaBottomSheetState extends State<EditMediaBottomSheet> {
 
     try {
       final assets = await _currentAlbum!.getAssetListPaged(page: _page, size: _pageSize);
-
-      for (final asset in assets) {
-        if (asset.type == AssetType.video) {
-          log('VIDEO FOUND: ${asset.title} | ''path=${asset.relativePath} | ''created=${asset.createDateTime}');
-        }
-      }
-
-      final cameraVideoFound = assets.any((asset) => asset.title == 'VID_20261020_171522.mp4');
-
-      log('Camera video in this page: $cameraVideoFound');
 
       if (!mounted) return;
 
@@ -452,6 +404,38 @@ class EditMediaBottomSheetState extends State<EditMediaBottomSheet> {
     }
   }
 
+  Future<void> _loadAlbums() async {
+    try {
+      setState(() {
+        _isLoading = true;
+      });
+
+      final albums = await PhotoManager.getAssetPathList(type: RequestType.image, hasAll: true, onlyAll: false);
+
+      if (!mounted) return;
+
+      log('LOADED: ${albums.length}');
+      log('STATE BEFORE SETSTATE: ${_albums.length}');
+
+      setState(() {
+        _albums = albums;
+        _currentAlbum = albums.isNotEmpty ? albums.first : null;
+        _isLoading = false;
+      });
+
+      log('ALBUMS LOADED: ${identityHashCode(this)}, count: ${_albums.length}');
+    } catch (e, stackTrace) {
+      log('Ошибка загрузки альбомов: $e');
+      debugPrintStack(stackTrace: stackTrace);
+
+      if (mounted) {
+        setState(() {
+          _isLoading = false;
+        });
+      }
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return DraggableScrollableSheet(
@@ -485,7 +469,7 @@ class EditMediaBottomSheetState extends State<EditMediaBottomSheet> {
                         transitionBuilder: (child, animation) {
                           return FadeTransition(opacity: animation, child: SizeTransition(sizeFactor: animation, alignment: Alignment.topCenter, child: child));
                         },
-                        child: _showActionPanel ? _buildActionPanel(context) : const SizedBox.shrink(),
+                        child: widget.showActionPanel && _showActionPanel ? _buildActionPanel(context) : const SizedBox.shrink(),
                       ),
                       AnimatedSwitcher(
                         duration: const Duration(milliseconds: 300),
@@ -494,7 +478,7 @@ class EditMediaBottomSheetState extends State<EditMediaBottomSheet> {
                         transitionBuilder: (child, animation) {
                           return FadeTransition(opacity: animation, child: SizeTransition(sizeFactor: animation, alignment: Alignment.topCenter, child: child));
                         },
-                        child: !_showActionPanel ? _buildHeader(context) : const SizedBox.shrink(),
+                        child: (!widget.showActionPanel || !_showActionPanel) ? _buildHeader(context) : const SizedBox.shrink(),
                       ),
                       Expanded(child: _buildGallery(context, sheetScrollController)),
                     ],
@@ -572,24 +556,39 @@ class EditMediaBottomSheetState extends State<EditMediaBottomSheet> {
                   ),
                 ),
               ),
-              GestureDetector(
-                onTap: () {
-                  widget.closeAlbumsOverlay();
+              CompositedTransformTarget(
+                link: _albumsLayerLink,
+                child: GestureDetector(
+                  onTap: () {
+                    log('BEFORE OVERLAY: ${_albums.length}');
+                    log('LOADING: $_isLoading');
 
-                  final overlay = showAlbumsOverlay(widget.overlayContext, albums: _albums, isLoadingAlbums: _isLoading);
+                    for (final album in _albums) {
+                      log('ALBUM: ${album.name}');
+                    }
 
-                  widget.onAlbumsOverlayChanged(overlay);
-                },
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      _currentAlbum?.name ?? 'Недавние',
-                      style: TextStyle(color: context.isDarkMode ? ChatifyColors.white : ChatifyColors.black, fontSize: ChatifySizes.fontSizeBg, fontWeight: FontWeight.w400),
-                    ),
-                    const SizedBox(width: 3),
-                    Icon(Icons.arrow_drop_down, size: 22, color: context.isDarkMode ? ChatifyColors.white : ChatifyColors.black),
-                  ],
+                    log('OPEN OVERLAY: ${identityHashCode(this)}, count: ${_albums.length}');
+
+                    widget.closeAlbumsOverlay();
+
+                    final overlay = showAlbumsOverlay(context, link: _albumsLayerLink, albums: _albums, isLoadingAlbums: _isLoading);
+
+                    widget.onAlbumsOverlayChanged(overlay);
+                  },
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        _currentAlbum?.name ?? 'Недавние',
+                        style: TextStyle(color: context.isDarkMode ? ChatifyColors.white : ChatifyColors.black, fontSize: ChatifySizes.fontSizeXl, fontWeight: FontWeight.w400),
+                      ),
+                      const SizedBox(width: 3),
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 4),
+                        child: Icon(Icons.arrow_drop_down, size: 22, color: context.isDarkMode ? ChatifyColors.white : ChatifyColors.black),
+                      ),
+                    ],
+                  ),
                 ),
               ),
               Positioned(
@@ -647,20 +646,7 @@ class EditMediaBottomSheetState extends State<EditMediaBottomSheet> {
               itemCount: _assets.length,
               itemBuilder: (context, index) {
                 final asset = _assets[index];
-                if (asset.type == AssetType.video) {
-                  log('GRID VIDEO: index=$index, ''title=${asset.title}, ''id=${asset.id}');
-                }
                 final selectionIndex = _selectedAssets.indexWhere((item) => item.id == asset.id);
-
-                log('BUILD GALLERY: assets=${_assets.length}');
-
-                for (var i = 0; i < _assets.length; i++) {
-                  final asset = _assets[i];
-
-                  if (asset.type == AssetType.video) {
-                    log('ASSET BEFORE GRID: index=$i, title=${asset.title}');
-                  }
-                }
 
                 return GalleryImage(
                   asset: asset,
@@ -726,22 +712,8 @@ class EditMediaBottomSheetState extends State<EditMediaBottomSheet> {
             icon: SvgPicture.asset(ChatifyVectors.documents, width: 25, height: 25, colorFilter: ColorFilter.mode(ChatifyColors.purple, BlendMode.srcIn)),
             label: 'Документ',
             onTap: () async {
-              final result = await FilePicker.pickFiles(type: FileType.custom, allowedExtensions: ['pdf', 'doc', 'docx', 'odt', 'rtf', 'txt', 'xls', 'xlsx', 'ods', 'csv', 'ppt', 'pptx', 'odp', 'zip', 'rar', '7z', 'tar', 'gz', 'apk']);
-
-              if (result.isNotEmpty) {
-                widget.setUploading(true);
-
-                for (var file in result) {
-                  if (file.path == null) continue;
-
-                  final documentFile = File(file.path!);
-                  await widget.chatTarget.sendDocument(documentFile, replyToMessageId: replyMessage?.id);
-                }
-
-                widget.setUploading(false);
-              }
-
               Navigator.pop(context);
+              Navigator.push(context, createPageRoute(FilesScreen(chatTarget: widget.chatTarget, setUploading: widget.setUploading, replyMessage: replyMessage, user: widget.user)));
             },
           ),
           _buildIconButton(

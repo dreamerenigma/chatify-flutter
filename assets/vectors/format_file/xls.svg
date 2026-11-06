@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!-- Created with Inkscape (http://www.inkscape.org/) -->
+
+<svg
+   version="1.1"
+   id="svg1"
+   width="64"
+   height="64"
+   viewBox="0 0 64 64"
+   sodipodi:docname="xls.svg"
+   inkscape:version="1.4.4 (dcaf3e7, 2026-05-05)"
+   xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
+   xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:svg="http://www.w3.org/2000/svg">
+  <defs
+     id="defs1">
+    <rect
+       x="17.130112"
+       y="14.909542"
+       width="47.132399"
+       height="29.669268"
+       id="rect3" />
+    <rect
+       x="21.729864"
+       y="24.743494"
+       width="22.443618"
+       height="22.2057"
+       id="rect2" />
+    <rect
+       x="17.130112"
+       y="14.909542"
+       width="47.132401"
+       height="29.669268"
+       id="rect3-4" />
+  </defs>
+  <sodipodi:namedview
+     id="namedview1"
+     pagecolor="#ffffff"
+     bordercolor="#000000"
+     borderopacity="0.25"
+     inkscape:showpageshadow="2"
+     inkscape:pageopacity="0.0"
+     inkscape:pagecheckerboard="0"
+     inkscape:deskcolor="#d1d1d1"
+     inkscape:zoom="2.8284271"
+     inkscape:cx="-8.6620581"
+     inkscape:cy="-12.904699"
+     inkscape:window-width="1920"
+     inkscape:window-height="1009"
+     inkscape:window-x="-8"
+     inkscape:window-y="-8"
+     inkscape:window-maximized="1"
+     inkscape:current-layer="svg1"
+     showguides="true" />
+  <path
+     style="fill:#000000"
+     id="path1" />
+  <rect
+     style="fill:#ffffff;fill-opacity:1;stroke:none;stroke-width:1.295;stroke-linecap:round;stroke-linejoin:round;stroke-opacity:0.742857;paint-order:fill markers stroke"
+     id="rect6"
+     width="30.723768"
+     height="4.1609154"
+     x="16.035664"
+     y="28.294994"
+     rx="2.0804577"
+     ry="2.0804577" />
+  <path
+     id="rect1"
+     style="fill:#218d51;fill-opacity:1;stroke:#676767;stroke-width:1.295;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:none;stroke-opacity:0.742857;paint-order:fill markers stroke"
+     d="m 12.415951,3.9367785 h 27.352113 c 0,0 0.630655,-0.00915 0.970945,0.082031 0.790342,0.2117678 1.503247,0.4031399 2.289868,1.1989604 0.400344,0.4050266 0.8665,0.9221592 1.30982,1.3752374 0.551019,0.5631466 6.593875,6.6416387 9.640007,9.6877707 0.262972,0.262972 0.545838,0.533179 0.692035,0.875137 0.146052,0.341619 0.154354,0.752942 0.154354,1.103851 v 38.093277 c 0,2.055438 -1.654739,3.710178 -3.710178,3.710178 H 12.415951 c -2.055439,0 -3.7101778,-1.65474 -3.7101778,-3.710178 V 7.6469564 c 0,-2.0554385 1.6547388,-3.7101779 3.7101778,-3.7101779 z"
+     sodipodi:nodetypes="scssssasssssss" />
+  <path
+     id="rect4"
+     style="fill:#7abb97;fill-opacity:1;stroke-width:4.77975;stroke-linecap:round;stroke-linejoin:round;paint-order:fill markers stroke"
+     d="m 39.549286,4.5819511 c 0,0 0.656542,-0.010649 0.892158,0.039823 0.393863,0.084371 0.777048,0.072078 1.510725,0.5328824 0.924024,0.580356 6.023079,6.0166715 6.023079,6.0166715 l 5.748675,5.762347 c 0,0 0.270984,0.214236 0.395038,0.604257 0.09887,0.310852 0.04967,1.07953 0.04967,1.07953 h -1.405582 -11.45185 c -0.351271,0 -1.097635,-0.05595 -1.437409,-0.421874 -0.350762,-0.377755 -0.3245,-1.228817 -0.3245,-1.512042 V 5.4289908 Z"
+     sodipodi:nodetypes="cssccsccsascc" />
+  <path
+     id="rect5"
+     style="fill:#4d4d4d;fill-opacity:0.786813;stroke-width:7.842;stroke-linecap:round;stroke-linejoin:round;paint-order:fill markers stroke"
+     d="m 39.54494,17.506052 c 0,-0.360289 0.182805,0.475298 0.542706,0.741887 0.513785,0.380575 1.355827,0.371022 1.355827,0.371022 h 12.733951 v 1.079718 H 39.544939 Z"
+     sodipodi:nodetypes="ssccccs" />
+  <text
+     xml:space="preserve"
+     id="text2"
+     style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:15.5822px;font-family:Arial;-inkscape-font-specification:Arial;writing-mode:lr-tb;direction:ltr;white-space:pre;shape-inside:url(#rect3-4);display:inline;fill:#ffffff;fill-opacity:1;stroke:none;stroke-width:7.842;stroke-linecap:round;stroke-linejoin:round;paint-order:fill markers stroke"
+     transform="matrix(2.4886244,0,0,2.4886244,-21.658102,-21.95625)"><tspan
+       x="17.130859"
+       y="28.945892"
+       id="tspan2"><tspan
+         style="font-weight:bold;-inkscape-font-specification:'Arial Bold'"
+         id="tspan1">x</tspan></tspan></text>
+</svg>

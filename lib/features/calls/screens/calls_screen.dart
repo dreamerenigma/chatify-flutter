@@ -200,6 +200,7 @@ class CallsScreenState extends State<CallsScreen> {
           selectionMode: selectionMode,
           selectedCount: selectedCalls.length,
           onSelectionBack: clearSelection,
+          selectedIndex: selectedIndex,
           isFavorite: selectedCalls.length == 1 && selectedCalls.first.isFavorite,
           onDelete: () {
             setState(() {
@@ -262,36 +263,6 @@ class CallsScreenState extends State<CallsScreen> {
             ),
           ),
         ),
-        floatingActionButton: selectedIndex == 3
-          ? Padding(
-              padding: const EdgeInsets.only(bottom: 5),
-              child: recentCalls.isEmpty
-                ? FloatingActionButton.extended(
-                    heroTag: 'calls',
-                    onPressed: () {
-                      Navigator.push(context, createPageRoute(SelectContactScreen(user: widget.user)));
-                    },
-                    elevation: 2,
-                    backgroundColor: colorsController.getColor(colorsController.selectedColorScheme.value),
-                    foregroundColor: ChatifyColors.white,
-                    icon: const Icon(Icons.add_ic_call_rounded, color: ChatifyColors.black, size: 26),
-                    label: Padding(
-                      padding: const EdgeInsets.only(left: 8),
-                      child: Text('Начать звонок', style: TextStyle(fontSize: ChatifySizes.fontSizeSm, color: ChatifyColors.black, fontWeight: FontWeight.w400)),
-                    ),
-                  )
-                : FloatingActionButton(
-                    heroTag: 'calls',
-                    onPressed: () {
-                      Navigator.push(context, createPageRoute(SelectContactScreen(user: widget.user)));
-                    },
-                    elevation: 2,
-                    backgroundColor: colorsController.getColor(colorsController.selectedColorScheme.value),
-                    foregroundColor: ChatifyColors.white,
-                    child: const Icon(Icons.add_ic_call_rounded, color: ChatifyColors.black, size: 26),
-                  ),
-                )
-          : null,
         body: recentCalls.isEmpty ? _buildEmptyCallsState() : _buildCallsContent(),
       ),
     );

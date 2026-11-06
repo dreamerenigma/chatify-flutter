@@ -2,10 +2,15 @@ import 'package:chatify/features/utils/widgets/scrolls/no_glow_scroll_behavior.d
 import 'package:chatify/utils/constants/app_colors.dart';
 import 'package:chatify/utils/constants/app_sizes.dart';
 import 'package:flutter/material.dart';
+import 'package:get/get_core/src/get_main.dart';
+import 'package:get/get_instance/src/extension_instance.dart';
+import 'package:get/get_state_manager/src/rx_flutter/rx_obx_widget.dart';
 import 'package:get/get_utils/src/extensions/context_extensions.dart';
 import '../../../../domain/targets/chat_target.dart';
 import '../../../personalization/widgets/dialogs/light_dialog.dart';
 import '../../../utils/widgets/dividers/custom_divider.dart';
+import '../../controllers/mini_app_controller.dart';
+import '../../models/mini_apps_model.dart';
 
 void showOpenAppsBottomSheetDialog({required BuildContext context, required ChatTarget chatTarget}) {
   showModalBottomSheet(
@@ -44,6 +49,7 @@ class OpenAppsBottomSheetDialog extends StatefulWidget {
 
 class _OpenAppsBottomSheetDialogState extends State<OpenAppsBottomSheetDialog> {
   final TextEditingController _searchController = TextEditingController();
+  late final MiniAppController _controller;
   String _searchQuery = '';
 
   final List<Map<String, dynamic>> _recentApps = [
@@ -65,6 +71,32 @@ class _OpenAppsBottomSheetDialogState extends State<OpenAppsBottomSheetDialog> {
     {'name': 'Покупки', 'icon': Icons.shopping_bag_outlined},
     {'name': 'Инструменты', 'icon': Icons.build_outlined},
   ];
+
+  IconData _getAppIcon(String category) {
+    switch (category.toLowerCase()) {
+      case 'игры':
+        return Icons.sports_esports_rounded;
+      case 'музыка':
+      case 'музыка и аудио':
+        return Icons.music_note_rounded;
+      case 'покупки':
+        return Icons.shopping_bag_outlined;
+      case 'инструменты':
+        return Icons.build_outlined;
+      case 'фото':
+        return Icons.image_outlined;
+      case 'продуктивность':
+        return Icons.calendar_month_rounded;
+      default:
+        return Icons.apps_rounded;
+    }
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = Get.find<MiniAppController>();
+  }
 
   @override
   void dispose() {
@@ -268,6 +300,113 @@ class _OpenAppsBottomSheetDialogState extends State<OpenAppsBottomSheetDialog> {
           );
         }),
       ],
+    );
+  }
+
+  Widget _buildAppsContent() {
+    return Obx(() {
+      final apps = _controller.filteredApps;
+      final categories = _controller.categories;
+
+      if (_controller.isLoading.value && apps.isEmpty) {
+        return const Padding(padding: EdgeInsets.all(30), child: Center(child: CircularProgressIndicator()));
+      }
+
+      if (_controller.errorMessage.value.isNotEmpty && apps.isEmpty) {
+        return Padding(padding: const EdgeInsets.all(24), child: Center(child: Text(_controller.errorMessage.value)));
+      }
+
+      if (apps.isEmpty) {
+        return const Padding(padding: EdgeInsets.all(24), child: Center(child: Text('Приложения не найдены')));
+      }
+
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          _buildCategoryFilters(categories),
+          const SizedBox(height: 20),
+          Text(_searchController.text.isEmpty ? 'Приложения' : 'Результаты поиска', style: TextStyle(fontSize: ChatifySizes.fontSizeLg, fontWeight: FontWeight.w400)),
+          const SizedBox(height: 12),
+          ...apps.map(_buildAppCard),
+        ],
+      );
+    });
+  }
+
+  Widget _buildCategoryFilters(List<String> categories) {
+    return Obx(() {
+      return SizedBox(
+        height: 38,
+        child: ListView.separated(
+          scrollDirection: Axis.horizontal,
+          itemCount: categories.length,
+          separatorBuilder: (_, _) => const SizedBox(width: 8),
+          itemBuilder: (context, index) {
+            final category = categories[index];
+            final selected = _controller.selectedCategory.value == category;
+
+            return ChoiceChip(
+              label: Text(category == 'all' ? 'Все' : category),
+              selected: selected,
+              onSelected: (_) {
+                _controller.selectCategory(category);
+              },
+              showCheckmark: false,
+            );
+          },
+        ),
+      );
+    });
+  }
+
+  Widget _buildAppCard(MiniAppsModel app) {
+    return InkWell(
+      borderRadius: BorderRadius.circular(14),
+      onTap: () {},
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 4),
+        child: Row(
+          children: [
+            Container(
+              width: 52,
+              height: 52,
+              decoration: BoxDecoration(color: context.isDarkMode ? ChatifyColors.mildNight : ChatifyColors.lightGrey, borderRadius: BorderRadius.circular(15)),
+              child: Icon(_getAppIcon(app.category), size: 27, color: context.isDarkMode ? ChatifyColors.white : ChatifyColors.black,
+              ),
+            ),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Flexible(child: Text(app.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w500))),
+                      if (app.isFeatured) ...[
+                        const SizedBox(width: 6),
+                        const Icon(
+                          Icons.star_rounded,
+                          size: 15,
+                          color: Colors.amber,
+                        ),
+                      ],
+                    ],
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    (app.shortDescription?.isNotEmpty == true) ? app.shortDescription! : app.description,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(fontSize: 12, height: 1.3, color: ChatifyColors.steelGrey),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: 8),
+            Icon(Icons.chevron_right_rounded, size: 23, color: ChatifyColors.steelGrey),
+          ],
+        ),
+      ),
     );
   }
 }

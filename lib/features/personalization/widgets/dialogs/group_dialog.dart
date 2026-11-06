@@ -28,80 +28,74 @@ class GroupDialog extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final mq = MediaQuery.of(context);
-
     return AlertDialog(
       contentPadding: EdgeInsets.zero,
       backgroundColor: context.isDarkMode ? ChatifyColors.blackGrey : ChatifyColors.white,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
       content: SizedBox(
-        width: mq.size.width * .6,
-        height: mq.size.height * .35,
+        width: MediaQuery.of(context).size.width * .6,
+        height: MediaQuery.of(context).size.height * .35,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Expanded(
-              child: Stack(
-                children: [
-                  FutureBuilder<String?>(
-                    future: APIs.getMediaUrl(group.groupImage),
-                    builder: (context, snapshot) {
-                      if (snapshot.connectionState == ConnectionState.waiting) {
-                        return Container(
-                          width: double.infinity,
-                          height: double.infinity,
-                          color: colorsController.getColor(colorsController.selectedColorScheme.value),
-                          child: Center(child: CircularProgressIndicator(valueColor: AlwaysStoppedAnimation<Color>(colorsController.getColor(colorsController.selectedColorScheme.value)))),
+              child: ClipRRect(
+                borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
+                child: Stack(
+                  clipBehavior: Clip.hardEdge,
+                  children: [
+                    FutureBuilder<String?>(
+                      future: APIs.getMediaUrl(group.groupImage),
+                      builder: (context, snapshot) {
+                        final imageUrl = snapshot.data;
+
+                        return Stack(
+                          fit: StackFit.expand,
+                          children: [
+                            GestureDetector(
+                              onTap: () {
+                                final navigator = Navigator.of(context);
+
+                                navigator.pop();
+                                navigator.push(createPageRoute(GroupImageViewerScreen(group: group, image: snapshot.hasError ? null : imageUrl)));
+                              },
+                              child: Stack(
+                                fit: StackFit.expand,
+                                children: [
+                                  _buildPlaceholder(),
+                                  if (snapshot.connectionState == ConnectionState.done && !snapshot.hasError && imageUrl != null && imageUrl.isNotEmpty)
+                                    CachedNetworkImage(
+                                      imageUrl: imageUrl,
+                                      width: double.infinity,
+                                      height: double.infinity,
+                                      fit: BoxFit.cover,
+                                      placeholder: (context, url) => _buildPlaceholder(),
+                                      errorWidget: (context, url, error) => _buildPlaceholder(),
+                                    ),
+                                ],
+                              ),
+                            ),
+                          ],
                         );
-                      }
-
-                      final imageUrl = snapshot.data;
-
-                      return GestureDetector(
-                        onTap: () {
-                          Navigator.pop(context);
-
-                          if (imageUrl == null || imageUrl.isEmpty) return;
-
-                          Navigator.push(context, createPageRoute(GroupImageViewerScreen(group: group, image: imageUrl)));
-                        },
-                        child: ClipRRect(
-                          borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
-                          child: CachedNetworkImage(
-                            width: double.infinity,
-                            height: double.infinity,
-                            fit: BoxFit.cover,
-                            imageUrl: imageUrl ?? '',
-                            placeholder: (context, url) => Container(color: colorsController.getColor(colorsController.selectedColorScheme.value),child: const Center(child: CircularProgressIndicator())),
-                            errorWidget: (context, url, error) {
-                              return Container(
-                                width: double.infinity,
-                                height: double.infinity,
-                                decoration: BoxDecoration(color: colorsController.getColor(colorsController.selectedColorScheme.value)),
-                                child: const Icon(Icons.group, color: ChatifyColors.white, size: 80),
-                              );
-                            },
-                          ),
+                      },
+                    ),
+                    Positioned(
+                      top: 0,
+                      left: 0,
+                      right: 0,
+                      child: Container(
+                        decoration: BoxDecoration(color: ChatifyColors.black.withAlpha((0.3 * 255).toInt()), borderRadius: const BorderRadius.vertical(top: Radius.circular(20))),
+                        padding: EdgeInsets.symmetric(vertical: MediaQuery.of(context).size.width * .01, horizontal: MediaQuery.of(context).size.width * .05),
+                        child: Text(
+                          group.groupName,
+                          style: TextStyle(color: ChatifyColors.white, fontSize: ChatifySizes.fontSizeLg, fontWeight: FontWeight.w400),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
                         ),
-                      );
-                    },
-                  ),
-                  Positioned(
-                    top: 0,
-                    left: 0,
-                    right: 0,
-                    child: Container(
-                      decoration: BoxDecoration(color: ChatifyColors.black.withAlpha((0.3 * 255).toInt()), borderRadius: const BorderRadius.vertical(top: Radius.circular(20))),
-                      padding: EdgeInsets.symmetric(vertical: mq.size.width * .01, horizontal: mq.size.width * .05),
-                      child: Text(
-                        group.groupName,
-                        style: TextStyle(fontSize: ChatifySizes.fontSizeLg, fontWeight: FontWeight.w400, color: ChatifyColors.white),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
                       ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
             CustomDivider(indent: 0, endIndent: 0, left: 0, right: 0, top: 0, bottom: 0),
@@ -129,7 +123,7 @@ class GroupDialog extends StatelessWidget {
                       lastMessageTimestamp: 0,
                     );
 
-                    Navigator.push(context, createPageRoute(GroupChatScreen(group: chatGroup, user: APIs.me, users: {})));
+                    Navigator.push(context, createPageRoute(GroupChatScreen(group: chatGroup, user: APIs.me, users: users)));
                   },
                 ),
                 const SizedBox(width: 17),
@@ -160,6 +154,15 @@ class GroupDialog extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+
+  Widget _buildPlaceholder() {
+    return Container(
+      width: double.infinity,
+      height: double.infinity,
+      color: colorsController.getColor(colorsController.selectedColorScheme.value),
+      child: const Center(child: Icon(Icons.group, color: ChatifyColors.white, size: 80)),
     );
   }
 }

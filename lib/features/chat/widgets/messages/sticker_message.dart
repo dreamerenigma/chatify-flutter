@@ -11,11 +11,13 @@ import 'message_meta.dart';
 class StickerMessage extends StatefulWidget {
   final String imageUrl;
   final dynamic message;
+  final String packName;
 
   const StickerMessage({
     super.key,
     required this.imageUrl,
     required this.message,
+    required this.packName,
   });
 
   @override
@@ -25,6 +27,16 @@ class StickerMessage extends StatefulWidget {
 class _StickerMessageState extends State<StickerMessage> {
   String? stickerUrl;
   bool isLoading = true;
+
+  String _getStickerPackName() {
+    final parts = widget.message.msg.toString().split('/');
+
+    if (parts.length < 3) return '';
+
+    final packName = parts[parts.length - 2];
+
+    return packName.replaceAll('_', ' ').replaceAll('-', ' ').split(RegExp(r'\s+')).where((word) => word.isNotEmpty).map((word) => word[0].toUpperCase() + word.substring(1).toLowerCase()).join(' ');
+  }
 
   @override
   void initState() {
@@ -65,7 +77,7 @@ class _StickerMessageState extends State<StickerMessage> {
         else if (stickerUrl != null && stickerUrl!.isNotEmpty)
           GestureDetector(
             onTap: () {
-              showStickerInfoBottomSheetDialog(context, stickerUrl: stickerUrl!, packName: 'Название набора');
+              showStickerInfoBottomSheetDialog(context, stickerUrl: stickerUrl!, packName: _getStickerPackName(), message: widget.message);
             },
             child: Image.network(
               stickerUrl!,

@@ -28,7 +28,6 @@ import '../../personalization/widgets/dialogs/light_dialog.dart';
 import '../../utils/widgets/buttons/custom_scale_button.dart';
 import '../../utils/widgets/scrolls/no_glow_scroll_behavior.dart';
 import '../controllers/expanded_controller.dart';
-import '../widgets/buttons/status_fab.dart';
 import '../widgets/dialogs/add_status_bottom_dialog.dart';
 import '../widgets/widgets/status_header_widget.dart';
 import '../widgets/widgets/viewed_status_widget.dart';
@@ -250,6 +249,7 @@ class UpdatesScreenState extends State<UpdatesScreen> {
           },
           showHomeIcon: false,
           hintText: S.of(context).settingsSearch,
+          selectedIndex: selectedIndex,
           title: Text('Актуальное'),
           popupMenuButton: TooltipTheme(
             data: TooltipThemeData(decoration: BoxDecoration(color: context.isDarkMode ? ChatifyColors.black : ChatifyColors.white, borderRadius: BorderRadius.circular(8))),
@@ -313,7 +313,6 @@ class UpdatesScreenState extends State<UpdatesScreen> {
             ),
           ),
         ),
-        floatingActionButton: selectedIndex == 2 ? StatusFAB(user: widget.user) : null,
         body: ScrollConfiguration(
           behavior: NoGlowScrollBehavior(),
           child: SingleChildScrollView(

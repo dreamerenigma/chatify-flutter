@@ -15,6 +15,9 @@ class InfoBannerCard extends StatelessWidget {
   final String? iconAsset;
   final IconData? icon;
   final EdgeInsetsGeometry padding;
+  final Color? backgroundColor;
+  final Color? iconColor;
+  final double iconSize;
 
   const InfoBannerCard({
     super.key,
@@ -26,27 +29,34 @@ class InfoBannerCard extends StatelessWidget {
     this.iconAsset,
     this.icon,
     this.padding = const EdgeInsets.only(left: 20, right: 20, top: 8),
+    this.backgroundColor,
+    this.iconColor,
+    this.iconSize = 28,
   });
 
   @override
   Widget build(BuildContext context) {
+    final primaryColor = colorsController.getColor(colorsController.selectedColorScheme.value);
+    final containerColor = backgroundColor ?? primaryColor.withAlpha((0.2 * 255).toInt());
+    final currentIconColor = iconColor ?? primaryColor;
+
     return Padding(
       padding: padding,
       child: Container(
         padding: EdgeInsets.symmetric(horizontal: 10, vertical: 12),
-        decoration: BoxDecoration(color: colorsController.getColor(colorsController.selectedColorScheme.value).withAlpha((0.2 * 255).toInt()), borderRadius: BorderRadius.circular(12)),
+        decoration: BoxDecoration(color: containerColor, borderRadius: BorderRadius.circular(12)),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            _buildIcon(colorsController.getColor(colorsController.selectedColorScheme.value)),
+            _buildIcon(currentIconColor),
             SizedBox(width: 12),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(title, style: TextStyle(fontSize: ChatifySizes.fontSizeLg, fontWeight: FontWeight.w400, height: 1.3)),
+                  Text(title, style: TextStyle(fontSize: ChatifySizes.fontSizeLg, fontWeight: FontWeight.w400, height: 1.5)),
                   const SizedBox(height: 2),
-                  _buildMessage(context, colorsController.getColor(colorsController.selectedColorScheme.value)),
+                  _buildMessage(context, primaryColor),
                 ],
               ),
             ),
@@ -62,19 +72,22 @@ class InfoBannerCard extends StatelessWidget {
 
   Widget _buildIcon(Color primaryColor) {
     if (iconAsset != null) {
-      return SvgPicture.asset(iconAsset!, width: 28, height: 28, colorFilter: ColorFilter.mode(primaryColor, BlendMode.srcIn));
+      return SvgPicture.asset(iconAsset!, width: iconSize, height: iconSize, colorFilter: ColorFilter.mode(primaryColor, BlendMode.srcIn));
     }
 
     if (icon != null) {
-      return Icon(icon, size: 28, color: primaryColor);
+      return Icon(icon, size: iconSize, color: primaryColor);
     }
 
-    return const SizedBox(width: 28, height: 28);
+    return SizedBox(width: iconSize, height: iconSize);
   }
 
   Widget _buildMessage(BuildContext context, Color primaryColor) {
     if (actionText == null) {
-      return Text(subtitle, style: TextStyle(color: context.isDarkMode ? ChatifyColors.white : ChatifyColors.black, fontSize: 15, fontWeight: FontWeight.w400, height: 1.4));
+      return Padding(
+        padding: const EdgeInsets.only(right: 30),
+        child: Text(subtitle, style: TextStyle(color: context.isDarkMode ? ChatifyColors.white : ChatifyColors.black, fontSize: 15, fontWeight: FontWeight.w400, height: 1.5)),
+      );
     }
 
     return RichText(

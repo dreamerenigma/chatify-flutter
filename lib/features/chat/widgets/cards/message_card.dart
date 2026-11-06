@@ -495,6 +495,6 @@ class _MessageCardState extends State<MessageCard> with SingleTickerProviderStat
   Widget _buildStickerMessageCard({required bool isMe}) {
     final imageUrl = widget.message.msg as String? ?? '';
 
-    return StickerMessage(message: widget.message, imageUrl: imageUrl);
+    return StickerMessage(message: widget.message, imageUrl: imageUrl, packName: '');
   }
 }

@@ -1,7 +1,9 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import '../../../api/apis.dart';
+import '../../../core/enums/ai_generation_status_type.dart';
 import '../../../core/enums/call_status_type.dart';
 import '../../../core/enums/call_type.dart';
+import '../../../core/enums/message_sender_role_type.dart';
 import '../../../core/enums/message_type.dart';
 import '../../survey/models/survey_model.dart';
 import 'event_model.dart';
@@ -36,6 +38,12 @@ class MessageModel {
   late final String? localPath;
   late final List<double> waveform;
   late final List<String> mediaPaths;
+  late final String? conversationId;
+  late final String? assistantId;
+  late final MessageSenderRoleType? senderRole;
+  late final AiGenerationStatusType? generationStatus;
+  late final String? aiModel;
+  late final Map<String, dynamic>? aiMetadata;
 
   MessageModel({
     required this.id,
@@ -65,9 +73,13 @@ class MessageModel {
     this.localPath,
     this.waveform = const [],
     this.mediaPaths = const [],
+    this.conversationId,
+    this.assistantId,
+    this.senderRole,
+    this.generationStatus,
+    this.aiModel,
+    this.aiMetadata,
   });
-
-  bool get isMe => fromId == APIs.user.uid;
 
   MessageModel.fromJson(Map<String, dynamic> json, {required this.id}) {
     toId = json['toId'].toString();
@@ -78,6 +90,15 @@ class MessageModel {
     mediaPaths = (json['mediaPaths'] as List<dynamic>?)?.map((path) => path.toString()).where((path) => path.isNotEmpty).toList() ?? [];
     read = json['read'].toString();
     fromId = json['fromId'].toString();
+    conversationId = json['conversationId']?.toString();
+    assistantId = json['assistantId']?.toString();
+    senderRole = MessageSenderRoleType.values.where((role) => role.name == json['senderRole']).firstOrNull;
+    generationStatus = AiGenerationStatusType.values.where((status) => status.name == json['generationStatus']).firstOrNull;
+    aiModel = json['aiModel']?.toString();
+
+    final metadata = json['aiMetadata'];
+
+    aiMetadata = metadata is Map ? Map<String, dynamic>.from(metadata) : null;
 
     switch (json['type'].toString()) {
       case 'image':
@@ -309,6 +330,36 @@ class MessageModel {
       data['mediaPaths'] = mediaPaths;
     }
 
+    if (conversationId != null) {
+      data['conversationId'] = conversationId;
+    }
+
+    if (assistantId != null) {
+      data['assistantId'] = assistantId;
+    }
+
+    if (senderRole != null) {
+      data['senderRole'] = senderRole!.name;
+    }
+
+    if (generationStatus != null) {
+      data['generationStatus'] = generationStatus!.name;
+    }
+
+    if (aiModel != null) {
+      data['aiModel'] = aiModel;
+    }
+
+    if (aiMetadata != null && aiMetadata!.isNotEmpty) {
+      data['aiMetadata'] = aiMetadata;
+    }
+
     return data;
   }
+
+  bool get isMe => fromId == APIs.user.uid;
+  bool get isAiMessage => assistantId != null || conversationId != null;
+  bool get isAssistantMessage => senderRole == MessageSenderRoleType.assistant;
+  bool get isAiGenerating => generationStatus == AiGenerationStatusType.generating;
+  bool get isAiGenerationFailed => generationStatus == AiGenerationStatusType.failed;
 }

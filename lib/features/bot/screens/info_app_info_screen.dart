@@ -106,7 +106,16 @@ class _InfoAppInfoScreenState extends State<InfoAppInfoScreen> {
         const SizedBox(height: 10),
         GestureDetector(
           onTap: () {
-            Navigator.push(context, createPageRoute(BotImageViewerScreen(imageAsset: ChatifyVectors.appLogoLight, title: 'Chatify', containerColor: ChatifyColors.greenSlate)));
+            Navigator.push(
+              context,
+              createPageRoute(
+                BotImageViewerScreen(
+                  image: SvgPicture.asset(ChatifyVectors.appLogoLight, width: 250, height: 250, colorFilter: const ColorFilter.mode(ChatifyColors.black, BlendMode.srcIn)),
+                  title: 'Chatify',
+                  containerColor: ChatifyColors.greenSlate,
+                ),
+              ),
+            );
           },
           child: Container(
             width: 120,
@@ -173,7 +182,16 @@ class _InfoAppInfoScreenState extends State<InfoAppInfoScreen> {
                           const SizedBox(width: 60),
                           GestureDetector(
                             onTap: () {
-                              Navigator.push(context, createPageRoute(BotImageViewerScreen(imageAsset: ChatifyVectors.appLogoLight, title: 'Chatify', containerColor: ChatifyColors.greenSlate)));
+                              Navigator.push(
+                                context,
+                                createPageRoute(
+                                  BotImageViewerScreen(
+                                    image: SvgPicture.asset(ChatifyVectors.appLogoLight, width: 250, height: 250, colorFilter: const ColorFilter.mode(ChatifyColors.black, BlendMode.srcIn)),
+                                    title: 'Chatify',
+                                    containerColor: ChatifyColors.greenSlate,
+                                  ),
+                                ),
+                              );
                             },
                             child: Container(
                               width: 42,

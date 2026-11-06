@@ -8,40 +8,38 @@ import '../../../../../generated/l10n/l10n.dart';
 import '../../../../../utils/constants/app_colors.dart';
 import '../../../../personalization/widgets/dialogs/light_dialog.dart';
 
-OverlayEntry showAlbumsOverlay(BuildContext context, {required List<AssetPathEntity> albums, required bool isLoadingAlbums}) {
-  final RenderBox renderBox = context.findRenderObject() as RenderBox;
-  final Offset position = renderBox.localToGlobal(Offset.zero);
-  final Size size = renderBox.size;
+OverlayEntry showAlbumsOverlay(BuildContext context, {required LayerLink link, required List<AssetPathEntity> albums, required bool isLoadingAlbums}) {
   late OverlayEntry overlay;
 
   overlay = OverlayEntry(
     builder: (_) {
-      return AlbumsOverlay(position: position, buttonSize: size, albums: albums, isLoadingAlbums: isLoadingAlbums, onClose: () {
-        if (overlay.mounted) {
-          overlay.remove();
-        }
-      });
+      return AlbumsOverlay(
+        link: link,
+        albums: albums,
+        isLoadingAlbums: isLoadingAlbums,
+        onClose: () {
+          if (overlay.mounted) {
+            overlay.remove();
+          }
+        },
+      );
     },
   );
 
-  final overlayState = Overlay.of(context, rootOverlay: true);
-
-  overlayState.insert(overlay);
+  Overlay.of(context).insert(overlay);
 
   return overlay;
 }
 
 class AlbumsOverlay extends StatefulWidget {
-  final Offset position;
-  final Size buttonSize;
+  final LayerLink link;
   final List<AssetPathEntity> albums;
   final bool isLoadingAlbums;
   final VoidCallback onClose;
 
   const AlbumsOverlay({
     super.key,
-    required this.position,
-    required this.buttonSize,
+    required this.link,
     required this.albums,
     required this.isLoadingAlbums,
     required this.onClose,
@@ -81,11 +79,15 @@ class _AlbumsOverlayState extends State<AlbumsOverlay> {
   @override
   Widget build(BuildContext context) {
     return Stack(
+      clipBehavior: Clip.none,
       children: [
-        Positioned.fill(child: GestureDetector(behavior: HitTestBehavior.translucent, onTap: widget.onClose, child: const SizedBox())),
-        Positioned(
-          left: 16,
-          top: widget.position.dy + widget.buttonSize.height + 4,
+        Positioned.fill(child: GestureDetector(behavior: HitTestBehavior.translucent, onTap: widget.onClose, child: const SizedBox.expand())),
+        CompositedTransformFollower(
+          link: widget.link,
+          showWhenUnlinked: false,
+          targetAnchor: Alignment.bottomLeft,
+          followerAnchor: Alignment.topLeft,
+          offset: const Offset(-45, 15),
           child: Material(
             color: ChatifyColors.transparent,
             child: Container(
@@ -93,7 +95,7 @@ class _AlbumsOverlayState extends State<AlbumsOverlay> {
               constraints: const BoxConstraints(maxHeight: 380),
               decoration: BoxDecoration(
                 color: context.isDarkMode ? ChatifyColors.blackGrey : ChatifyColors.white,
-                borderRadius: BorderRadius.circular(8),
+                borderRadius: BorderRadius.circular(12),
                 boxShadow: [BoxShadow(blurRadius: 12, spreadRadius: 1, offset: const Offset(0, 4), color: ChatifyColors.black.withAlpha(40))],
               ),
               child: _buildContent(context),
@@ -108,12 +110,15 @@ class _AlbumsOverlayState extends State<AlbumsOverlay> {
     if (widget.isLoadingAlbums) {
       return Padding(
         padding: const EdgeInsets.all(20),
-        child: Center(child: CircularProgressIndicator(valueColor: AlwaysStoppedAnimation<Color>(colorsController.getColor(colorsController.selectedColorScheme.value)))),
+        child: Center(child: CircularProgressIndicator(valueColor: AlwaysStoppedAnimation<Color>(colorsController.getColor(colorsController.selectedColorScheme.value)), strokeWidth: 3)),
       );
     }
 
     if (widget.albums.isEmpty) {
-      return Padding(padding: const EdgeInsets.all(20), child: Text('Альбомы не найдены', style: TextStyle(color: context.isDarkMode ? ChatifyColors.white : ChatifyColors.black)));
+      return Padding(
+        padding: const EdgeInsets.all(20),
+        child: Text('Альбомы не найдены', style: TextStyle(color: context.isDarkMode ? ChatifyColors.white : ChatifyColors.black, fontSize: 15, fontWeight: FontWeight.w400)),
+      );
     }
 
     const maxVisibleAlbums = 5;

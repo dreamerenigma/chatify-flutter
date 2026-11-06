@@ -32,17 +32,8 @@ class _StatusFABState extends State<StatusFAB> with SingleTickerProviderStateMix
   void initState() {
     super.initState();
     _controller = AnimationController(vsync: this, duration: const Duration(milliseconds: 400));
-
-    _slideAnimation = Tween<Offset>(
-      begin: const Offset(0, 0.5),
-      end: Offset.zero,
-    ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeOut));
-
-    _fadeAnimation = Tween<double>(
-      begin: 0.0,
-      end: 1.0,
-    ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeOut));
-
+    _slideAnimation = Tween<Offset>(begin: const Offset(0, 0.5), end: Offset.zero).animate(CurvedAnimation(parent: _controller, curve: Curves.easeOut));
+    _fadeAnimation = Tween<double>(begin: 0.0, end: 1.0).animate(CurvedAnimation(parent: _controller, curve: Curves.easeOut));
     _shouldShowEditButton = false;
 
     Future.delayed(const Duration(milliseconds: 300), () {
@@ -74,24 +65,18 @@ class _StatusFABState extends State<StatusFAB> with SingleTickerProviderStateMix
               decoration: BoxDecoration(
                 color: context.isDarkMode ? ChatifyColors.youngNight : ChatifyColors.softGrey,
                 borderRadius: BorderRadius.circular(12),
-                boxShadow: [
-                  BoxShadow(
-                    color: ChatifyColors.black.withAlpha((0.2 * 255).toInt()),
-                    offset: const Offset(0, 4),
-                    blurRadius: 4,
-                  ),
-                ],
+                boxShadow: [BoxShadow(color: ChatifyColors.black.withAlpha((0.2 * 255).toInt()), offset: const Offset(0, 4), blurRadius: 4)],
               ),
               child: Material(
                 color: ChatifyColors.transparent,
                 child: InkWell(
-                  onTap: () {
-                    Navigator.push(context, createPageRoute(EnterStatusScreen(user: APIs.me)));
-                  },
                   borderRadius: BorderRadius.circular(12),
                   splashColor: context.isDarkMode ? ChatifyColors.darkerGrey.withAlpha((0.3 * 255).toInt()) : ChatifyColors.grey,
                   highlightColor: context.isDarkMode ? ChatifyColors.darkerGrey.withAlpha((0.3 * 255).toInt()) : ChatifyColors.grey,
-                  child: Center(child: Icon(Icons.edit, color: context.isDarkMode ? ChatifyColors.white : ChatifyColors.black)),
+                  onTap: () {
+                    Navigator.push(context, createPageRoute(EnterStatusScreen(user: APIs.me)));
+                  },
+                  child: Center(child: Icon(Icons.edit, color: context.isDarkMode ? ChatifyColors.white : ChatifyColors.black, size: 25)),
                 ),
               ),
             ),

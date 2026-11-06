@@ -8,6 +8,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:get/get.dart';
+import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import '../../../api/apis.dart';
 import '../../../api/chat_api.dart';
@@ -71,6 +72,8 @@ class _ChatScreenState extends State<ChatScreen> with SingleTickerProviderStateM
   final Map<String, String> _localImagePaths = {};
   final Set<String> _uploadingMessageIds = {};
   final Set<String> _failedMessageIds = {};
+  final GlobalKey _messageViewportKey = GlobalKey();
+  final Map<String, GlobalKey> _messageItemKeys = {};
   late final String draftKey;
   late final AnimationController animationController;
   late final Animation<double> opacityAnimation;
@@ -87,6 +90,8 @@ class _ChatScreenState extends State<ChatScreen> with SingleTickerProviderStateM
   bool isMuted = false;
   bool isUserBlocked = false;
   bool initialFileHandled = false;
+  bool dateUpdateScheduled = false;
+  String? _floatingDate;
   CallType? activeCallType;
   CallModel? activeCall;
   List<MessageModel> list = [];
@@ -102,6 +107,35 @@ class _ChatScreenState extends State<ChatScreen> with SingleTickerProviderStateM
     final previousDate = previous.sent.toDate();
 
     return currentDate.year != previousDate.year || currentDate.month != previousDate.month || currentDate.day != previousDate.day;
+  }
+
+  String _formatFloatingDate(MessageModel message) {
+    final date = message.sent.toDate();
+    final now = DateTime.now();
+    final messageDate = DateTime(date.year, date.month, date.day);
+    final today = DateTime(now.year, now.month, now.day);
+    final difference = today.difference(messageDate).inDays;
+    final locale = Localizations.localeOf(context).toString();
+
+    if (difference == 0) {
+      return 'Сегодня';
+    }
+
+    if (difference == 1) {
+      return 'Вчера';
+    }
+
+    if (difference < 7) {
+      return capitalize(DateFormat('EEEE', locale).format(date));
+    }
+
+    return DateFormat('d MMMM yyyy \'г.\'', locale).format(date);
+  }
+
+  String capitalize(String value) {
+    if (value.isEmpty) return value;
+
+    return '${value[0].toUpperCase()}${value.substring(1)}';
   }
 
   String _formatAudioDuration(int? seconds) {
@@ -539,6 +573,72 @@ class _ChatScreenState extends State<ChatScreen> with SingleTickerProviderStateM
     }
   }
 
+  void _scheduleFloatingDateUpdate() {
+    if (dateUpdateScheduled) return;
+
+    dateUpdateScheduled = true;
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      dateUpdateScheduled = false;
+
+      if (!mounted) return;
+
+      _updateFloatingDate();
+    });
+  }
+
+  void _updateFloatingDate() {
+    final viewportContext = _messageViewportKey.currentContext;
+
+    if (viewportContext == null) return;
+
+    final viewportObject = viewportContext.findRenderObject();
+
+    if (viewportObject is! RenderBox || !viewportObject.hasSize) {
+      return;
+    }
+
+    final viewportTop = viewportObject.localToGlobal(Offset.zero).dy;
+    final viewportBottom = viewportTop + viewportObject.size.height;
+
+    MessageModel? topMessage;
+    double? topPosition;
+
+    for (final message in list) {
+      final itemContext = _messageItemKeys[message.id]?.currentContext;
+
+      if (itemContext == null) continue;
+
+      final renderObject = itemContext.findRenderObject();
+
+      if (renderObject is! RenderBox || !renderObject.attached || !renderObject.hasSize) {
+        continue;
+      }
+
+      final itemTop = renderObject.localToGlobal(Offset.zero).dy;
+      final itemBottom = itemTop + renderObject.size.height;
+
+      if (itemBottom <= viewportTop || itemTop >= viewportBottom) {
+        continue;
+      }
+
+      if (topPosition == null || itemTop < topPosition) {
+        topPosition = itemTop;
+        topMessage = message;
+      }
+    }
+
+    if (topMessage == null) return;
+
+    final newDate = _formatFloatingDate(topMessage);
+
+    if (_floatingDate != newDate) {
+      setState(() {
+        _floatingDate = newDate;
+      });
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final bool showMiniCallBar = isCallActive && isCallMinimized;
@@ -625,6 +725,8 @@ class _ChatScreenState extends State<ChatScreen> with SingleTickerProviderStateM
 
                         list = newList;
 
+                        _scheduleFloatingDateUpdate();
+
                         if (list.isNotEmpty) {
                           ChatApi.markMessagesAsRead(list);
                         }
@@ -648,50 +750,59 @@ class _ChatScreenState extends State<ChatScreen> with SingleTickerProviderStateM
                                   _hideEmojiToolbarOnScroll();
                                 }
 
+                                if (notification is ScrollUpdateNotification || notification is ScrollEndNotification) {
+                                  _scheduleFloatingDateUpdate();
+                                }
+
                                 return false;
                               },
                               child: Column(
                                 children: [
                                   Expanded(
-                                    child: ListView.builder(
-                                      controller: scrollController,
-                                      reverse: true,
-                                      itemCount: list.length,
-                                      padding: EdgeInsets.only(top: DeviceUtils.getScreenHeight(context) * .01),
-                                      physics: const ClampingScrollPhysics(),
-                                      itemBuilder: (context, index) {
-                                        final message = list[index];
-                                        final previousMessage = index + 1 < list.length ? list[index + 1] : null;
-                                        final showDateSeparator = _isDifferentDay(message, previousMessage);
-
-                                        return Column(
-                                          children: [
-                                            if (showDateSeparator)
-                                              _buildDateSeparator(context, message),
-                                            MessageCard(
-                                              key: ValueKey(message.id),
-                                              message: message,
-                                              user: widget.user,
-                                              localImagePath: _localImagePaths[message.id],
-                                              isUploading: _uploadingMessageIds.contains(message.id),
-                                              isUploadFailed: _failedMessageIds.contains(message.id),
-                                              isSelected: selectedMessages.contains(index),
-                                              onLongPress: () {
-                                                _startSelection();
-                                                _toggleMessageSelection(index);
-                                              },
-                                              onTap: () => _toggleMessageSelection(index),
-                                              messages: list,
-                                              onReply: (message) {
-                                                setState(() {
-                                                  replyMessage = message;
-                                                  replyUser = message.fromId == APIs.user.uid ? APIs.me : widget.user;
-                                                });
-                                              },
-                                            ),
-                                          ],
-                                        );
-                                      },
+                                    child: Container(
+                                      key: _messageViewportKey,
+                                      child: ListView.builder(
+                                        controller: scrollController,
+                                        reverse: true,
+                                        itemCount: list.length,
+                                        padding: EdgeInsets.only(top: DeviceUtils.getScreenHeight(context) * .01),
+                                        physics: const ClampingScrollPhysics(),
+                                        itemBuilder: (context, index) {
+                                          final message = list[index];
+                                          final previousMessage = index + 1 < list.length ? list[index + 1] : null;
+                                          final showDateSeparator = _isDifferentDay(message, previousMessage);
+                                          final itemKey = _messageItemKeys.putIfAbsent(message.id, () => GlobalKey());
+                                      
+                                          return Column(
+                                            key: itemKey,
+                                            children: [
+                                              if (showDateSeparator)
+                                                _buildDateSeparator(context, message),
+                                              MessageCard(
+                                                key: ValueKey(message.id),
+                                                message: message,
+                                                user: widget.user,
+                                                localImagePath: _localImagePaths[message.id],
+                                                isUploading: _uploadingMessageIds.contains(message.id),
+                                                isUploadFailed: _failedMessageIds.contains(message.id),
+                                                isSelected: selectedMessages.contains(index),
+                                                onLongPress: () {
+                                                  _startSelection();
+                                                  _toggleMessageSelection(index);
+                                                },
+                                                onTap: () => _toggleMessageSelection(index),
+                                                messages: list,
+                                                onReply: (message) {
+                                                  setState(() {
+                                                    replyMessage = message;
+                                                    replyUser = message.fromId == APIs.user.uid ? APIs.me : widget.user;
+                                                  });
+                                                },
+                                              ),
+                                            ],
+                                          );
+                                        },
+                                      ),
                                     ),
                                   ),
                                 ],
@@ -726,7 +837,7 @@ class _ChatScreenState extends State<ChatScreen> with SingleTickerProviderStateM
                   padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
                   child: Align(
                     alignment: Alignment.centerRight,
-                    child: CircularProgressIndicator(valueColor: AlwaysStoppedAnimation<Color>(colorsController.getColor(colorsController.selectedColorScheme.value))),
+                    child: CircularProgressIndicator(valueColor: AlwaysStoppedAnimation<Color>(colorsController.getColor(colorsController.selectedColorScheme.value)), strokeWidth: 3),
                   ),
                 ),
               if (replyMessage != null && replyUser != null)
@@ -797,6 +908,8 @@ class _ChatScreenState extends State<ChatScreen> with SingleTickerProviderStateM
               ),
             ),
           ),
+          if (!isSelecting)
+            Positioned(top: 3, left: 0, right: 0, child: _buildBadge()),
         ],
       ),
     );
@@ -1165,6 +1278,36 @@ class _ChatScreenState extends State<ChatScreen> with SingleTickerProviderStateM
           style: TextStyle(fontSize: ChatifySizes.fontSizeSm, color: context.isDarkMode ? ChatifyColors.textSecondary : ChatifyColors.darkGrey, fontWeight: FontWeight.w400),
         );
     }
+  }
+
+  Widget _buildBadge() {
+    if (_floatingDate == null || _floatingDate!.isEmpty) {
+      return const SizedBox.shrink();
+    }
+
+    return IgnorePointer(
+      child: Center(
+        child: AnimatedSwitcher(
+          duration: const Duration(milliseconds: 180),
+          transitionBuilder: (child, animation) {
+            return FadeTransition(opacity: animation, child: child);
+          },
+          child: Container(
+            key: ValueKey(_floatingDate),
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+            decoration: BoxDecoration(
+              color: context.isDarkMode ? ChatifyColors.darkBackground : ChatifyColors.softGrey,
+              borderRadius: BorderRadius.circular(6),
+              boxShadow: [BoxShadow(color: ChatifyColors.black.withAlpha((0.1 * 255).toInt()), spreadRadius: 1, blurRadius: 3, offset: const Offset(0, 1))],
+            ),
+            child: Text(
+              _floatingDate!,
+              style: TextStyle(color: context.isDarkMode ? ChatifyColors.darkGrey : ChatifyColors.darkerGrey, fontSize: ChatifySizes.fontSizeLm, fontWeight: FontWeight.w400),
+            ),
+          ),
+        ),
+      ),
+    );
   }
 
   Widget _buildDateSeparator(BuildContext context, MessageModel message) {

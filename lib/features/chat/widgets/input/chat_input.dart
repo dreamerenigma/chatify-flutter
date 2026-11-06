@@ -24,9 +24,11 @@ import '../../../../config/config.dart' as app_config;
 import '../../../../core/enums/message_bubble_type.dart';
 import '../../../../core/enums/message_type.dart';
 import '../../../../core/services/links/link_preview_service.dart';
+import '../../../../domain/targets/bot_chat_target.dart';
 import '../../../../domain/targets/chat_target.dart';
 import '../../../../routes/custom_page_route.dart';
 import '../../../../utils/constants/app_links.dart';
+import '../../../bot/models/bot_command_model.dart';
 import '../../../personalization/widgets/dialogs/light_dialog.dart';
 import '../../controllers/chat_draft_controller.dart';
 import '../../controllers/mention_text_editing_controller.dart';
@@ -98,6 +100,7 @@ class ChatInputState extends State<ChatInput> {
   bool showMentionUsers = false;
   bool isLoadingProfileImage = false;
   bool isLoadingStickers = false;
+  bool showMentionBotCommands = false;
   int selectedEmojiMode = 0;
   int selectedStickerPack = 0;
   String? stickerError;
@@ -105,16 +108,20 @@ class ChatInputState extends State<ChatInput> {
   double _emojiDragOffset = 0;
   String? _previewUrl;
   String mentionQuery = '';
+  String mentionBotCommandQuery = '';
   Timer? typingTimer;
   Timer? linkPreviewDebounce;
   UserModel? replyUser;
   List<MessageModel> list = [];
   List<UserModel> mentionUsers = [];
+  List<BotCommandModel> filteredBotCommands = [];
   List<UserModel> filteredMentionUsers = [];
   List<Map<String, dynamic>> stickers = [];
   LinkPreviewModel? _linkPreview;
 
   bool get hasText => textController.text.trim().isNotEmpty;
+
+  bool get isBotChat => chatTarget is BotChatTarget;
 
   ChatTarget get chatTarget => widget.chatTarget;
 
@@ -130,6 +137,39 @@ class ChatInputState extends State<ChatInput> {
     {'name': 'Ekocane', 'packId': 'ekocane_stickersgg_pack', 'source': 'yandex'},
     {'name': 'Kawaii', 'packId': 'kawaii_stickersgg_pack', 'source': 'yandex'},
     {'name': 'Wumpus', 'packId': 'wumpus_stickersgg_pack', 'source': 'yandex'},
+  ];
+
+  final List<BotCommandModel> botCommands = [
+    const BotCommandModel(command: 'newbot', description: 'создать нового бота'),
+    const BotCommandModel(command: 'mybots', description: 'редактировать ваших ботов'),
+    const BotCommandModel(command: 'cancel', description: 'отменить текущее действие'),
+    // Edit Bots
+    const BotCommandModel(command: 'setname', description: 'изменить имя бота'),
+    const BotCommandModel(command: 'setdescription', description: 'изменить описание бота'),
+    const BotCommandModel(command: 'setabouttext', description: 'изменить информацию «О боте»'),
+    const BotCommandModel(command: 'setuserpic', description: 'изменить фото профиля бота'),
+    const BotCommandModel(command: 'setcommands', description: 'изменить список команд'),
+    const BotCommandModel(command: 'deletebot', description: 'удалить бота'),
+    // Bot Settings
+    const BotCommandModel(command: 'token', description: 'сгенерировать токен авторизации'),
+    const BotCommandModel(command: 'revoke', description: 'отозвать токен доступа к боту'),
+    const BotCommandModel(command: 'setinline', description: 'переключить инлайн-режим'),
+    const BotCommandModel(command: 'setinlinegeo', description: 'переключить запросы геолокации в инлайн-режиме'),
+    const BotCommandModel(command: 'setinlinefeedback', description: 'изменить настройки обратной связи в инлайн-режиме'),
+    const BotCommandModel(command: 'setjoingroups', description: 'разрешить добавление бота в группы?'),
+    const BotCommandModel(command: 'setprivacy', description: 'переключить режим конфиденциальности в группах'),
+    // Web Apps
+    const BotCommandModel(command: 'myapps', description: 'редактировать ваши веб-приложения'),
+    const BotCommandModel(command: 'newapp', description: 'создать новое веб-приложение'),
+    const BotCommandModel(command: 'listapps', description: 'получить список ваших веб-приложений'),
+    const BotCommandModel(command: 'editapp', description: 'редактировать веб-приложение'),
+    const BotCommandModel(command: 'deleteapp', description: 'удалить существующее веб-приложение'),
+    // Web Apps
+    const BotCommandModel(command: 'mygames', description: 'редактировать свои игры'),
+    const BotCommandModel(command: 'newgame', description: 'создать новую игру'),
+    const BotCommandModel(command: 'listgames', description: 'получить список ваших игр'),
+    const BotCommandModel(command: 'editgame', description: 'редактировать игру'),
+    const BotCommandModel(command: 'deletegame', description: 'удалить существующую игру'),
   ];
 
   String? _extractUrl(String text) {
@@ -211,6 +251,17 @@ class ChatInputState extends State<ChatInput> {
     }
 
     return true;
+  }
+
+  BorderRadius getBotButtonRadius(int index, int totalCount) {
+    final isLastRow = index ~/ 2 == (totalCount - 1) ~/ 2;
+
+    return BorderRadius.only(
+      topLeft: const Radius.circular(8),
+      topRight: const Radius.circular(8),
+      bottomLeft: Radius.circular(isLastRow && index.isEven ? 16 : 4),
+      bottomRight: Radius.circular(isLastRow && index.isOdd ? 16 : 4),
+    );
   }
 
   @override
@@ -306,7 +357,9 @@ class ChatInputState extends State<ChatInput> {
 
   void _onTextChanged() {
     _cleanupMentions();
+
     _updateMentionQuery(textController.text);
+    _updateMentionBotCommandQuery(textController.text);
 
     final text = textController.text.trim();
 
@@ -475,7 +528,10 @@ class ChatInputState extends State<ChatInput> {
 
   void _openFavoriteStickers() {
     Get.rawSnackbar(
-      messageText: const Text('Нажмите и удерживайте стикер, чтобы добавить его в Избранное', style: TextStyle(color: ChatifyColors.white, fontSize: 14)),
+      messageText: Text(
+        'Нажмите и удерживайте стикер, чтобы добавить его в Избранное',
+        style: TextStyle(color: ChatifyColors.white, fontSize: ChatifySizes.fontSizeSm),
+      ),
       margin: const EdgeInsets.only(bottom: 48),
       snackPosition: SnackPosition.BOTTOM,
       borderRadius: 0,
@@ -501,6 +557,73 @@ class ChatInputState extends State<ChatInput> {
     } else {
       _loadStickers(query: pack['query']!);
     }
+  }
+
+  void _updateMentionBotCommandQuery(String text) {
+    final selection = textController.selection;
+
+    if (!selection.isValid || selection.baseOffset < 0 || selection.baseOffset > text.length) {
+      setState(() {
+        showMentionBotCommands = false;
+        mentionBotCommandQuery = '';
+      });
+      return;
+    }
+
+    final cursorPosition = selection.baseOffset;
+    final textBeforeCursor = text.substring(0, cursorPosition);
+    final match = RegExp(r'^/([a-zA-Z0-9_]*)$').firstMatch(textBeforeCursor);
+
+    if (match == null) {
+      setState(() {
+        showMentionBotCommands = false;
+        mentionBotCommandQuery = '';
+      });
+      return;
+    }
+
+    final query = match.group(1) ?? '';
+
+    setState(() {
+      mentionBotCommandQuery = query;
+      showMentionBotCommands = true;
+    });
+
+    _filterMentionBotCommands(query);
+  }
+
+  void _filterMentionBotCommands(String query) {
+    final normalizedQuery = query.toLowerCase().trim();
+
+    final filtered = botCommands.where((command) {
+      return command.command.toLowerCase().startsWith(normalizedQuery);
+    }).toList();
+
+    setState(() {
+      filteredBotCommands = filtered;
+    });
+  }
+
+  void _selectMentionBotCommand(BotCommandModel command) {
+    final text = textController.text;
+    final cursorPosition = textController.selection.baseOffset;
+
+    if (cursorPosition < 0 || cursorPosition > text.length) return;
+
+    final textBeforeCursor = text.substring(0, cursorPosition);
+    final match = RegExp(r'^/([a-zA-Z0-9_]*)$').firstMatch(textBeforeCursor);
+
+    if (match == null) return;
+
+    final commandText = '/${command.command} ';
+    final newText = '$commandText${text.substring(cursorPosition)}';
+
+    textController.value = TextEditingValue(text: newText, selection: TextSelection.collapsed(offset: commandText.length));
+
+    setState(() {
+      showMentionBotCommands = false;
+      mentionBotCommandQuery = '';
+    });
   }
 
   Future<void> _restoreDraft() async {
@@ -890,33 +1013,34 @@ class ChatInputState extends State<ChatInput> {
     }
   }
 
-
   Future<void> _sendSticker(Map<String, dynamic> sticker) async {
     final path = (sticker['path'] as String?)?.trim();
+    final url = (sticker['url'] as String?)?.trim();
+    final source = (path != null && path.isNotEmpty) ? path : (url != null && url.isNotEmpty) ? url : null;
 
-    if (path == null || path.isEmpty) {
-      log('[Stickers] Не удалось отправить стикер: path отсутствует');
+    if (source == null) {
+      log('[Stickers] Не удалось отправить стикер: отсутствуют path и url');
       log('[Stickers] Полученные данные: $sticker');
       return;
     }
 
     final filename = sticker['filename'] as String? ?? '';
     final rawFormat = (sticker['format'] as String? ?? '').toLowerCase();
-    final pathUri = Uri.tryParse(path);
-    final pathFilename = pathUri?.pathSegments.isNotEmpty == true ? pathUri!.pathSegments.last : path;
-    final effectiveFilename = filename.isNotEmpty ? filename : pathFilename;
+    final sourceUri = Uri.tryParse(source);
+    final sourceFilename = sourceUri?.pathSegments.isNotEmpty == true ? sourceUri!.pathSegments.last : source;
+    final effectiveFilename = filename.isNotEmpty ? filename : sourceFilename;
     final extension = effectiveFilename.contains('.') ? effectiveFilename.split('.').last.toLowerCase() : '';
     final format = rawFormat.isNotEmpty ? rawFormat : extension;
 
     if (!{'png', 'gif', 'webp'}.contains(format)) {
-      log('[Stickers] Неподдерживаемый формат: $format; path: $path');
+      log('[Stickers] Неподдерживаемый формат: $format; source: $source');
       return;
     }
 
-    log('[Stickers] Отправка стикера: format=$format, path=$path');
+    log('[Stickers] Отправка стикера: format=$format, source=$source');
 
     try {
-      await ChatApi.sendChatSticker(widget.user, path);
+      await ChatApi.sendChatSticker(widget.user, source);
     } catch (e, st) {
       log('[Stickers] Ошибка отправки: $e');
       log('$st');
@@ -930,6 +1054,8 @@ class ChatInputState extends State<ChatInput> {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
+        if (showMentionBotCommands)
+          _buildMentionBotCommandsPanel(context),
         if (showMentionUsers)
           _buildMentionUsersPanel(context),
         if (_linkPreview != null || isLoadingLinkPreview)
@@ -938,7 +1064,12 @@ class ChatInputState extends State<ChatInput> {
             child: _buildLinkPreview(context),
           ),
           Padding(
-            padding: EdgeInsets.only(left: 6, right: 10, top: (_linkPreview != null || isLoadingLinkPreview || widget.isReplyVisible || showMentionUsers) ? 0 : 4, bottom: 4),
+            padding: EdgeInsets.only(
+              left: 6,
+              right: 10,
+              top: (_linkPreview != null || isLoadingLinkPreview || widget.isReplyVisible || showMentionUsers || showMentionBotCommands) ? 0 : 4,
+              bottom: 4,
+            ),
             child: Row(
               children: [
                 Expanded(
@@ -948,8 +1079,8 @@ class ChatInputState extends State<ChatInput> {
                     color: context.isDarkMode ? ChatifyColors.blackGrey : ChatifyColors.white,
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.only(
-                        topLeft: Radius.circular(hasTopContent || showMentionUsers ? 0 : 25),
-                        topRight: Radius.circular(hasTopContent || showMentionUsers ? 0 : 25),
+                        topLeft: Radius.circular(hasTopContent || showMentionUsers || showMentionBotCommands ? 0 : 25),
+                        topRight: Radius.circular(hasTopContent || showMentionUsers || showMentionBotCommands ? 0 : 25),
                         bottomLeft: const Radius.circular(25),
                         bottomRight: const Radius.circular(25),
                       ),
@@ -1053,9 +1184,9 @@ class ChatInputState extends State<ChatInput> {
 
                                     return FadeTransition(opacity: animation, child: SlideTransition(position: offsetAnimation, child: child));
                                   },
-                                  child: hasText
-                                    ? const SizedBox(key: ValueKey('camera-hidden'), width: 0)
-                                    : CameraButton(key: const ValueKey('camera-visible'), onImagePicked: handleImagePicked, chatTarget: chatTarget),
+                                  child: (!hasText && !isBotChat)
+                                    ? CameraButton(key: const ValueKey('camera-visible'), onImagePicked: handleImagePicked, chatTarget: chatTarget)
+                                    : const SizedBox(key: ValueKey('camera-hidden'), width: 0),
                                 ),
                               ],
                             ),
@@ -1529,16 +1660,16 @@ class ChatInputState extends State<ChatInput> {
             ),
           ),
         ),
-        Expanded(child: _buildStickerGrid(context.isDarkMode)),
+        Expanded(child: _buildStickerGrid()),
         _buildStickerBottomBar(context.isDarkMode),
       ],
     );
   }
 
-  Widget _buildStickerGrid(bool isDark) {
+  Widget _buildStickerGrid() {
     if (isLoadingStickers) {
       return Center(
-        child: CircularProgressIndicator(valueColor: AlwaysStoppedAnimation<Color>(colorsController.getColor(colorsController.selectedColorScheme.value,)), strokeWidth: 3),
+        child: CircularProgressIndicator(valueColor: AlwaysStoppedAnimation<Color>(colorsController.getColor(colorsController.selectedColorScheme.value)), strokeWidth: 3),
       );
     }
 
@@ -1547,15 +1678,15 @@ class ChatInputState extends State<ChatInput> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text(stickerError!, style: TextStyle(color: isDark ? ChatifyColors.white : ChatifyColors.black)),
-            TextButton(onPressed: _loadStickers, child: const Text('Повторить')),
+            Text(stickerError!, style: TextStyle(color: context.isDarkMode ? ChatifyColors.white : ChatifyColors.black)),
+            TextButton(onPressed: _loadStickers, child: Text('Повторить', style: TextStyle(fontSize: ChatifySizes.fontSizeMd, fontWeight: FontWeight.w400))),
           ],
         ),
       );
     }
 
     if (stickers.isEmpty) {
-      return Center(child: Text('Стикеров пока нет', style: TextStyle(color: isDark ? ChatifyColors.white : ChatifyColors.black)),);
+      return Center(child: Text('Стикеров пока нет', style: TextStyle(color: context.isDarkMode ? ChatifyColors.white : ChatifyColors.black)),);
     }
 
     return ScrollConfiguration(
@@ -1596,11 +1727,9 @@ class ChatInputState extends State<ChatInput> {
               child: SizedBox(
                 width: 64,
                 height: 64,
-                child: !hasUrl ? const Icon(Icons.broken_image_outlined) : Image.network(
-                  url,
-                  fit: BoxFit.contain,
-                  errorBuilder: (_, _, _) =>
-                  const Icon(Icons.broken_image_outlined),
+                child: !hasUrl
+                  ? const Icon(Icons.broken_image_outlined, size: 25)
+                  : Image.network(url, fit: BoxFit.contain, errorBuilder: (_, _, _) => const Icon(Icons.broken_image_outlined, size: 25),
                 ),
               ),
             ),
@@ -1743,17 +1872,106 @@ class ChatInputState extends State<ChatInput> {
   }
 
   Widget _buildBotMenuButton() {
+    final isFocused = widget.focusNode.hasFocus;
+
     return Padding(
-      padding: const EdgeInsets.only(left: 5, bottom: 5),
+      padding: const EdgeInsets.only(left: 5, bottom: 7),
       child: Material(
-        color: ChatifyColors.transparent,
-        borderRadius: BorderRadius.circular(40),
+        color: colorsController.getColor(colorsController.selectedColorScheme.value),
+        borderRadius: BorderRadius.circular(25),
         child: InkWell(
           onTap: widget.onBotMenuPressed,
-          borderRadius: BorderRadius.circular(40),
+          borderRadius: BorderRadius.circular(25),
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 11),
-            child: SvgPicture.asset(ChatifyVectors.menu, width: 17, height: 17, colorFilter: ColorFilter.mode(ChatifyColors.textSecondary, BlendMode.srcIn)),
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                SvgPicture.asset(ChatifyVectors.app, width: 20, height: 20, colorFilter: ColorFilter.mode(ChatifyColors.black, BlendMode.srcIn)),
+                if (!isFocused) ...[
+                  const SizedBox(width: 5),
+                  Text('Открыть', style: TextStyle(color: ChatifyColors.black, fontSize: ChatifySizes.fontSizeSm, fontWeight: FontWeight.w400)),
+                ],
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildMentionBotCommandsPanel(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      margin: const EdgeInsets.only(left: 10, right: 70),
+      decoration: BoxDecoration(
+        color: context.isDarkMode ? ChatifyColors.blackGrey : ChatifyColors.white,
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(25)),
+      ),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxHeight: 230),
+        child: ScrollConfiguration(
+          behavior: NoGlowScrollBehavior(),
+          child: ListView.builder(
+            shrinkWrap: true,
+            itemCount: filteredBotCommands.length,
+            itemBuilder: (context, index) {
+              final command = filteredBotCommands[index];
+        
+              return _buildMentionBotCommandItem(context, command, index);
+            },
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildMentionBotCommandItem(BuildContext context, BotCommandModel command, int index) {
+    final BorderRadius borderRadius = index == 0 ? const BorderRadius.vertical(top: Radius.circular(25)) : BorderRadius.zero;
+
+    return Material(
+      color: ChatifyColors.transparent,
+      borderRadius: borderRadius,
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        borderRadius: borderRadius,
+        splashFactory: NoSplash.splashFactory,
+        splashColor: context.isDarkMode ? ChatifyColors.darkerGrey.withAlpha((0.15 * 255).toInt()) : ChatifyColors.grey,
+        highlightColor: context.isDarkMode ? ChatifyColors.darkerGrey.withAlpha((0.15 * 255).toInt()) : ChatifyColors.grey,
+        hoverColor: context.isDarkMode ? ChatifyColors.darkerGrey.withAlpha((0.15 * 255).toInt()) : ChatifyColors.grey,
+        onTap: () => _selectMentionBotCommand(command),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+          child: Row(
+            children: [
+              Container(
+                width: 42,
+                height: 42,
+                decoration: BoxDecoration(shape: BoxShape.circle, color: ChatifyColors.blue),
+                alignment: Alignment.center,
+                child: SvgPicture.asset(ChatifyVectors.masterBot, width: 30, height: 30, colorFilter: ColorFilter.mode(ChatifyColors.black, BlendMode.srcIn)),
+              ),
+              const SizedBox(width: 15),
+              Expanded(
+                child: Row(
+                  children: [
+                    Text(
+                      '/${command.command}',
+                      style: TextStyle(color: context.isDarkMode ? ChatifyColors.white : ChatifyColors.black, fontSize: 15, fontWeight: FontWeight.w400),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Text(
+                        command.description,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(color: ChatifyColors.textSecondary, fontSize: 15, fontWeight: FontWeight.w400),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
           ),
         ),
       ),

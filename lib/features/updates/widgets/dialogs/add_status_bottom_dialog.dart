@@ -45,6 +45,7 @@ class AddStatusBottomSheet extends StatefulWidget {
 class _AddStatusBottomSheetState extends State<AddStatusBottomSheet> {
   final ScrollController _scrollController = ScrollController();
   final List<AssetEntity> selectedImages = [];
+  final LayerLink _albumsLayerLink = LayerLink();
   bool isLoadingAlbums = true;
   bool isAlbumsExpanded = false;
   bool isSelectionMode = false;
@@ -274,7 +275,7 @@ class _AddStatusBottomSheetState extends State<AddStatusBottomSheet> {
               hoverColor: context.isDarkMode ? ChatifyColors.darkerGrey.withAlpha((0.15 * 255).toInt()) : ChatifyColors.grey,
               onTap: () {
                 _closeAlbumsOverlay();
-                albumsOverlay = showAlbumsOverlay(buttonContext, albums: albums, isLoadingAlbums: isLoadingAlbums);
+                albumsOverlay = showAlbumsOverlay(buttonContext, albums: albums, isLoadingAlbums: isLoadingAlbums, link: _albumsLayerLink);
               },
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),

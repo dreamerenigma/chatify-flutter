@@ -1,28 +1,24 @@
 import 'package:flutter/material.dart';
 
+import '../../features/personalization/widgets/dialogs/light_dialog.dart';
 import '../constants/app_colors.dart';
+import '../constants/app_sizes.dart';
 
 class GifLoadingIndicator extends StatelessWidget {
   final String text;
 
-  const GifLoadingIndicator({super.key, required this.text});
+  const GifLoadingIndicator({
+    super.key,
+    required this.text,
+  });
 
   @override
   Widget build(BuildContext context) {
     return Stack(
       alignment: Alignment.center,
       children: [
-        const CircularProgressIndicator(strokeWidth: 2, valueColor: AlwaysStoppedAnimation<Color>(ChatifyColors.grey)),
-        Positioned(
-          child: Text(
-            text,
-            style: const TextStyle(
-              fontSize: 14,
-              fontWeight: FontWeight.bold,
-              color: Colors.grey,
-            ),
-          ),
-        ),
+        CircularProgressIndicator(valueColor: AlwaysStoppedAnimation<Color>(colorsController.getColor(colorsController.selectedColorScheme.value)), strokeWidth: 3),
+        Positioned(child: Text(text, style: TextStyle(color: ChatifyColors.darkGrey, fontSize: ChatifySizes.fontSizeMd, fontWeight: FontWeight.w400))),
       ],
     );
   }

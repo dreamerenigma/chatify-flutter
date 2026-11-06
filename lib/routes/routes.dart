@@ -18,4 +18,6 @@ class ChatifyRoutes {
   static const account = '/account';
   static const feedback = '/feedback';
   static const sendFile = '/send-file';
+  static const files = '/files';
+  static const audioFiles = '/audio-files';
 }

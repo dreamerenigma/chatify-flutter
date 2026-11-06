@@ -1,3 +1,7 @@
+# Code of Conduct
+
+## Chatify Messenger Community
+
 # Contributor Covenant Code of Conduct
 
 ## Our Pledge
@@ -30,15 +34,30 @@ We pledge to act and interact in ways that contribute to an open, welcoming, div
 
 Community leaders have the right and responsibility to remove, edit, or reject comments, commits, code, wiki edits, issues, and other contributions that are not aligned to this Code of Conduct, and will communicate reasons for moderation decisions when appropriate.</p>
 
+For the Chatify Messenger project, community leaders include
+the project maintainers and designated moderators.
+
+Project maintainers are responsible for reviewing reports,
+making moderation decisions, and ensuring that community
+members are treated fairly and respectfully.
+
 ## Scope
 
 <p>This Code of Conduct applies within all community spaces, and also applies when an individual is officially representing the community in public spaces. Examples of representing our community include using an official e-mail address, posting via an official social media account, or acting as an appointed representative at an online or offline event.</p>
+
+This Code of Conduct also applies to project-related communication through GitHub repositories, issue trackers, pull requests, discussions, and other official Chatify Messenger communication channels.
 
 ## Enforcement
 
 Instances of abusive, harassing, or otherwise unacceptable behavior may be reported to the community leaders responsible for enforcement at mdo@inputstudios.ru. All complaints will be reviewed and investigated promptly and fairly.
 
 All community leaders are obligated to respect the privacy and security of the reporter of any incident.
+
+For private and sensitive reports, please contact the project
+maintainers directly at mdo@inputstudios.ru.
+
+Please do not publish sensitive personal information or
+details of harassment incidents in public GitHub issues.
 
 ## Enforcement Guidelines
 
@@ -71,3 +90,5 @@ This Code of Conduct is adapted from the [Contributor Covenant](https://www.cont
 Community Impact Guidelines were inspired by Mozilla's code of conduct enforcement ladder.
 
 For answers to common questions about this code of conduct, see the FAQ at https://www.contributor-covenant.org/faq. Translations are available at https://www.contributor-covenant.org/translations.
+
+###

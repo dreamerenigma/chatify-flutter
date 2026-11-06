@@ -203,7 +203,7 @@ class _GroupCardState extends State<GroupCard> {
                             Expanded(
                               child: Text(
                                 widget.group.groupName,
-                                style: TextStyle(fontSize: Platform.isWindows ? ChatifySizes.fontSizeSm : ChatifySizes.fontSizeMd, fontFamily: 'Helvetica', fontWeight: Platform.isWindows ? FontWeight.w400 : FontWeight.bold),
+                                style: TextStyle(fontSize: Platform.isWindows ? ChatifySizes.fontSizeSm : ChatifySizes.fontSizeMd, fontWeight: Platform.isWindows ? FontWeight.w400 : FontWeight.bold, fontFamily: 'Helvetica'),
                                 overflow: TextOverflow.ellipsis,
                               ),
                             ),
@@ -211,7 +211,7 @@ class _GroupCardState extends State<GroupCard> {
                               SizedBox(width: 10),
                               Text(
                                 DateUtil.formatDateTime(widget.group.createdAt),
-                                style: TextStyle(fontSize: ChatifySizes.fontSizeLm, color: context.isDarkMode ? ChatifyColors.darkGrey : ChatifyColors.textSecondary),
+                                style: TextStyle( color: context.isDarkMode ? ChatifyColors.darkGrey : ChatifyColors.textSecondary, fontSize: ChatifySizes.fontSizeLm, fontWeight: FontWeight.w400),
                               ),
                             ],
                           ],
@@ -220,14 +220,14 @@ class _GroupCardState extends State<GroupCard> {
                         if (widget.showMembers)
                           Text(
                             _buildMembersText(),
-                            style: TextStyle(fontSize: ChatifySizes.fontSizeSm, fontWeight: FontWeight.w400, color: context.isDarkMode ? ChatifyColors.darkGrey : ChatifyColors.textSecondary),
+                            style: TextStyle(color: context.isDarkMode ? ChatifyColors.darkGrey : ChatifyColors.textSecondary, fontSize: ChatifySizes.fontSizeSm, fontWeight: FontWeight.w400),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                           )
                         else
                           Text(
                             isCreatedByCurrentUser ? S.of(context).youCreatedGroup : '${S.of(context).groupHasBeenCreated} ${widget.group.creatorName}',
-                            style: TextStyle(fontSize: ChatifySizes.fontSizeSm, fontWeight: FontWeight.w400, color: context.isDarkMode ? ChatifyColors.darkGrey : ChatifyColors.textSecondary),
+                            style: TextStyle(color: context.isDarkMode ? ChatifyColors.darkGrey : ChatifyColors.textSecondary, fontSize: ChatifySizes.fontSizeSm, fontWeight: FontWeight.w400),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                           ),

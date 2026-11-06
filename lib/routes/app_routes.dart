@@ -4,10 +4,14 @@ import 'package:chatify/features/community/screens/communities_screen.dart';
 import 'package:chatify/features/group/screens/new_group_screen.dart';
 import 'package:chatify/features/updates/screens/updates_screen.dart';
 import 'package:chatify/routes/routes.dart';
+import 'package:get/get_core/src/get_main.dart';
+import 'package:get/get_navigation/src/extension_navigation.dart';
 import 'package:get/get_navigation/src/routes/get_route.dart';
 import 'package:get/get_navigation/src/routes/transitions_type.dart';
 import '../api/apis.dart';
 import '../features/calls/screens/calls_screen.dart';
+import '../features/chat/screens/files_screen.dart';
+import '../features/chat/screens/send_audio_screen.dart';
 import '../features/community/screens/community_chat_screen.dart';
 import '../features/home/screens/home_screen.dart';
 import '../features/newsletter/screens/new_newsletter_screen.dart';
@@ -35,5 +39,15 @@ class AppRoutes {
     GetPage(name: ChatifyRoutes.favorite, page: () => const FavoriteMessageScreen()),
     GetPage(name: ChatifyRoutes.account, page: () => AccountScreen(user: APIs.me)),
     GetPage(name: ChatifyRoutes.sendFile, page: () => const SendFileScreen(fileToSend: '', linkToSend: '')),
+    GetPage(name: ChatifyRoutes.audioFiles, page: () => const SendAudioScreen()),
+    GetPage(
+      name: ChatifyRoutes.files,
+      page: () => FilesScreen(
+        chatTarget: Get.arguments['chatTarget'],
+        setUploading: Get.arguments['setUploading'],
+        replyMessage: Get.arguments['replyMessage'],
+        user: APIs.me,
+      ),
+    ),
   ];
 }

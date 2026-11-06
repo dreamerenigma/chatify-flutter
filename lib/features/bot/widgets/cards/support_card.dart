@@ -110,7 +110,7 @@ class _SupportCardState extends State<SupportCard> {
                               infoApp: widget.infoApp,
                               title: '${widget.support.name} ${widget.support.surname}',
                               imageAsset: ChatifyVectors.appLogoLight,
-                              containerColor: ChatifyColors.greenSlate,
+                              containerColor: colorsController.getColor(colorsController.selectedColorScheme.value),
                             ),
                           );
                         },

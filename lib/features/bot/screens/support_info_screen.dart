@@ -123,7 +123,16 @@ class _SupportInfoScreenState extends State<SupportInfoScreen> {
                           const SizedBox(width: 60),
                           GestureDetector(
                             onTap: () {
-                              Navigator.push(context, createPageRoute(BotImageViewerScreen(imageAsset: ChatifyVectors.appLogoLight, title: 'Chatify Support', containerColor: ChatifyColors.greenSlate)));
+                              Navigator.push(
+                                context,
+                                createPageRoute(
+                                  BotImageViewerScreen(
+                                    image: SvgPicture.asset(ChatifyVectors.appLogoLight, width: 250, height: 250, colorFilter: const ColorFilter.mode(ChatifyColors.black, BlendMode.srcIn)),
+                                    title: 'Chatify Support',
+                                    containerColor: ChatifyColors.greenSlate,
+                                  ),
+                                ),
+                              );
                             },
                             child: Container(
                               width: 42,
@@ -184,7 +193,16 @@ class _SupportInfoScreenState extends State<SupportInfoScreen> {
         const SizedBox(height: 10),
         GestureDetector(
           onTap: () {
-            Navigator.push(context, createPageRoute(BotImageViewerScreen(imageAsset: ChatifyVectors.appLogoLight, title: 'Chatify Support', containerColor: ChatifyColors.greenSlate)));
+            Navigator.push(
+              context,
+              createPageRoute(
+                BotImageViewerScreen(
+                  image: SvgPicture.asset(ChatifyVectors.appLogoLight, width: 250, height: 250, colorFilter: const ColorFilter.mode(ChatifyColors.black, BlendMode.srcIn)),
+                  title: 'Chatify Support',
+                  containerColor: ChatifyColors.greenSlate,
+                ),
+              ),
+            );
           },
           child: Container(
             width: 120,

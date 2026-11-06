@@ -160,6 +160,7 @@ flutter:
     - assets/vectors/flags/
     - assets/vectors/logos/
     - assets/vectors/banks/
+    - assets/vectors/format_file/
 
   #-------------------- LOCAL FONTS --------------------#
   fonts:

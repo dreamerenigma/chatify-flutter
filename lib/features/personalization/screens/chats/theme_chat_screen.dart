@@ -1,5 +1,3 @@
-import 'dart:developer';
-
 import 'package:chatify/features/personalization/screens/chats/wallpaper_screen.dart';
 import 'package:chatify/features/utils/widgets/scrolls/no_glow_scroll_behavior.dart';
 import 'package:flutter/material.dart';
@@ -45,10 +43,6 @@ class _ThemeChatScreenState extends State<ThemeChatScreen> {
   void initState() {
     super.initState();
     imagePath = box.read<String>('backgroundImagePath') ?? widget.imagePath ?? '';
-    log('Theme target ID: ${widget.target.id}');
-    log('Theme target type: ${widget.target.type}');
-    log('Wallpaper key: ${widget.wallpaperKey}');
-    log('Loaded wallpaper: $imagePath');
     _loadWallpaperAssets();
   }
 

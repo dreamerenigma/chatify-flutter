@@ -31,6 +31,7 @@ class PhotoProfileScreen extends StatefulWidget {
 
 class PhotoProfileScreenState extends State<PhotoProfileScreen> {
   bool isLoadingProfileImage = false;
+  bool _isProfileImageLoaded = false;
   bool _isZoomed = false;
   String? profileImageUrl;
   TapDownDetails _doubleTapDetails = TapDownDetails();
@@ -52,16 +53,19 @@ class PhotoProfileScreenState extends State<PhotoProfileScreen> {
     if (mounted) {
       setState(() {
         isLoadingProfileImage = true;
+        _isProfileImageLoaded = false;
       });
     }
 
     try {
-      final url = await APIs.getMediaUrl(imagePath);
+      final url = await APIs.getMediaUrl(imagePath).timeout(
+        const Duration(seconds: 10),
+      );
 
       if (!mounted) return;
 
       setState(() {
-        profileImageUrl = url;
+        profileImageUrl = url != null && url.isNotEmpty ? url : null;
         isLoadingProfileImage = false;
       });
     } catch (e, stackTrace) {
@@ -72,6 +76,7 @@ class PhotoProfileScreenState extends State<PhotoProfileScreen> {
       setState(() {
         profileImageUrl = null;
         isLoadingProfileImage = false;
+        _isProfileImageLoaded = false;
       });
     }
   }
@@ -157,25 +162,26 @@ class PhotoProfileScreenState extends State<PhotoProfileScreen> {
               },
             ),
             actions: [
-              if (currentUser != null && currentUser.uid == widget.user.id)
-              IconButton(
-                icon: const Icon(Icons.mode_edit_outlined),
-                onPressed: () {
-                  showEditImageBottomDialog(
-                    context,
-                    title: 'Картинка профиля',
-                    onImageSelected: (String value) {},
-                    onEmojiSelected: (Color color, String emoji) {},
-                    onDeletePressed: () {},
-                  );
-                },
-              ),
-              IconButton(
-                icon: const Icon(Icons.share_outlined, size: 26),
-                onPressed: () {
-                  controller.shareImage(context);
-                },
-              ),
+              if (currentUser != null && currentUser.uid == widget.user.id && _isProfileImageLoaded)
+                IconButton(
+                  icon: const Icon(Icons.mode_edit_outlined),
+                  onPressed: () {
+                    showEditImageBottomDialog(
+                      context,
+                      title: 'Картинка профиля',
+                      onImageSelected: (String value) {},
+                      onEmojiSelected: (Color color, String emoji) {},
+                      onDeletePressed: () {},
+                    );
+                  },
+                ),
+              if (_isProfileImageLoaded)
+                IconButton(
+                  icon: const Icon(Icons.share_outlined, size: 26),
+                  onPressed: () {
+                    controller.shareImage(context);
+                  },
+                ),
             ],
           ),
         ),
@@ -185,8 +191,20 @@ class PhotoProfileScreenState extends State<PhotoProfileScreen> {
         child: Center(
           child: Builder(
             builder: (context) {
-              final imageUrl = widget.image;
+              final imageUrl = profileImageUrl;
               final hasImage = imageUrl != null && imageUrl.isNotEmpty;
+
+              if (!hasImage) {
+                return Text(
+                  S.of(context).noProfilePhoto,
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    color: ChatifyColors.darkGrey,
+                    fontSize: ChatifySizes.fontSizeMd,
+                    fontWeight: FontWeight.w400,
+                  ),
+                );
+              }
 
               return GestureDetector(
                 onDoubleTapDown: (details) => _doubleTapDetails = details,
@@ -197,17 +215,51 @@ class PhotoProfileScreenState extends State<PhotoProfileScreen> {
                   transformationController: transformationController,
                   minScale: 1,
                   maxScale: 4,
-                  child: hasImage
-                    ? CachedNetworkImage(
-                        imageUrl: imageUrl,
+                  child: CachedNetworkImage(
+                    imageUrl: imageUrl,
+                    fit: _isZoomed ? BoxFit.cover : BoxFit.contain,
+                    width: double.infinity,
+                    height: double.infinity,
+                    imageBuilder: (context, imageProvider) {
+                      if (!_isProfileImageLoaded) {
+                        WidgetsBinding.instance.addPostFrameCallback((_) {
+                          if (!mounted || _isProfileImageLoaded) return;
+
+                          setState(() {
+                            _isProfileImageLoaded = true;
+                          });
+                        });
+                      }
+
+                      return Image(
+                        image: imageProvider,
                         fit: _isZoomed ? BoxFit.cover : BoxFit.contain,
                         width: double.infinity,
                         height: double.infinity,
-                      )
-                    : Text(
+                      );
+                    },
+                    errorWidget: (context, url, error) {
+                      if (_isProfileImageLoaded) {
+                        WidgetsBinding.instance.addPostFrameCallback((_) {
+                          if (!mounted) return;
+
+                          setState(() {
+                            _isProfileImageLoaded = false;
+                          });
+                        });
+                      }
+
+                      return Text(
                         S.of(context).noProfilePhoto,
-                        style: TextStyle(color: ChatifyColors.darkGrey, fontSize: ChatifySizes.fontSizeMd, fontWeight: FontWeight.w400),
-                      ),
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          color: ChatifyColors.darkGrey,
+                          fontSize: ChatifySizes.fontSizeMd,
+                          fontWeight: FontWeight.w400,
+                        ),
+                      );
+                    },
+                  ),
                 ),
               );
             },

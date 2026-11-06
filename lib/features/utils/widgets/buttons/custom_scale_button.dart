@@ -20,8 +20,7 @@ class CustomScaleButton extends StatefulWidget {
   });
 
   @override
-  State<CustomScaleButton> createState() =>
-      _CustomScaleButtonState();
+  State<CustomScaleButton> createState() => _CustomScaleButtonState();
 }
 
 class _CustomScaleButtonState extends State<CustomScaleButton> {

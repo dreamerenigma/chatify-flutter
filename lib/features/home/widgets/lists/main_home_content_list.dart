@@ -1,3 +1,5 @@
+import 'dart:developer';
+
 import 'package:chatify/features/home/widgets/lists/infos_app_list.dart';
 import 'package:chatify/features/home/widgets/lists/support_list.dart';
 import 'package:chatify/features/home/widgets/lists/user_list.dart';
@@ -5,6 +7,8 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../../../../api/apis.dart';
 import '../../../../core/enums/selection_type.dart';
+import '../../../ai/models/system_ai_model.dart';
+import '../../../ai/widgets/lists/ai_assistant_list.dart';
 import '../../../bot/models/bot_model.dart';
 import '../../../bot/models/info_app_model.dart';
 import '../../../bot/models/support_model.dart';
@@ -28,6 +32,7 @@ class MainHomeContentList extends StatelessWidget {
   final List<SupportAppModel> supports;
   final List<InfoAppModel> infosApp;
   final List<BotModel> bots;
+  final List<SystemAIModel> aiAssistants;
   final bool isSearching;
   final bool isTabsVisible;
   final bool isAccessKeyVisible;
@@ -37,11 +42,13 @@ class MainHomeContentList extends StatelessWidget {
   final Set<String> selectedNewsletterIds;
   final Set<String> selectedCommunityIds;
   final Set<String> selectedGroupIds;
+  final Map<String, DateTime> lastMessageTimes;
   final Function(UserModel) onUserSelected;
   final ValueChanged<NewsletterModel>? onNewsletterSelected;
   final ValueChanged<CommunityModel> onCommunitySelected;
   final ValueChanged<GroupModel> onGroupSelected;
   final ValueChanged<BotModel> onBotSelected;
+  final ValueChanged<SystemAIModel> onAiAssistantSelected;
   final SelectionType selectionType;
 
   const MainHomeContentList({
@@ -55,6 +62,7 @@ class MainHomeContentList extends StatelessWidget {
     required this.supports,
     required this.infosApp,
     required this.bots,
+    required this.aiAssistants,
     required this.isSearching,
     required this.isTabsVisible,
     required this.isAccessKeyVisible,
@@ -64,10 +72,12 @@ class MainHomeContentList extends StatelessWidget {
     required this.selectedNewsletterIds,
     required this.selectedCommunityIds,
     required this.selectedGroupIds,
+    required this.lastMessageTimes,
     required this.selectionType,
     required this.onCommunitySelected,
     required this.onGroupSelected,
     required this.onBotSelected,
+    required this.onAiAssistantSelected,
     this.isSelectionMode = false,
     this.onNewsletterSelected,
   });
@@ -99,6 +109,15 @@ class MainHomeContentList extends StatelessWidget {
             ),
           ),
         ],
+        if (aiAssistants.isNotEmpty)
+          IgnorePointer(
+            ignoring: isSelectionMode,
+            child: AiAssistantList(
+              assistants: aiAssistants,
+              onAssistantSelected: onAiAssistantSelected,
+              lastMessageTimes: lastMessageTimes,
+            ),
+          ),
         if (bots.isNotEmpty)
           IgnorePointer(
             ignoring: isSelectionMode,

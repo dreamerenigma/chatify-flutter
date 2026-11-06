@@ -1,5 +1,7 @@
+import 'dart:developer';
 import 'dart:io' show Platform;
 import 'package:chatify/utils/shader_warm_up.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -30,6 +32,23 @@ Future<void> main() async {
 
   /// -- Initialize application services.
   await initApp();
+
+  /// -- Firebase ID Token (DEBUG).
+  final firebaseUser = await FirebaseAuth.instance.authStateChanges().first;
+
+  if (firebaseUser != null) {
+    final idToken = await firebaseUser.getIdToken();
+
+    if (idToken != null) {
+      log('========== FIREBASE ID TOKEN ==========');
+      log(idToken);
+      log('=======================================');
+    } else {
+      log('Failed to obtain Firebase ID Token');
+    }
+  } else {
+    log('Firebase user is not authenticated');
+  }
 
   /// -- Shader Warm-Up.
   preloadShader();

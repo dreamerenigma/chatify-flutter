@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import '../../../../domain/targets/chat_target.dart';
 import '../../../../utils/constants/app_colors.dart';
-import '../dialogs/open_apps_bottom_sheet_dialog.dart';
+import '../../../mini_apps/widgets/dialogs/open_apps_bottom_sheet_dialog.dart';
 
 class AppsButton extends StatefulWidget {
   final ChatTarget chatTarget;

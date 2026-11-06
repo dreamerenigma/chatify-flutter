@@ -577,6 +577,8 @@ class RecipientMessageState extends State<RecipientMessage> {
         bottomOffset = 2;
     }
 
+    final isImageAlbum = widget.message.type == MessageType.image && widget.message.mediaPaths.length > 1;
+
     return MouseRegion(
       cursor: SystemMouseCursors.basic,
       onEnter: (_) {
@@ -620,7 +622,7 @@ class RecipientMessageState extends State<RecipientMessage> {
                 border: Border.all(color: context.isDarkMode ? ChatifyColors.greenMessageDivider : ChatifyColors.messageBubbleRecipientBorder),
                 borderRadius: BorderRadius.only(topLeft: Radius.circular(15), bottomLeft: Radius.circular(15), bottomRight: Radius.circular(15)),
               ),
-              child: (widget.message.type == MessageType.image || widget.message.type == MessageType.gif) && (widget.message.caption?.trim().isNotEmpty ?? false)
+              child: ((widget.message.type == MessageType.image || widget.message.type == MessageType.gif) && (widget.message.caption?.trim().isNotEmpty ?? false))
                 ? Column(
                     mainAxisSize: MainAxisSize.min,
                     crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -671,44 +673,83 @@ class RecipientMessageState extends State<RecipientMessage> {
                       ),
                     ],
                   )
-              : Stack(
-                children: [
-                  MediaWidget(
-                    message: widget.message,
-                    isSender: false,
-                    localImagePath: widget.localImagePath,
-                    isUploading: widget.isUploading,
-                    isUploadFailed: widget.isUploadFailed,
-                    isDownloading: isDownloading,
-                    onDownload: () async {
-                      setState(() {
-                        isDownloading = true;
-                      });
+                  : isImageAlbum
+                    ? Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          MediaWidget(
+                            message: widget.message,
+                            isSender: false,
+                            localImagePath: widget.localImagePath,
+                            isUploading: widget.isUploading,
+                            isUploadFailed: widget.isUploadFailed,
+                            isDownloading: isDownloading,
+                            onDownload: () async {
+                              setState(() {
+                                isDownloading = true;
+                              });
 
-                      await Future.delayed(const Duration(seconds: 2));
+                              await Future.delayed(const Duration(seconds: 2));
 
-                      if (!mounted) return;
+                              if (!mounted) return;
 
-                      setState(() {
-                        isDownloading = false;
-                      });
-                    },
-                    imageUrls: widget.message.mediaPaths.isNotEmpty ? widget.message.mediaPaths : [widget.message.msg.trim()],
-                    onVideoPositionChanged: _updateVideoPosition,
-                    onVideoStarted: _onVideoStarted,
-                    mediaPaths: widget.message.mediaPaths,
-                  ),
-                  Positioned(
-                    bottom: bottomOffset,
-                    right: 6,
-                    child: MessageMeta(
-                      message: widget.message,
-                      isWebOrWindows: isWebOrWindows,
-                      showCheck: true,
-                      isUploading: isUploading && (widget.message.type == MessageType.image || widget.message.type == MessageType.gif),
-                    ),
-                  ),
-                ],
+                              setState(() {
+                                isDownloading = false;
+                              });
+                            },
+                            imageUrls: widget.message.mediaPaths,
+                            onVideoPositionChanged: _updateVideoPosition,
+                            onVideoStarted: _onVideoStarted,
+                            mediaPaths: widget.message.mediaPaths,
+                          ),
+                          Align(
+                            alignment: Alignment.centerRight,
+                            child: Padding(
+                              padding: const EdgeInsets.only(right: 6, top: 4),
+                              child: MessageMeta(message: widget.message, isWebOrWindows: isWebOrWindows, showCheck: true, isUploading: isUploading),
+                            ),
+                          ),
+                        ],
+                      )
+                    : Stack(
+                        children: [
+                          MediaWidget(
+                            message: widget.message,
+                            isSender: false,
+                            localImagePath: widget.localImagePath,
+                            isUploading: widget.isUploading,
+                            isUploadFailed: widget.isUploadFailed,
+                            isDownloading: isDownloading,
+                            onDownload: () async {
+                              setState(() {
+                                isDownloading = true;
+                              });
+
+                              await Future.delayed(const Duration(seconds: 2));
+
+                              if (!mounted) return;
+
+                              setState(() {
+                                isDownloading = false;
+                              });
+                            },
+                            imageUrls: widget.message.mediaPaths.isNotEmpty ? widget.message.mediaPaths : [widget.message.msg.trim()],
+                            onVideoPositionChanged: _updateVideoPosition,
+                            onVideoStarted: _onVideoStarted,
+                            mediaPaths: widget.message.mediaPaths,
+                          ),
+                          Positioned(
+                            bottom: bottomOffset,
+                            right: 6,
+                            child: MessageMeta(
+                              message: widget.message,
+                              isWebOrWindows: isWebOrWindows,
+                              showCheck: true,
+                              isUploading: isUploading && (widget.message.type == MessageType.image || widget.message.type == MessageType.gif),
+                            ),
+                          ),
+                        ],
               ),
             ),
             if (!widget.hasReply)

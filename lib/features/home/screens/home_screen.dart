@@ -10,6 +10,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:get/get.dart';
 import 'package:permission_handler/permission_handler.dart';
+import '../../../api/ai_api.dart';
 import '../../../api/apis.dart';
 import '../../../api/bot_api.dart';
 import '../../../api/community_api.dart';
@@ -22,17 +23,23 @@ import '../../../core/enums/global_search_result_type.dart';
 import '../../../core/enums/global_search_tab_type.dart';
 import '../../../core/enums/selection_type.dart';
 import '../../../core/enums/snack_bar_position_type.dart';
+import '../../../core/settings/chatify_settings.dart';
 import '../../../generated/l10n/l10n.dart';
 import '../../../routes/custom_page_route.dart';
 import '../../../test/test.dart';
 import '../../../utils/constants/app_colors.dart';
-import '../../../utils/constants/app_sizes.dart';
 import '../../../utils/constants/app_vectors.dart';
 import '../../../utils/platforms/platform_utils.dart';
 import '../../../utils/popups/dialogs.dart';
+import '../../ai/models/ai_conversation_model.dart';
+import '../../ai/models/system_ai_model.dart';
+import '../../ai/screens/assistant_ai_chat_screen.dart';
+import '../../ai/widgets/dialogs/ai_assistant_intro_bottom_sheet_dialog.dart';
 import '../../bot/models/bot_model.dart';
 import '../../bot/models/info_app_model.dart';
 import '../../bot/screens/bot_chat_screen.dart';
+import '../../calls/models/recent_call_model.dart';
+import '../../calls/widgets/buttons/calls_fab.dart';
 import '../../chat/models/my_user_model.dart';
 import '../../chat/models/user_model.dart';
 import '../../chat/screens/chat_screen.dart';
@@ -40,10 +47,12 @@ import '../../community/models/community_model.dart';
 import '../../group/models/group_model.dart';
 import '../../personalization/controllers/user_controller.dart';
 import '../../personalization/widgets/dialogs/light_dialog.dart';
+import '../../updates/widgets/buttons/status_fab.dart';
 import '../widgets/bars/app_bars/global_search_bar.dart';
 import '../widgets/bars/nav_bars/bottom_nav.dart';
 import '../widgets/bars/app_bars/home_app_bar_widget.dart';
 import '../widgets/bars/app_bars/selection_app_bar.dart';
+import '../widgets/buttons/home_floating_action_button.dart';
 import '../widgets/dialogs/delete_chat_dialog.dart';
 import '../widgets/dialogs/no_sound_dialog.dart';
 import '../widgets/items/home_item.dart';
@@ -67,6 +76,7 @@ class HomeScreen extends StatefulWidget {
 
 class HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   final List<UserModel> searchList = [];
+  final List<RecentCallModel> recentCalls = [];
   final Set<String> selectedChats = <String>{};
   final Set<String> pinnedChats = <String>{};
   final Set<String> mutedChats = <String>{};
@@ -98,9 +108,11 @@ class HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   List<SupportAppModel> supports = [];
   List<InfoAppModel> infosApp = [];
   List<BotModel> bots = [];
+  List<SystemAIModel> aiAssistants = [];
   List<MyUserModel> myUsers = [];
   List<HomeItem> homeItems = [];
   List<GlobalSearchResultModel> globalSearchResults = [];
+  Map<String, DateTime> lastMessageTimes = {};
   ChatListType chatListType = ChatListType.all;
   SelectionType selectionType = SelectionType.none;
   GlobalSearchTabType? selectedGlobalSearchTab;
@@ -116,12 +128,32 @@ class HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     return total;
   }
 
+  SystemAIModel _createDefaultAssistant() {
+    return const SystemAIModel(
+      id: 'chatify-ai-default',
+      name: 'Chatify AI',
+      description: 'Ваш персональный AI-помощник',
+      shortDescription: 'Умный помощник',
+      avatar: '',
+      type: 'assistant',
+      category: 'general',
+      welcomeMessage: 'Привет! Чем могу помочь?',
+      isEnabled: true,
+      isFeatured: true,
+      isPremium: false,
+      modelId: 'qwen3:8b',
+      capabilities: [],
+      sortOrder: 0,
+    );
+  }
+
   @override
   void initState() {
     super.initState();
     isHomeScreen = selectedIndex == 0;
     WidgetsBinding.instance.addObserver(this);
     APIs.getSelfInfo();
+    ChatifySettings.showChatifyAIButton.addListener(_onChatifyAIButtonChanged);
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       if (_pageController.hasClients) {
         _pageController.animateToPage(selectedIndex, duration: Duration(milliseconds: 300), curve: Curves.easeInOut);
@@ -143,6 +175,7 @@ class HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     _fetchInfoChats();
     _fetchBotChats();
     _listenToMyUsers();
+    _loadAiConversationTimes();
   }
 
   @override
@@ -153,6 +186,7 @@ class HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     globalSearchController.dispose();
     globalSearchFocusNode.dispose();
     WidgetsBinding.instance.removeObserver(this);
+    ChatifySettings.showChatifyAIButton.removeListener(_onChatifyAIButtonChanged);
     super.dispose();
   }
 
@@ -297,11 +331,6 @@ class HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     try {
       final fetchedBots = await BotApi.getBotChat(APIs.me.id);
 
-      log('Загружено чатов с ботами: ${fetchedBots.length}');
-      for (final bot in fetchedBots) {
-        log('Бот: ${bot.name}, ID: ${bot.id}');
-      }
-
       if (!mounted) return;
 
       setState(() {
@@ -312,6 +341,96 @@ class HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       log('Ошибка загрузки чатов с ботами: $e');
       debugPrintStack(stackTrace: stackTrace);
     }
+  }
+
+  Future<void> _openBotFromSearch(GlobalSearchResultModel result) async {
+    FocusScope.of(context).unfocus();
+
+    try {
+      final bot = await BotApi.getBot(result.id);
+
+      if (!mounted) return;
+
+      if (bot == null) {
+        CustomIconSnackBar.showAnimatedSnackBar(
+          context,
+          'Бот не найден',
+          icon: const Icon(Icons.warning_amber_rounded, size: 26),
+          iconColor: ChatifyColors.yellow,
+          position: SnackBarPositionType.bottom,
+          offset: 20,
+        );
+        return;
+      }
+
+      Navigator.of(context).push(MaterialPageRoute(builder: (_) => BotChatScreen(bot: bot, user: widget.user)));
+    } catch (e, stackTrace) {
+      log('[Open Bot] ERROR: $e');
+      log('[Open Bot] STACK TRACE: $stackTrace');
+
+      if (!mounted) return;
+
+      CustomIconSnackBar.showAnimatedSnackBar(
+        context,
+        'Не удалось открыть бота: $e',
+        icon: SvgPicture.asset(ChatifyVectors.closeCircle, width: 24, height: 24, colorFilter: ColorFilter.mode(ChatifyColors.danger, BlendMode.srcIn)),
+        iconColor: ChatifyColors.danger,
+        position: SnackBarPositionType.bottom,
+        offset: 20,
+      );
+    }
+  }
+
+  Future<void> _loadAiConversationTimes() async {
+    log('');
+    log('========== AI CONVERSATIONS DEBUG ==========');
+    log('[AI TIME] Начало загрузки диалогов');
+
+    try {
+      final conversations = await AIApi.getConversations();
+      log('[AI TIME] Получено диалогов: ${conversations.length}');
+      final times = <String, DateTime>{};
+
+      for (final conversation in conversations) {
+        log('------------------------------------------');
+        log('[AI TIME] Conversation ID: ${conversation.id}');
+        log('[AI TIME] Assistant ID: ${conversation.assistantId}');
+        log('[AI TIME] Updated At: ${conversation.updatedAt}');
+        log('[AI TIME] Created At: ${conversation.createdAt}');
+        log('[AI TIME] Messages Count: ${conversation.messagesCount}');
+        log('[AI TIME] Archived: ${conversation.isArchived}');
+
+        if (conversation.isArchived || conversation.assistantId.isEmpty || conversation.messagesCount == 0) {
+          log('[AI TIME] ПРОПУЩЕН');
+          continue;
+        }
+
+        final previousTime = times[conversation.assistantId];
+
+        if (previousTime == null || conversation.updatedAt.isAfter(previousTime)) {
+          times[conversation.assistantId] = conversation.updatedAt;
+        }
+      }
+
+      log('========== RESULT MAP ==========');
+
+      times.forEach((assistantId, dateTime) {
+        log('[AI TIME] $assistantId => $dateTime');
+      });
+
+      if (!mounted) return;
+
+      setState(() {
+        lastMessageTimes = times;
+      });
+
+      log('[AI TIME] Карта обновлена через setState');
+    } catch (e, stackTrace) {
+      log('[AI TIME] ОШИБКА: $e');
+      debugPrintStack(stackTrace: stackTrace);
+    }
+
+    log('========== END AI DEBUG ==========');
   }
 
   void _listenToMyUsers() {
@@ -620,8 +739,6 @@ class HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   void _onGlobalSearchResultTap(GlobalSearchResultModel result) {
     FocusScope.of(context).unfocus();
 
-    log('[Search Tap] name="${result.name}", ''id="${result.id}", type="${result.type}"');
-
     switch (result.type) {
       case GlobalSearchResultType.bot:
         _openBotFromSearch(result);
@@ -638,50 +755,62 @@ class HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     }
   }
 
-  Future<void> _openBotFromSearch(GlobalSearchResultModel result) async {
-    FocusScope.of(context).unfocus();
+  void _onAiPressed() {
+    final availableAssistants = aiAssistants.where((assistant) => assistant.isEnabled).toList()..sort((a, b) => a.sortOrder.compareTo(b.sortOrder));
+    final assistant = availableAssistants.isNotEmpty ? availableAssistants.first : _createDefaultAssistant();
 
-    log('[Open Bot] Requesting bot ID: ${result.id}');
+    showAIAssistantIntroBottomDialog(
+      context,
+      aiAssistants: availableAssistants.isNotEmpty ? availableAssistants : [assistant],
+      assistant: assistant,
+      onContinue: _addAiAssistant,
+    );
+  }
 
-    try {
-      final bot = await BotApi.getBot(result.id);
+  void _onChatifyAIButtonChanged() {
+    if (!mounted) return;
 
-      log('[Open Bot] API returned null: ${bot == null}');
+    setState(() {});
+  }
 
-      if (bot != null) {
-        log('[Open Bot] Received bot: ''id="${bot.id}", name="${bot.name}"');
+  void _addAiAssistant(SystemAIModel assistant) {
+    setState(() {
+      final exists = aiAssistants.any((item) => item.id == assistant.id);
+
+      if (!exists) {
+        aiAssistants.add(assistant);
+      }
+    });
+  }
+
+  void _onAiAssistantSelected(SystemAIModel assistant) {
+    Navigator.push(context, createPageRoute(AssistantAIChatScreen(assistant: assistant)));
+  }
+
+  void _updateLastMessageTimes(List<AiConversationModel> conversations) {
+    final Map<String, DateTime> times = {};
+
+    for (final conversation in conversations) {
+      if (conversation.isArchived || conversation.assistantId.isEmpty) {
+        continue;
       }
 
-      if (!mounted) return;
-
-      if (bot == null) {
-        CustomIconSnackBar.showAnimatedSnackBar(
-          context,
-          'Бот не найден',
-          icon: const Icon(Icons.warning_amber_rounded, size: 26),
-          iconColor: ChatifyColors.yellow,
-          position: SnackBarPositionType.bottom,
-          offset: 20,
-        );
-        return;
+      if (conversation.messagesCount == 0) {
+        continue;
       }
 
-      Navigator.of(context).push(MaterialPageRoute(builder: (_) => BotChatScreen(bot: bot, user: widget.user)));
-    } catch (e, stackTrace) {
-      log('[Open Bot] ERROR: $e');
-      log('[Open Bot] STACK TRACE: $stackTrace');
+      final currentTime = times[conversation.assistantId];
 
-      if (!mounted) return;
-
-      CustomIconSnackBar.showAnimatedSnackBar(
-        context,
-        'Не удалось открыть бота: $e',
-        icon: SvgPicture.asset(ChatifyVectors.closeCircle, width: 24, height: 24, colorFilter: ColorFilter.mode(ChatifyColors.danger, BlendMode.srcIn)),
-        iconColor: ChatifyColors.danger,
-        position: SnackBarPositionType.bottom,
-        offset: 20,
-      );
+      if (currentTime == null || conversation.updatedAt.isAfter(currentTime)) {
+        times[conversation.assistantId] = conversation.updatedAt;
+      }
     }
+
+    if (!mounted) return;
+
+    setState(() {
+      lastMessageTimes = times;
+    });
   }
 
   @override
@@ -797,6 +926,7 @@ class HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                       user: widget.user,
                       hintText: S.of(context).search,
                       searchList: searchList,
+                      selectedIndex: selectedIndex,
                       onSearch: (val) {
                         searchList.clear();
 
@@ -817,37 +947,7 @@ class HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                       },
                     )
                 : null,
-        floatingActionButton: isGlobalSearchActive || (selectedIndex != 0 && defaultTargetPlatform == TargetPlatform.windows)
-          ? null
-          : isEmpty ? FloatingActionButton.extended(
-              heroTag: 'home',
-              onPressed: () {
-                Navigator.push(context, createPageRoute(HomeSelectUserScreen(user: widget.user)));
-              },
-              elevation: 2,
-              backgroundColor: colorsController.getColor(colorsController.selectedColorScheme.value),
-              foregroundColor: ChatifyColors.white,
-              icon: SvgPicture.asset(
-                ChatifyVectors.chatsAdd,
-                width: 26,
-                height: 26,
-                colorFilter: const ColorFilter.mode(ChatifyColors.black, BlendMode.srcIn),
-              ),
-              label: Padding(
-                padding: const EdgeInsets.only(left: 8),
-                child: Text('Отправить сообщение', style: TextStyle(fontSize: ChatifySizes.fontSizeSm, color: ChatifyColors.black, fontWeight: FontWeight.w400)),
-              ),
-            )
-          : FloatingActionButton(
-              heroTag: 'home',
-              onPressed: () {
-                Navigator.push(context, createPageRoute(HomeSelectUserScreen(user: widget.user)));
-              },
-              elevation: 2,
-              backgroundColor: colorsController.getColor(colorsController.selectedColorScheme.value),
-              foregroundColor: ChatifyColors.white,
-              child: SvgPicture.asset(ChatifyVectors.chatsAdd, width: 26, height: 26, colorFilter: const ColorFilter.mode(ChatifyColors.black, BlendMode.srcIn)),
-            ),
+        floatingActionButton: getCurrentFloatingActionButton(),
         body: isGlobalSearchActive
           ? globalSearchQuery.isEmpty
               ? selectedGlobalSearchTab == null
@@ -893,11 +993,44 @@ class HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
               mutedChats: mutedChats,
               myUsers: myUsers,
               userLastMessageTimes: userLastMessageTimes,
+              aiAssistants: aiAssistants,
+              onBotSelected: (BotModel value) {},
+              onAiAssistantSelected: _onAiAssistantSelected,
+              lastMessageTimes: lastMessageTimes,
             ),
         bottomNavigationBar: defaultTargetPlatform != TargetPlatform.windows && !isGlobalSearchActive
           ? BottomNavBar(selectedIndex: selectedIndex, onItemTapped: onItemTapped, unreadChatsCount: unreadChatsCount)
           : null,
       ),
     );
+  }
+
+  Widget? getCurrentFloatingActionButton() {
+    if (isGlobalSearchActive) return null;
+
+    switch (selectedIndex) {
+      case 0:
+        return HomeFloatingActionButton(
+          isEmpty: isEmpty,
+          showAiButton: ChatifySettings.showChatifyAIButton.value,
+          backgroundColor: colorsController.getColor(colorsController.selectedColorScheme.value),
+          onPressed: () {
+            Navigator.push(context, createPageRoute(HomeSelectUserScreen(user: widget.user)));
+          },
+          onAiPressed: () {
+            _onAiPressed();
+          },
+        );
+      case 1:
+        return StatusFAB(user: widget.user);
+      case 3:
+        return CallsFAB(
+          isEmpty: recentCalls.isEmpty,
+          backgroundColor: colorsController.getColor(colorsController.selectedColorScheme.value),
+          onPressed: () {},
+        );
+      default:
+        return null;
+    }
   }
 }

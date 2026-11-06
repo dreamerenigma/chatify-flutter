@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-
 import '../../../utils/constants/app_colors.dart';
 import '../../../utils/constants/app_sizes.dart';
 
@@ -17,7 +16,7 @@ class ChatifyElevatedButtonTheme {
       disabledBackgroundColor: ChatifyColors.buttonDisabled,
       side: const BorderSide(color: ChatifyColors.primary),
       padding: const EdgeInsets.symmetric(vertical: ChatifySizes.buttonHeight),
-      textStyle: const TextStyle(fontSize: 16, color: ChatifyColors.textWhite, fontWeight: FontWeight.w600),
+      textStyle: TextStyle(fontSize: ChatifySizes.fontSizeMd, color: ChatifyColors.textWhite, fontWeight: FontWeight.w600),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(ChatifySizes.buttonRadius)),
     ),
   );
@@ -32,7 +31,7 @@ class ChatifyElevatedButtonTheme {
       disabledBackgroundColor: ChatifyColors.darkerGrey,
       side: const BorderSide(color: ChatifyColors.primary),
       padding: const EdgeInsets.symmetric(vertical: ChatifySizes.buttonHeight),
-      textStyle: const TextStyle(fontSize: 16, color: ChatifyColors.textWhite, fontWeight: FontWeight.w600),
+      textStyle: TextStyle(fontSize: ChatifySizes.fontSizeMd, color: ChatifyColors.textWhite, fontWeight: FontWeight.w600),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(ChatifySizes.buttonRadius)),
     ),
   );

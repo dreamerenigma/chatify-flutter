@@ -2,13 +2,16 @@ import 'package:chatify/utils/constants/app_vectors.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
+import '../../../../api/apis.dart';
 import '../../../../routes/custom_page_route.dart';
 import '../../../../utils/constants/app_colors.dart';
 import '../../../../utils/constants/app_sizes.dart';
 import '../../../bot/models/bot_model.dart';
 import '../../../bot/models/info_app_model.dart';
 import '../../../bot/models/support_model.dart';
+import '../../../bot/screens/bot_chat_screen.dart';
 import '../../../bot/screens/bot_image_viewer_screen.dart';
+import '../../../bot/screens/bot_info_screen.dart';
 import '../../../bot/screens/info_app_info_screen.dart';
 import '../../../bot/screens/support_chat_screen.dart';
 import '../../../bot/screens/support_info_screen.dart';
@@ -62,8 +65,29 @@ class _BotInfoDialogState extends State<BotInfoDialog> {
                 children: [
                   GestureDetector(
                     onTap: () {
+                      final Widget viewer;
+
+                      if (widget.bot != null) {
+                        viewer = BotImageViewerScreen(
+                          image: widget.bot!.avatar != null && widget.bot!.avatar!.isNotEmpty
+                            ? Image.network(widget.bot!.avatar!, width: 250, height: 250, fit: BoxFit.contain)
+                            : SvgPicture.asset(ChatifyVectors.masterBot, width: 250, height: 250, colorFilter: const ColorFilter.mode(ChatifyColors.black, BlendMode.srcIn),
+                          ),
+                          title: widget.bot!.name,
+                          containerColor: widget.containerColor,
+                          isVerified: widget.bot!.isVerified,
+                          verifiedBadgeAsset: ChatifyVectors.starburstCheck,
+                        );
+                      } else {
+                        viewer = BotImageViewerScreen(
+                          image: SvgPicture.asset(widget.imageAsset, width: 250, height: 250, colorFilter: const ColorFilter.mode(ChatifyColors.black, BlendMode.srcIn)),
+                          title: name,
+                          containerColor: widget.containerColor,
+                        );
+                      }
+
                       Navigator.pop(context);
-                      Navigator.push(context, createPageRoute(BotImageViewerScreen(imageAsset: ChatifyVectors.appLogoLight, title: widget.title, containerColor: ChatifyColors.greenSlate)));
+                      Navigator.push(context, createPageRoute(viewer));
                     },
                     child: ClipRRect(
                       borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
@@ -73,7 +97,7 @@ class _BotInfoDialogState extends State<BotInfoDialog> {
                         decoration: BoxDecoration(color: widget.containerColor),
                         child: Padding(
                           padding: const EdgeInsets.all(50),
-                          child: SvgPicture.asset(widget.imageAsset, width: double.infinity, height: double.infinity),
+                          child: SvgPicture.asset(widget.imageAsset, width: double.infinity, height: double.infinity, colorFilter: ColorFilter.mode(ChatifyColors.black, BlendMode.srcIn)),
                         ),
                       ),
                     ),
@@ -101,7 +125,7 @@ class _BotInfoDialogState extends State<BotInfoDialog> {
                           ),
                           if (widget.bot?.isVerified == true) ...[
                             const SizedBox(width: 5),
-                            SvgPicture.asset(ChatifyVectors.starburstCheck, width: 16, height: 16, colorFilter: ColorFilter.mode(ChatifyColors.blue, BlendMode.srcIn)),
+                            SvgPicture.asset(ChatifyVectors.starburstCheck, width: 18, height: 18, colorFilter: ColorFilter.mode(ChatifyColors.blue, BlendMode.srcIn)),
                           ],
                         ],
                       ),
@@ -121,14 +145,14 @@ class _BotInfoDialogState extends State<BotInfoDialog> {
                       alignment: Alignment.centerLeft,
                       child: IconButton(
                         onPressed: () {
-                          Navigator.push(context, createPageRoute(SupportChatScreen(support: widget.support)));
+                          if (widget.bot != null) {
+                            Navigator.push(context, createPageRoute(BotChatScreen(bot: widget.bot!, user: APIs.me)));
+                          } else if (widget.isInfoApp) {
+                            Navigator.push(context, createPageRoute(SupportChatScreen(support: widget.support)));
+                          }
                         },
                         icon: widget.isInfoApp
-                          ? Icon(
-                              Icons.search_rounded,
-                              size: 27,
-                              color: colorsController.getColor(colorsController.selectedColorScheme.value),
-                            )
+                          ? Icon(Icons.search_rounded, size: 27, color: colorsController.getColor(colorsController.selectedColorScheme.value))
                           : SvgPicture.asset(
                               ChatifyVectors.messageOutline,
                               width: 30,
@@ -147,6 +171,8 @@ class _BotInfoDialogState extends State<BotInfoDialog> {
                             Navigator.push(context, createPageRoute(SupportInfoScreen(support: widget.support!)));
                           } else if (widget.infoApp != null) {
                             Navigator.push(context, createPageRoute(InfoAppInfoScreen(infoApp: widget.infoApp!)));
+                          } else if (widget.bot != null) {
+                            Navigator.push(context, createPageRoute(BotInfoScreen(bot: widget.bot!)));
                           }
                         },
                         icon: Icon(Icons.info_outline_rounded, size: 27, color: colorsController.getColor(colorsController.selectedColorScheme.value)),

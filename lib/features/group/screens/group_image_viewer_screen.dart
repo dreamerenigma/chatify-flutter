@@ -116,7 +116,7 @@ class _GroupImageViewerScreenState extends State<GroupImageViewerScreen> {
                 },
               ),
               IconButton(
-                icon: const Icon(Icons.share_outlined, size: 26),
+                icon: const Icon(Icons.share_outlined, size: 25),
                 onPressed: () {
                   Get.find<PhotoGroupController>().shareImage(context);
                 },
@@ -143,16 +143,8 @@ class _GroupImageViewerScreenState extends State<GroupImageViewerScreen> {
                   minScale: 1,
                   maxScale: 4,
                   child: hasImage
-                    ? CachedNetworkImage(
-                        imageUrl: imageUrl,
-                        fit: _isZoomed ? BoxFit.cover : BoxFit.contain,
-                        width: double.infinity,
-                        height: double.infinity,
-                      )
-                    : Text(
-                        S.of(context).noGroupPicture,
-                        style: TextStyle(color: ChatifyColors.darkGrey, fontSize: ChatifySizes.fontSizeMd, fontWeight: FontWeight.w400),
-                      ),
+                    ? CachedNetworkImage(imageUrl: imageUrl, fit: _isZoomed ? BoxFit.cover : BoxFit.contain, width: double.infinity, height: double.infinity)
+                    : Text(S.of(context).noGroupPicture, style: TextStyle(color: ChatifyColors.darkGrey, fontSize: ChatifySizes.fontSizeMd, fontWeight: FontWeight.w400)),
                 ),
               );
             },

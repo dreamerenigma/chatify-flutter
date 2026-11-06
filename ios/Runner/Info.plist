@@ -93,5 +93,7 @@
         <string>$(PRODUCT_NAME) Camera Usage!</string>
         <key>NSMicrophoneUsageDescription</key>
         <string>$(PRODUCT_NAME) Microphone Usage!</string>
+        <key>NSAppleMusicUsageDescription</key>
+        <string>Chatify использует доступ к медиатеке для отображения аудиозаписей.</string>
 	</dict>
 </plist>

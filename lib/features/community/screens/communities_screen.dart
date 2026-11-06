@@ -113,6 +113,8 @@ class CommunitiesScreenState extends State<CommunitiesScreen> {
         onSearch: (val) {},
         onToggleSearch: () {},
         hintText: '',
+        showSearch: false,
+        selectedIndex: selectedIndex,
         title: Text(S.of(context).community),
         popupMenuButton: TooltipTheme(
           data: TooltipThemeData(decoration: BoxDecoration(color: context.isDarkMode ? ChatifyColors.black : ChatifyColors.white, borderRadius: BorderRadius.circular(8))),
@@ -154,7 +156,6 @@ class CommunitiesScreenState extends State<CommunitiesScreen> {
             ),
           ),
         ),
-        showSearch: false,
       ),
       body: list.isEmpty
         ? Padding(

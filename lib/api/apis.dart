@@ -594,10 +594,7 @@ class APIs {
     try {
       log('Попытка входа: email = $email, password = ${'*' * password.length}');
 
-      final UserCredential userCredential = await FirebaseAuth.instance.signInWithEmailAndPassword(
-        email: email,
-        password: password,
-      );
+      final UserCredential userCredential = await FirebaseAuth.instance.signInWithEmailAndPassword(email: email, password: password);
 
       log('Вход успешен: ${userCredential.user?.uid}');
 

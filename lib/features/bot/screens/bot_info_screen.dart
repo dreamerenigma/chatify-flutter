@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:get/get_utils/src/extensions/context_extensions.dart';
 import 'package:url_launcher/url_launcher.dart';
+import '../../../api/apis.dart';
 import '../../../core/enums/snack_bar_position_type.dart';
 import '../../../generated/l10n/l10n.dart';
 import '../../../routes/custom_page_route.dart';
@@ -12,7 +13,6 @@ import '../../../utils/constants/app_colors.dart';
 import '../../../utils/constants/app_sizes.dart';
 import '../../../utils/constants/app_vectors.dart';
 import '../../../utils/popups/dialogs.dart';
-import '../../chat/models/user_model.dart';
 import '../../personalization/widgets/items/profile_settings_item.dart';
 import '../../updates/widgets/options/action_option.dart';
 import '../../utils/widgets/dividers/custom_divider.dart';
@@ -25,12 +25,10 @@ import 'bot_image_viewer_screen.dart';
 
 class BotInfoScreen extends StatefulWidget {
   final BotModel bot;
-  final UserModel user;
 
   const BotInfoScreen({
     super.key,
     required this.bot,
-    required this.user,
   });
 
   @override
@@ -107,7 +105,16 @@ class _BotInfoScreenState extends State<BotInfoScreen> {
                           const SizedBox(width: 60),
                           GestureDetector(
                             onTap: () {
-                              Navigator.push(context, createPageRoute(BotImageViewerScreen(imageAsset: ChatifyVectors.appLogoLight, title: 'Chatify Support', containerColor: ChatifyColors.greenSlate)));
+                              Navigator.push(
+                                context,
+                                createPageRoute(
+                                  BotImageViewerScreen(
+                                    image: SvgPicture.asset(ChatifyVectors.appLogoLight, width: 250, height: 250, colorFilter: const ColorFilter.mode(ChatifyColors.black, BlendMode.srcIn)),
+                                    title: 'Chatify Support',
+                                    containerColor: ChatifyColors.greenSlate,
+                                  ),
+                                ),
+                              );
                             },
                             child: Container(
                               width: 42,
@@ -168,7 +175,17 @@ class _BotInfoScreenState extends State<BotInfoScreen> {
         const SizedBox(height: 10),
         GestureDetector(
           onTap: () {
-            Navigator.push(context, createPageRoute(BotImageViewerScreen(imageAsset: ChatifyVectors.masterBot, title: 'MasterBot', containerColor: ChatifyColors.blue)));
+            Navigator.push(
+              context,
+              createPageRoute(
+                BotImageViewerScreen(
+                  image: SvgPicture.asset(ChatifyVectors.appLogoLight, width: 250, height: 250, colorFilter: const ColorFilter.mode(ChatifyColors.black, BlendMode.srcIn)),
+                  title: 'MasterBot',
+                  containerColor: ChatifyColors.blue,
+                  verifiedBadgeAsset: ChatifyVectors.starburstCheck,
+                ),
+              ),
+            );
           },
           child: Container(
             width: 120,
@@ -254,7 +271,7 @@ class _BotInfoScreenState extends State<BotInfoScreen> {
               svgAsset: ChatifyVectors.messageOutline,
               label: S.of(context).write,
               onTap: () {
-                Navigator.push(context, createPageRoute(BotChatScreen(bot: widget.bot, user: widget.user)));
+                Navigator.push(context, createPageRoute(BotChatScreen(bot: widget.bot, user: APIs.me)));
               },
             ),
             SizedBox(width: MediaQuery.of(context).size.width * 0.03),
