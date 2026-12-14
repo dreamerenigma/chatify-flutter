@@ -1,6 +1,6 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_svg/svg.dart';
-import 'package:get/get_utils/src/extensions/context_extensions.dart';
+import 'package:getxify/getxify.dart';
 import '../../../common/widgets/switches/custom_switch.dart';
 import '../../../generated/l10n/l10n.dart';
 import '../../../routes/custom_page_route.dart';
@@ -357,3 +357,4 @@ class _SupportInfoScreenState extends State<SupportInfoScreen> {
     );
   }
 }
+

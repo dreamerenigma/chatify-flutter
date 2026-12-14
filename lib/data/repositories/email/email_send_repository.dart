@@ -4,7 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:logger/logger.dart';
 import 'package:mailer/mailer.dart';
 import 'package:mailer/smtp_server.dart';
-import 'package:get/get.dart';
+import 'package:getxify/getxify.dart';
 import 'package:path_provider/path_provider.dart';
 import '../../../generated/l10n/l10n.dart';
 import '../../../utils/popups/dialogs.dart';
@@ -61,3 +61,4 @@ class EmailSendRepository extends GetxController {
     }
   }
 }
+

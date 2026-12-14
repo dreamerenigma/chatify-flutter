@@ -2,9 +2,9 @@ import 'dart:io';
 import 'package:chatify/utils/constants/app_sizes.dart';
 import 'package:chatify/utils/popups/custom_tooltip.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-import 'package:get/get.dart';
+import 'package:getxify/getxify.dart';
 import 'package:heroicons/heroicons.dart';
 import '../../../../../common/widgets/buttons/custom_search_button.dart';
 import '../../../../../core/enums/tooltip_position_type.dart';
@@ -424,3 +424,4 @@ class _AppBarActionsState extends State<AppBarActions> with SingleTickerProvider
     );
   }
 }
+

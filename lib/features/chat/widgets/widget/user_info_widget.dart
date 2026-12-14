@@ -11,10 +11,10 @@ import 'package:chatify/utils/devices/device_utility.dart';
 import 'package:chatify/generated/l10n/l10n.dart';
 import 'package:chatify/routes/custom_page_route.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:get/get_utils/src/extensions/context_extensions.dart';
+import 'package:getxify/getxify.dart';
 import '../../../personalization/screens/profile/view_profile_screen.dart';
 import '../../models/user_model.dart';
 import '../dialogs/chat_settings_dialog.dart';
@@ -413,3 +413,4 @@ class _UserInfoWidgetState extends State<UserInfoWidget>  with TickerProviderSta
     );
   }
 }
+

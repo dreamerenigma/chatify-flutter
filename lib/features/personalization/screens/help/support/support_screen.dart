@@ -3,8 +3,8 @@ import 'package:chatify/features/utils/widgets/scrolls/no_glow_scroll_behavior.d
 import 'package:chatify/utils/constants/app_sizes.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
-import 'package:flutter/material.dart';
-import 'package:get/get.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:getxify/getxify.dart';
 import 'package:photo_manager/photo_manager.dart';
 import '../../../../../../../data/repositories/email/email_send_repository.dart';
 import '../../../../../../generated/l10n/l10n.dart';
@@ -397,3 +397,4 @@ class SupportScreenState extends State<SupportScreen> {
     );
   }
 }
+

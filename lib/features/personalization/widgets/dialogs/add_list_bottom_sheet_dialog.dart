@@ -1,8 +1,8 @@
 import 'package:chatify/features/personalization/widgets/dialogs/light_dialog.dart';
 import 'package:chatify/features/personalization/widgets/dialogs/new_list_bottom_dialog.dart';
 import 'package:chatify/utils/constants/app_sizes.dart';
-import 'package:flutter/material.dart';
-import 'package:get/get_utils/src/extensions/context_extensions.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:getxify/getxify.dart';
 import '../../../../utils/constants/app_colors.dart';
 
 void showAddListBottomSheetDialog(BuildContext context) {
@@ -111,3 +111,4 @@ void showAddListBottomSheetDialog(BuildContext context) {
     }
   );
 }
+

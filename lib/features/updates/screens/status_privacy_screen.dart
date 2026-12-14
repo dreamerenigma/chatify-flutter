@@ -1,9 +1,9 @@
 import 'package:chatify/features/updates/screens/share_screen.dart';
 import 'package:chatify/features/utils/widgets/dividers/custom_divider.dart';
 import 'package:flutter/gestures.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-import 'package:get/get.dart';
+import 'package:getxify/getxify.dart';
 import 'package:get_storage/get_storage.dart';
 import '../../../common/widgets/switches/custom_switch.dart';
 import '../../../core/enums/snack_bar_position_type.dart';
@@ -358,3 +358,4 @@ class StatusPrivacyScreenScreenState extends State<StatusPrivacyScreen> {
     );
   }
 }
+

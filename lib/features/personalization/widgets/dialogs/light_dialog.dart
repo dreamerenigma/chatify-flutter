@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
-import 'package:get/get.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:getxify/getxify.dart';
 import 'package:get_storage/get_storage.dart';
 import '../../../../core/enums/radio_position_type.dart';
 import '../../../../generated/l10n/l10n.dart';

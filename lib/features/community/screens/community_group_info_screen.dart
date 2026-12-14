@@ -3,10 +3,10 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:chatify/features/utils/widgets/dividers/custom_divider.dart';
 import 'package:chatify/utils/constants/app_vectors.dart';
 import 'package:flutter/cupertino.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_svg/svg.dart';
-import 'package:get/get_utils/src/extensions/context_extensions.dart';
+import 'package:getxify/getxify.dart';
 import 'package:intl/intl.dart';
 import 'package:shimmer/shimmer.dart';
 import '../../../api/apis.dart';
@@ -931,3 +931,4 @@ class _CommunityGroupInfoScreenState extends State<CommunityGroupInfoScreen> {
     );
   }
 }
+

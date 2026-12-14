@@ -1,9 +1,9 @@
 import 'package:chatify/features/utils/widgets/dividers/custom_divider.dart';
 import 'package:chatify/utils/constants/app_sizes.dart';
 import 'package:chatify/utils/constants/app_vectors.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_svg/svg.dart';
-import 'package:get/get_utils/src/extensions/context_extensions.dart';
+import 'package:getxify/getxify.dart';
 import '../../../../utils/constants/app_colors.dart';
 import '../../../authentication/widgets/buttons/custom_radio_button.dart';
 import '../../../utils/widgets/scrolls/no_glow_scroll_behavior.dart';
@@ -179,3 +179,4 @@ Widget _buildAudienceOption({
     ),
   );
 }
+

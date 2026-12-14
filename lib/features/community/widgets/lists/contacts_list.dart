@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_contacts/models/contact/contact.dart';
 import '../../../personalization/widgets/cards/invite_user_card.dart';
 

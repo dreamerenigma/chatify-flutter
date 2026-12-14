@@ -1,5 +1,5 @@
 import 'dart:async';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
 import '../../../utils/constants/app_animations.dart';
 import 'no_internet_screen.dart';

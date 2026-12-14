@@ -1,8 +1,8 @@
 import 'dart:io';
 import 'package:bootstrap_icons/bootstrap_icons.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
-import 'package:get/get.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:getxify/getxify.dart';
 import '../../features/personalization/widgets/dialogs/light_dialog.dart';
 import '../constants/app_colors.dart';
 import '../constants/app_sizes.dart';
@@ -32,23 +32,23 @@ class AppLoaders {
   }
 
   static void successSnackbar({String? title, String message = '', int duration = 3, double? width, IconData icon = Icons.check}) {
-    SnackPosition position = SnackPosition.BOTTOM;
+    SnackPosition position = SnackPosition.bottom;
     EdgeInsets margin = const EdgeInsets.all(10);
 
     if (!kIsWeb) {
       if (Platform.isWindows || Platform.isLinux || Platform.isMacOS) {
-        position = SnackPosition.TOP;
+        position = SnackPosition.top;
       }
     }
 
-    if (position == SnackPosition.TOP) {
+    if (position == SnackPosition.top) {
       margin = const EdgeInsets.only(top: 140);
     }
 
     Get.snackbar(
       '',
       '',
-      snackStyle: SnackStyle.FLOATING,
+      snackStyle: SnackStyle.floating,
       maxWidth: width,
       isDismissible: true,
       backgroundColor: ChatifyColors.primary,
@@ -82,7 +82,7 @@ class AppLoaders {
       shouldIconPulse: true,
       colorText: ChatifyColors.white,
       backgroundColor: ChatifyColors.primary,
-      snackPosition: SnackPosition.BOTTOM,
+      snackPosition: SnackPosition.bottom,
       duration: Duration(seconds: duration),
       margin: const EdgeInsets.all(10),
       icon: Icon(BootstrapIcons.clipboard2, color: ChatifyColors.white),
@@ -97,7 +97,7 @@ class AppLoaders {
       shouldIconPulse: true,
       colorText: ChatifyColors.white,
       backgroundColor: ChatifyColors.orange,
-      snackPosition: SnackPosition.BOTTOM,
+      snackPosition: SnackPosition.bottom,
       duration: const Duration(seconds: 3),
       margin: const EdgeInsets.all(20),
       icon: const Icon(Icons.warning, color: ChatifyColors.white),
@@ -112,7 +112,7 @@ class AppLoaders {
       shouldIconPulse: true,
       colorText: ChatifyColors.white,
       backgroundColor: ChatifyColors.red,
-      snackPosition: SnackPosition.BOTTOM,
+      snackPosition: SnackPosition.bottom,
       duration: const Duration(seconds: 3),
       margin: const EdgeInsets.all(20),
       icon: const Icon(Icons.warning, color: ChatifyColors.white),
@@ -125,3 +125,4 @@ class AppLoaders {
     );
   }
 }
+

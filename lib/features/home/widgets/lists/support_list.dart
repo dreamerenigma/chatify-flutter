@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../../../../utils/platforms/platform_utils.dart';
 import '../../../bot/models/support_model.dart';
 import '../../../bot/widgets/cards/support_card.dart';

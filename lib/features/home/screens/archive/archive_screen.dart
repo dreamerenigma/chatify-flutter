@@ -2,8 +2,8 @@ import 'dart:developer';
 import 'package:chatify/features/home/screens/archive/settings_archive_screen.dart';
 import 'package:chatify/features/home/widgets/lists/archive_list.dart';
 import 'package:chatify/features/personalization/screens/chats/chats_screen.dart';
-import 'package:flutter/material.dart';
-import 'package:get/get.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:getxify/getxify.dart';
 import '../../../../api/apis.dart';
 import '../../../../generated/l10n/l10n.dart';
 import '../../../../routes/custom_page_route.dart';
@@ -217,3 +217,4 @@ class _ArchiveScreenState extends State<ArchiveScreen> {
     );
   }
 }
+

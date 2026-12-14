@@ -1,7 +1,7 @@
-import 'package:get/get.dart';
+import 'package:getxify/getxify.dart';
 import '../../../../utils/constants/app_colors.dart';
 import '../../../personalization/widgets/dialogs/light_dialog.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class AnimatedIconButton extends StatelessWidget {
   final bool visible;
@@ -45,3 +45,4 @@ class AnimatedIconButton extends StatelessWidget {
     );
   }
 }
+

@@ -1,7 +1,7 @@
 import 'dart:io';
 import 'package:chatify/features/utils/widgets/scrolls/no_glow_scroll_behavior.dart';
-import 'package:flutter/material.dart';
-import 'package:get/get.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:getxify/getxify.dart';
 import 'package:photo_manager/photo_manager.dart';
 import 'package:photo_manager_image_provider/photo_manager_image_provider.dart';
 import 'package:remixicon/remixicon.dart';
@@ -473,3 +473,4 @@ class _AddStatusBottomSheetState extends State<AddStatusBottomSheet> {
     );
   }
 }
+

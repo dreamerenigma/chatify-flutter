@@ -1,6 +1,6 @@
 import 'package:chatify/features/bot/models/support_model.dart';
-import 'package:flutter/material.dart';
-import 'package:get/get.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:getxify/getxify.dart';
 import 'package:get_storage/get_storage.dart';
 import '../../../../utils/constants/app_colors.dart';
 import '../../../bot/models/info_app_model.dart';
@@ -352,3 +352,4 @@ class _SidePanelWidgetState extends State<SidePanelWidget> {
     return isSmallScreen ? Expanded(child: content) : content;
   }
 }
+

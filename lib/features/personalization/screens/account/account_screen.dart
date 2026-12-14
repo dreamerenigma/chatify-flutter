@@ -3,8 +3,8 @@ import 'package:chatify/features/personalization/screens/account/request_account
 import 'package:chatify/features/personalization/screens/account/two_step_verification_screen.dart';
 import 'package:chatify/utils/constants/app_vectors.dart';
 import 'package:fluentui_system_icons/fluentui_system_icons.dart';
-import 'package:flutter/material.dart';
-import 'package:get/get.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:getxify/getxify.dart';
 import 'package:mono_icons/mono_icons.dart';
 import '../../../../../generated/l10n/l10n.dart';
 import '../../../../../utils/constants/app_colors.dart';
@@ -239,3 +239,4 @@ class _AccountScreenState extends State<AccountScreen> {
     );
   }
 }
+

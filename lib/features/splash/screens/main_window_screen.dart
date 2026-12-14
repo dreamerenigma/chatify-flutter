@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../../utils/windows/window_title_bar.dart';
 
 class MainWindow extends StatefulWidget {

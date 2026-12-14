@@ -6,10 +6,10 @@ import 'package:android_intent_plus/flag.dart';
 import 'package:bootstrap_icons/bootstrap_icons.dart';
 import 'package:chatify/features/utils/widgets/scrolls/no_glow_scroll_behavior.dart';
 import 'package:chatify/utils/constants/app_vectors.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:geolocator/geolocator.dart';
-import 'package:get/get.dart';
+import 'package:getxify/getxify.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:yandex_mapkit/yandex_mapkit.dart';
 import '../../../api/apis.dart';
@@ -986,3 +986,4 @@ class _SendGeolocationScreenState extends State<SendGeolocationScreen> {
     );
   }
 }
+

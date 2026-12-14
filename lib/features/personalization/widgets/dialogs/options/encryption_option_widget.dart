@@ -1,7 +1,7 @@
 import 'package:chatify/features/bot/models/support_model.dart';
 import 'package:chatify/features/group/models/group_model.dart';
 import 'package:flutter/gestures.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../../../../../common/widgets/bars/scrollbar/custom_scrollbar.dart';
 import '../../../../../generated/l10n/l10n.dart';
 import '../../../../../utils/constants/app_links.dart';

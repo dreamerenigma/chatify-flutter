@@ -1,5 +1,5 @@
 import 'package:qr/qr.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../../../../utils/constants/app_colors.dart';
 
 class QrPainter extends CustomPainter {

@@ -1,6 +1,6 @@
 import 'dart:io';
-import 'package:flutter/material.dart';
-import 'package:get/get.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:getxify/getxify.dart';
 import 'package:get_storage/get_storage.dart';
 import '../../../core/enums/font_mode_type.dart';
 import '../../../generated/l10n/l10n.dart';
@@ -107,14 +107,7 @@ class FontsController extends GetxController {
     ChatifySizes.updateFontSizes(fontMode);
 
     final context = Get.context;
-    if (context == null) {
-
-      return;
-    }
-
-    ThemeData theme = Theme.of(context);
-
-    Get.changeTheme(theme.copyWith());
+    if (context == null) return;
 
     Get.forceAppUpdate();
   }
@@ -217,3 +210,4 @@ class FontsController extends GetxController {
     );
   }
 }
+

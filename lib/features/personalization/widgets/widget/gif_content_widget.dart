@@ -1,7 +1,7 @@
 import 'dart:developer';
 import 'dart:io';
-import 'package:flutter/material.dart';
-import 'package:get/get.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:getxify/getxify.dart';
 import 'package:http/http.dart' as http;
 import 'package:image/image.dart' as img;
 import 'package:path_provider/path_provider.dart';
@@ -186,3 +186,4 @@ class _GifContentWidgetState extends State<GifContentWidget> {
     ));
   }
 }
+

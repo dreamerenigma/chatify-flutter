@@ -1,7 +1,7 @@
 import 'package:flutter/cupertino.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_contacts/flutter_contacts.dart';
-import 'package:get/get.dart';
+import 'package:getxify/getxify.dart';
 import 'package:share_plus/share_plus.dart';
 import '../../../../generated/l10n/l10n.dart';
 import '../../../../utils/constants/app_colors.dart';
@@ -217,3 +217,4 @@ String _buildInvitationLink(BuildContext context, String callType, String invita
   String callPath = callType == 'Видео' ? 'video' : 'voice';
   return '${S.of(context).joinMyAppAudioCallLink}: https://call.chatify.inputstudios.ru/$callPath/$invitationId';
 }
+

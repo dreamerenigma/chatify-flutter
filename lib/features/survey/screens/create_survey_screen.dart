@@ -1,8 +1,8 @@
 import 'dart:developer';
 import 'package:chatify/features/utils/widgets/scrolls/no_glow_scroll_behavior.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_svg/svg.dart';
-import 'package:get/get.dart';
+import 'package:getxify/getxify.dart';
 import '../../../api/chat_api.dart';
 import '../../../common/widgets/switches/custom_switch.dart';
 import '../../../core/enums/snack_bar_position_type.dart';
@@ -289,3 +289,4 @@ class _CreateSurveyScreenState extends State<CreateSurveyScreen> {
     );
   }
 }
+

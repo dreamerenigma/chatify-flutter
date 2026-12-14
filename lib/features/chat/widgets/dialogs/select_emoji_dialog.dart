@@ -1,7 +1,7 @@
 import 'dart:developer';
 import 'dart:ui';
-import 'package:flutter/material.dart';
-import 'package:get/get.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:getxify/getxify.dart';
 import '../../../../common/widgets/panels/emoji_panel.dart';
 import '../../../../utils/constants/app_colors.dart';
 
@@ -78,3 +78,4 @@ void showSelectEmojiDialog(BuildContext context, Offset position) {
   overlayState.insert(overlayEntry);
   animationController.forward();
 }
+

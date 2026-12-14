@@ -1,8 +1,8 @@
 import 'package:chatify/utils/constants/app_sizes.dart';
 import 'package:fluentui_system_icons/fluentui_system_icons.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_svg/svg.dart';
-import 'package:get/get.dart';
+import 'package:getxify/getxify.dart';
 import '../../../../../api/apis.dart';
 import '../../../../../utils/constants/app_colors.dart';
 import '../../../../api/chat_api.dart';
@@ -498,3 +498,4 @@ class _MessageCardState extends State<MessageCard> with SingleTickerProviderStat
     return StickerMessage(message: widget.message, imageUrl: imageUrl, packName: '');
   }
 }
+

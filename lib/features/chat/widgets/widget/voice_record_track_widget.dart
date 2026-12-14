@@ -1,7 +1,7 @@
 import 'package:chatify/features/chat/widgets/widget/voice_track_widget.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-import 'package:get/get_utils/src/extensions/context_extensions.dart';
+import 'package:getxify/getxify.dart';
 import '../../../../utils/constants/app_colors.dart';
 import '../../../../utils/constants/app_sizes.dart';
 import '../../../../utils/constants/app_vectors.dart';
@@ -170,3 +170,4 @@ class _VoiceRecordTrackState extends State<VoiceRecordTrack> {
     );
   }
 }
+

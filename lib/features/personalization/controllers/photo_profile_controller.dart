@@ -1,7 +1,7 @@
 import 'dart:developer';
 import 'dart:io';
 import 'package:flutter/cupertino.dart';
-import 'package:get/get.dart';
+import 'package:getxify/getxify.dart';
 import 'package:http/http.dart' as http;
 import 'package:path_provider/path_provider.dart';
 import 'package:receive_sharing_intent/receive_sharing_intent.dart';
@@ -113,3 +113,4 @@ class PhotoProfileController extends GetxController {
     }
   }
 }
+

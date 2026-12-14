@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
-import 'package:get/get_utils/src/extensions/context_extensions.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:getxify/getxify.dart';
 import 'package:get_storage/get_storage.dart';
 import '../../../../api/apis.dart';
 import '../../../../generated/l10n/l10n.dart';
@@ -172,3 +172,4 @@ class _UserNotificationsScreenState extends State<UserNotificationsScreen> {
     );
   }
 }
+

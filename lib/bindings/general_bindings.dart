@@ -1,6 +1,6 @@
 import 'package:chatify/features/chat/controllers/audio_files_controller.dart';
 import 'package:chatify/features/home/controllers/dialog_controller.dart';
-import 'package:get/get.dart';
+import 'package:getxify/getxify.dart';
 import '../core/services/bot/support_bot_service.dart';
 import '../core/services/calls/agora_call_service.dart';
 import '../core/services/calls/call_service.dart';
@@ -29,9 +29,10 @@ import '../data/repositories/email/email_send_repository.dart';
 import '../features/calls/widgets/dialog/save_contact_dialog.dart';
 import '../features/updates/controllers/expanded_controller.dart';
 
-class GeneralBindings extends Bindings {
-  @override
-  void dependencies() {
+class GeneralBindings {
+  GeneralBindings._();
+
+  static void init() {
     Get.put<LanguagesController>(LanguagesController());
     Get.put<ThemesController>(ThemesController());
     Get.put<SeasonsController>(SeasonsController());

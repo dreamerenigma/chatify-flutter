@@ -1,9 +1,9 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_svg/svg.dart';
-import 'package:get/get_core/src/get_main.dart';
-import 'package:get/get_instance/src/extension_instance.dart';
-import 'package:get/get_state_manager/src/rx_flutter/rx_obx_widget.dart';
-import 'package:get/get_utils/src/extensions/context_extensions.dart';
+import 'package:getxify/getxify.dart';
+import 'package:getxify/getxify.dart';
+import 'package:getxify/getxify.dart';
+import 'package:getxify/getxify.dart';
 import 'package:get_storage/get_storage.dart';
 import '../../../../api/apis.dart';
 import '../../../../common/widgets/switches/custom_switch.dart';
@@ -542,3 +542,4 @@ class _EditNewContactScreenContentState extends State<EditNewContactScreenConten
     );
   }
 }
+

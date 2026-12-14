@@ -1,7 +1,7 @@
 import 'dart:io';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_svg/svg.dart';
-import 'package:get/get.dart';
+import 'package:getxify/getxify.dart';
 import 'package:image_picker/image_picker.dart';
 import '../../../../../utils/constants/app_sizes.dart';
 import '../../../../api/apis.dart';
@@ -143,3 +143,4 @@ Future<void> handleContainerTap(BuildContext context, int index,) async {
       break;
   }
 }
+

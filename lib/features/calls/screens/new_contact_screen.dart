@@ -2,8 +2,8 @@ import 'package:android_intent_plus/android_intent.dart';
 import 'package:android_intent_plus/flag.dart';
 import 'package:chatify/features/chat/models/user_model.dart';
 import 'package:chatify/features/personalization/screens/qr_code/qr_code_screen.dart';
-import 'package:flutter/material.dart';
-import 'package:get/get.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:getxify/getxify.dart';
 import 'package:get_storage/get_storage.dart';
 import '../../../core/enums/snack_bar_position_type.dart';
 import '../../../generated/l10n/l10n.dart';
@@ -137,3 +137,4 @@ class _NewContactScreenState extends State<NewContactScreen> {
     );
   }
 }
+

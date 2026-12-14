@@ -1,6 +1,7 @@
-import 'package:flutter/material.dart';
-import 'package:get/get.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:getxify/getxify.dart';
 import 'package:get_storage/get_storage.dart';
+import 'package:material_ui/material_ui.dart' as flutter;
 import '../../../generated/l10n/l10n.dart';
 import '../../../utils/constants/app_colors.dart';
 import '../../../utils/constants/app_sizes.dart';
@@ -20,7 +21,12 @@ class SeasonsController extends GetxController {
   void onInit() {
     super.onInit();
     selectedSeason.value = box.read('selectedSeason') ?? 'default';
-    applySeason(selectedSeason.value);
+    _updateSeasonEffects(selectedSeason.value);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (Get.isRegistered<SeasonsController>()) {
+        applySeason(selectedSeason.value);
+      }
+    });
   }
 
   String getSeasonDescription() {
@@ -60,49 +66,27 @@ class SeasonsController extends GetxController {
   }
 
   void applySeason(String season) {
-    ThemeData themeData;
+    late flutter.ThemeData themeData;
 
     switch (season) {
       case 'winter':
-        themeData = ThemeData(
-          colorScheme: ColorScheme.fromSwatch(primarySwatch: Colors.blue).copyWith(surface: Colors.blueGrey[50]),
-        );
-        showSnow.value = true;
-        showLeaf.value = false;
-        showRaindrop.value = false;
+        themeData = flutter.ThemeData(colorScheme: flutter.ColorScheme.fromSwatch(primarySwatch: flutter.Colors.blue,).copyWith(surface: flutter.Colors.blueGrey.shade50));
         break;
       case 'spring':
-        themeData = ThemeData(
-          colorScheme: ColorScheme.fromSwatch(primarySwatch: Colors.green).copyWith(surface: Colors.green[50]),
-        );
-        showSnow.value = false;
-        showLeaf.value = false;
-        showRaindrop.value = true;
+        themeData = flutter.ThemeData(colorScheme: flutter.ColorScheme.fromSwatch(primarySwatch: flutter.Colors.green,).copyWith(surface: flutter.Colors.green.shade50));
         break;
       case 'summer':
-        themeData = ThemeData(
-          colorScheme: ColorScheme.fromSwatch(primarySwatch: Colors.yellow).copyWith(surface: Colors.yellow[50]),
-        );
-        showSnow.value = false;
-        showLeaf.value = false;
-        showRaindrop.value = false;
+        themeData = flutter.ThemeData(colorScheme: flutter.ColorScheme.fromSwatch(primarySwatch: flutter.Colors.yellow,).copyWith(surface: flutter.Colors.yellow.shade50));
         break;
       case 'autumn':
-        themeData = ThemeData(
-          colorScheme: ColorScheme.fromSwatch(primarySwatch: Colors.orange).copyWith(surface: Colors.orange[50]),
-        );
-        showSnow.value = false;
-        showLeaf.value = true;
-        showRaindrop.value = false;
+        themeData = flutter.ThemeData(colorScheme: flutter.ColorScheme.fromSwatch(primarySwatch: flutter.Colors.orange).copyWith(surface: flutter.Colors.orange.shade50));
         break;
       default:
-        themeData = ThemeData(
-          colorScheme: ColorScheme.fromSwatch(primarySwatch: Colors.grey).copyWith(surface: Colors.white),
-        );
-        showSnow.value = false;
-        showLeaf.value = false;
-        showRaindrop.value = false;
+        themeData = flutter.ThemeData(colorScheme: flutter.ColorScheme.fromSwatch(primarySwatch: flutter.Colors.grey,).copyWith(surface: flutter.Colors.white));
+        break;
     }
+
+    _updateSeasonEffects(season);
 
     Get.changeTheme(themeData);
   }
@@ -111,6 +95,36 @@ class SeasonsController extends GetxController {
     showSnow.value = show;
     showLeaf.value = show;
     showRaindrop.value = show;
+  }
+
+  void _updateSeasonEffects(String season) {
+    switch (season) {
+      case 'winter':
+        showSnow.value = true;
+        showLeaf.value = false;
+        showRaindrop.value = false;
+        break;
+      case 'spring':
+        showSnow.value = false;
+        showLeaf.value = false;
+        showRaindrop.value = true;
+        break;
+      case 'summer':
+        showSnow.value = false;
+        showLeaf.value = false;
+        showRaindrop.value = false;
+        break;
+      case 'autumn':
+        showSnow.value = false;
+        showLeaf.value = true;
+        showRaindrop.value = false;
+        break;
+      default:
+        showSnow.value = false;
+        showLeaf.value = false;
+        showRaindrop.value = false;
+        break;
+    }
   }
 
   Future<void> showSeasonSelectionDialog(BuildContext context) async {
@@ -180,7 +194,10 @@ class SeasonsController extends GetxController {
                   backgroundColor: colorsController.getColor(colorsController.selectedColorScheme.value).withAlpha((0.1 * 255).toInt()),
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
                 ),
-                child: Text(S.of(context).cancel, style: TextStyle(color: colorsController.getColor(colorsController.selectedColorScheme.value), fontSize: ChatifySizes.fontSizeSm)),
+                child: Text(
+                  S.of(context).cancel,
+                  style: TextStyle(color: colorsController.getColor(colorsController.selectedColorScheme.value), fontSize: ChatifySizes.fontSizeSm, fontWeight: FontWeight.w400),
+                ),
               ),
               TextButton(
                 onPressed: () {
@@ -194,7 +211,7 @@ class SeasonsController extends GetxController {
                 ),
                 child: Text(
                   S.of(context).ok,
-                  style: TextStyle(color: colorsController.getColor(colorsController.selectedColorScheme.value), fontSize: ChatifySizes.fontSizeSm),
+                  style: TextStyle(color: colorsController.getColor(colorsController.selectedColorScheme.value), fontSize: ChatifySizes.fontSizeSm, fontWeight: FontWeight.w400),
                 ),
               ),
             ],

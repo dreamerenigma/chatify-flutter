@@ -1,5 +1,5 @@
 import 'dart:async';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../../../api/search_api.dart';
 import '../models/global_search_result_model.dart';
 

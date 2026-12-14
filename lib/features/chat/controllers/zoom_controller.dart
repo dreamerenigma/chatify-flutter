@@ -1,4 +1,4 @@
-import 'package:get/get.dart';
+import 'package:getxify/getxify.dart';
 import 'package:get_storage/get_storage.dart';
 
 class ZoomsController extends GetxController {
@@ -37,3 +37,4 @@ class ZoomsController extends GetxController {
     }
   }
 }
+

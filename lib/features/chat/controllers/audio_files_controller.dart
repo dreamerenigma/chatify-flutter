@@ -1,4 +1,4 @@
-import 'package:get/get.dart';
+import 'package:getxify/getxify.dart';
 import '../../../core/services/files/audio_files_service.dart';
 import '../models/audio_track_model.dart';
 
@@ -73,3 +73,4 @@ class AudioFilesController extends GetxController {
 
   bool get hasAudio => audioTracks.isNotEmpty;
 }
+

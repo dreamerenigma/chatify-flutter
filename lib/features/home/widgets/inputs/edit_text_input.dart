@@ -1,10 +1,10 @@
 import 'package:chatify/features/personalization/widgets/dialogs/emoji_stickers_dialog.dart';
 import 'package:chatify/utils/constants/app_sizes.dart';
 import 'package:chatify/utils/constants/app_vectors.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-import 'package:get/get.dart';
+import 'package:getxify/getxify.dart';
 import '../../../../generated/l10n/l10n.dart';
 import '../../../../utils/constants/app_colors.dart';
 import '../../../personalization/widgets/dialogs/light_dialog.dart';
@@ -262,3 +262,4 @@ class EditTextInputState extends State<EditTextInput> {
     );
   }
 }
+

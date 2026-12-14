@@ -8,10 +8,10 @@ import 'package:chatify/provider/wallpaper_provider.dart';
 import 'package:chatify/routes/app_routes.dart';
 import 'package:chatify/utils/local_storage/storage_utility.dart';
 import 'package:firebase_app_check/firebase_app_check.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
-import 'package:get/get.dart';
+import 'package:flutter_localizations/flutter_localizations.dart' hide GlobalMaterialLocalizations;
+import 'package:getxify/getxify.dart';
 import 'package:provider/provider.dart';
 import '../api/apis.dart';
 import '../bindings/general_bindings.dart';
@@ -37,7 +37,7 @@ Future<void> initApp() async {
   await ChatifyLocalStorage.init('chatify_bucket');
 
   /// -- Initialize bindings here to ensure they're ready
-  GeneralBindings().dependencies();
+  GeneralBindings.init();
 
   /// -- Set setting orientation to portrait only
   await SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp, DeviceOrientation.portraitDown]);
@@ -71,49 +71,87 @@ Future<void> initApp() async {
   setupWindow();
 }
 
+
 class App extends StatelessWidget {
   const App({super.key});
 
-  static final ValueNotifier<bool> backButtonNotifier = ValueNotifier<bool>(false);
-  static final ValueNotifier<String?> currentRouteNotifier = ValueNotifier<String?>(null);
-  static final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
+  static final ValueNotifier<bool> backButtonNotifier =
+  ValueNotifier<bool>(false);
+
+  static final ValueNotifier<String?> currentRouteNotifier =
+  ValueNotifier<String?>(null);
+
+  static final GlobalKey<NavigatorState> navigatorKey =
+  GlobalKey<NavigatorState>();
 
   @override
   Widget build(BuildContext context) {
-    final LanguagesController languagesController = Get.find<LanguagesController>();
-    final ThemesController themesController = Get.find<ThemesController>();
+    final LanguagesController languagesController =
+    Get.find<LanguagesController>();
+
+    final ThemesController themesController =
+    Get.find<ThemesController>();
 
     return MultiProvider(
       providers: [
-        ChangeNotifierProvider(create: (_) => WallpaperProvider()),
+        ChangeNotifierProvider(
+          create: (_) => WallpaperProvider(),
+        ),
       ],
-      child: Obx(() {
-        return GetMaterialApp(
-          initialBinding: GeneralBindings(),
-          debugShowCheckedModeBanner: false,
-          themeMode: themesController.getThemeMode(),
-          theme: ChatifyAppTheme.getLightTheme(),
-          darkTheme: ChatifyAppTheme.getDarkTheme(),
-          getPages: AppRoutes.pages,
-          locale: Locale(languagesController.selectedLanguage.value),
-          localizationsDelegates: const [AppLocalizationDelegate(), ...GlobalMaterialLocalizations.delegates, GlobalWidgetsLocalizations.delegate],
-          supportedLocales: const [Locale('ru'), Locale('en'), Locale('es')],
-          initialRoute: ChatifyRoutes.splash,
-          unknownRoute: GetPage(name: '/not-found', page: () => const SplashScreen()),
-          navigatorKey: navigatorKey,
-          navigatorObservers: [RouteNotifierObserver(currentRouteNotifier), BackButtonObserver(backButtonNotifier)],
-          builder: (context, child) {
-            if (kIsWeb) {
-              return child ?? Container();
-            }
-            else if (Platform.isWindows) {
-              return MainWindow(backButtonNotifier: backButtonNotifier, currentRouteNotifier: currentRouteNotifier, child: child ?? Container());
-            } else {
-              return child ?? Container();
-            }
-          },
-        );
-      }),
+      child: GetMaterialApp(
+        debugShowCheckedModeBanner: false,
+
+        themeMode: themesController.getThemeMode(),
+        theme: ChatifyAppTheme.getLightTheme(),
+        darkTheme: ChatifyAppTheme.getDarkTheme(),
+
+        getPages: AppRoutes.pages,
+
+        locale: Locale(
+          languagesController.selectedLanguage.value,
+        ),
+
+        localizationsDelegates: [
+          const AppLocalizationDelegate(),
+          ...GlobalMaterialLocalizations.delegates,
+          GlobalWidgetsLocalizations.delegate,
+        ],
+
+        supportedLocales: const [
+          Locale('ru'),
+          Locale('en'),
+          Locale('es'),
+        ],
+
+        initialRoute: ChatifyRoutes.splash,
+
+        unknownRoute: GetPage(
+          name: '/not-found',
+          page: () => const SplashScreen(),
+        ),
+
+        navigatorKey: navigatorKey,
+
+        navigatorObservers: [
+          RouteNotifierObserver(currentRouteNotifier),
+          BackButtonObserver(backButtonNotifier),
+        ],
+
+        builder: (context, child) {
+          if (kIsWeb) {
+            return child ?? Container();
+          } else if (Platform.isWindows) {
+            return MainWindow(
+              backButtonNotifier: backButtonNotifier,
+              currentRouteNotifier: currentRouteNotifier,
+              child: child ?? Container(),
+            );
+          } else {
+            return child ?? Container();
+          }
+        },
+      ),
     );
   }
 }
+

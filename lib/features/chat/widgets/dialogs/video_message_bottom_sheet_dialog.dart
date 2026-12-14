@@ -1,8 +1,8 @@
 import 'dart:developer';
 import 'dart:ui';
 import 'package:camera/camera.dart';
-import 'package:flutter/material.dart';
-import 'package:get/get_utils/src/extensions/context_extensions.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:getxify/getxify.dart';
 import '../../../../api/chat_api.dart';
 import '../../../../utils/constants/app_colors.dart';
 import '../../models/message_model.dart';
@@ -126,3 +126,4 @@ class _VideoMessageBottomSheetContentState extends State<VideoMessageBottomSheet
     );
   }
 }
+

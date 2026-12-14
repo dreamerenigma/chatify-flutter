@@ -1,4 +1,4 @@
-import 'package:get/get.dart';
+import 'package:getxify/getxify.dart';
 import '../models/group_model.dart';
 
 class CurrentGroupController extends GetxController {
@@ -14,3 +14,4 @@ class CurrentGroupController extends GetxController {
     _currentGroup.value = null;
   }
 }
+

@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
-import 'package:get/get.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:getxify/getxify.dart';
 import 'package:intl/intl.dart';
 import '../../routes/custom_page_route.dart';
 
@@ -104,3 +104,4 @@ class HelperFunctions {
     return wrappedList;
   }
 }
+

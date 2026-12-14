@@ -1,9 +1,9 @@
 import 'package:android_intent_plus/android_intent.dart';
 import 'package:bootstrap_icons/bootstrap_icons.dart';
 import 'package:chatify/utils/constants/app_sizes.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
-import 'package:get/get_utils/src/extensions/context_extensions.dart';
+import 'package:getxify/getxify.dart';
 import '../../../../core/enums/snack_bar_position_type.dart';
 import '../../../../utils/constants/app_colors.dart';
 import '../../../../utils/helper/date_util.dart';
@@ -252,3 +252,4 @@ class EventInfoBottomSheetDialogState extends State<EventInfoBottomSheetDialog> 
     );
   }
 }
+

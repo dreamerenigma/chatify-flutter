@@ -1,5 +1,5 @@
 import 'dart:async';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../../../../core/enums/custom_scrollbar_direction.dart';
 import '../../../../utils/constants/app_colors.dart';
 

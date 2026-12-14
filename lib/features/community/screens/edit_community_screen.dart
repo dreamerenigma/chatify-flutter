@@ -2,9 +2,9 @@ import 'dart:io';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:chatify/api/apis.dart';
 import 'package:chatify/features/community/controllers/photo_community_controller.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_material_design_icons/flutter_material_design_icons.dart';
-import 'package:get/get.dart';
+import 'package:getxify/getxify.dart';
 import '../../../api/community_api.dart';
 import '../../../generated/l10n/l10n.dart';
 import '../../../routes/custom_page_route.dart';
@@ -340,3 +340,4 @@ class EditCommunityScreenState extends State<EditCommunityScreen> {
     );
   }
 }
+

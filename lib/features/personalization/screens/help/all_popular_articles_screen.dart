@@ -1,8 +1,8 @@
 import 'package:chatify/features/personalization/screens/help/write_to_us/write_to_us_screen.dart';
 import 'package:fluentui_system_icons/fluentui_system_icons.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_svg/svg.dart';
-import 'package:get/get.dart';
+import 'package:getxify/getxify.dart';
 import '../../../../common/widgets/tiles/list_tile/settings_menu_tile.dart';
 import '../../../../generated/l10n/l10n.dart';
 import '../../../../routes/custom_page_route.dart';
@@ -166,3 +166,4 @@ class _AllPopularArticlesScreenState extends State<AllPopularArticlesScreen> {
     );
   }
 }
+

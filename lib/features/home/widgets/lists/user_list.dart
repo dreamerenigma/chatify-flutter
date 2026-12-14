@@ -1,6 +1,6 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_contacts/flutter_contacts.dart';
-import 'package:get/get.dart';
+import 'package:getxify/getxify.dart';
 import '../../../chat/models/user_model.dart';
 import '../../../chat/widgets/cards/chat_user_card.dart';
 import '../../../community/widgets/cards/invite_user_card.dart';
@@ -90,3 +90,4 @@ class _UserListState extends State<UserList> {
     return ChatUserCard(user: user, isSelected: widget.selectedUserIds.contains(user.id), isPinned: isPinned, isMuted: isMuted, onUserSelected: widget.onUserSelected);
   }
 }
+

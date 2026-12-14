@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
-import 'package:get/get_utils/src/extensions/context_extensions.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:getxify/getxify.dart';
 import '../../../../api/apis.dart';
 import '../../../../utils/constants/app_colors.dart';
 import '../../../../utils/constants/app_sizes.dart';
@@ -71,3 +71,4 @@ Widget _buttonAddGroup(BuildContext context, CommunityModel community) {
     child: Padding(padding: EdgeInsets.symmetric(horizontal: MediaQuery.of(context).size.width * 0.05), child: AnimatedAddGroupButton(community: community)),
   );
 }
+

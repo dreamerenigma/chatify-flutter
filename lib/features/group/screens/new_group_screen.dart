@@ -1,7 +1,7 @@
 import 'dart:developer';
 import 'package:chatify/features/utils/widgets/scrolls/no_glow_scroll_behavior.dart';
 import 'package:flutter/cupertino.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_contacts/flutter_contacts.dart';
 import '../../../../api/apis.dart';
 import '../../../../utils/constants/app_sizes.dart';

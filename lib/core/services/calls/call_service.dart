@@ -1,7 +1,7 @@
 import 'dart:developer';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:get/get_state_manager/src/rx_flutter/rx_disposable.dart';
+import 'package:getxify/getxify.dart';
 import '../../../features/calls/models/call_model.dart';
 import '../../../features/chat/models/user_model.dart';
 import '../../enums/call_state_type.dart';
@@ -113,3 +113,4 @@ class CallService extends GetxService {
     );
   }
 }
+

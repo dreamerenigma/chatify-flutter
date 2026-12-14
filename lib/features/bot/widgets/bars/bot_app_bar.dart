@@ -1,7 +1,7 @@
 import 'dart:io';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_svg/svg.dart';
-import 'package:get/get.dart';
+import 'package:getxify/getxify.dart';
 import '../../../../api/chat_api.dart';
 import '../../../../core/enums/chat_target_type.dart';
 import '../../../../generated/l10n/l10n.dart';
@@ -363,3 +363,4 @@ class BotAppBarState extends State<BotAppBar> with SingleTickerProviderStateMixi
     });
   }
 }
+

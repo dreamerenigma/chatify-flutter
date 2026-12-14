@@ -1,8 +1,8 @@
 import 'package:chatify/features/utils/widgets/scrolls/no_glow_scroll_behavior.dart';
 import 'package:chatify/utils/constants/app_sizes.dart';
-import 'package:flutter/material.dart';
-import 'package:get/get_rx/src/rx_types/rx_types.dart';
-import 'package:get/get_utils/src/extensions/context_extensions.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:getxify/getxify.dart';
+import 'package:getxify/getxify.dart';
 import '../../../core/enums/custom_scale_button_type.dart';
 import '../../../core/enums/custom_sheet_item_type.dart';
 import '../../../utils/constants/app_colors.dart';
@@ -287,3 +287,4 @@ class _CustomSheetContentState extends State<_CustomSheetContent> {
     );
   }
 }
+

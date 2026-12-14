@@ -1,7 +1,7 @@
 import 'dart:math';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_svg/svg.dart';
-import 'package:get/get.dart';
+import 'package:getxify/getxify.dart';
 import 'package:share_plus/share_plus.dart';
 import '../../../../generated/l10n/l10n.dart';
 import '../../../../routes/custom_page_route.dart';
@@ -119,3 +119,4 @@ String _generateUniqueId({int length = 16}) {
 
   return List.generate(length, (index) => chars[random.nextInt(chars.length)]).join();
 }
+

@@ -2,9 +2,9 @@ import 'dart:developer';
 import 'dart:ffi';
 import 'package:ffi/ffi.dart';
 import 'dart:io';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_svg/svg.dart';
-import 'package:get/get.dart';
+import 'package:getxify/getxify.dart';
 import 'package:win32/win32.dart' as win32;
 import 'package:window_manager/window_manager.dart';
 import '../../../generated/l10n/l10n.dart';
@@ -253,3 +253,4 @@ class WindowButtons extends StatelessWidget {
     );
   }
 }
+

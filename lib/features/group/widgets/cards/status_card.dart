@@ -1,6 +1,6 @@
-import 'package:flutter/material.dart';
-import 'package:get/get_rx/src/rx_types/rx_types.dart';
-import 'package:get/get_utils/src/extensions/context_extensions.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:getxify/getxify.dart';
+import 'package:getxify/getxify.dart';
 import '../../../../utils/constants/app_colors.dart';
 import '../../../../utils/constants/app_sizes.dart';
 import '../../../home/widgets/checkboxes/custom_checkbox.dart';
@@ -55,3 +55,4 @@ class StatusCard extends StatelessWidget {
     );
   }
 }
+

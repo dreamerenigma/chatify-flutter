@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
-import 'package:get/get.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:getxify/getxify.dart';
 import 'package:get_storage/get_storage.dart';
 import '../../../generated/l10n/l10n.dart';
 import '../../../utils/constants/app_colors.dart';
@@ -9,14 +9,14 @@ import '../widgets/dialogs/light_dialog.dart';
 
 class ThemesController extends GetxController {
   static ThemesController get instance => Get.find();
-  var selectedTheme = 'system'.obs;
+
+  final selectedTheme = 'system'.obs;
   final box = GetStorage();
 
   @override
   void onInit() {
     super.onInit();
     selectedTheme.value = box.read('selectedTheme') ?? 'system';
-    applyTheme(selectedTheme.value);
   }
 
   ThemeMode getThemeMode() {
@@ -33,17 +33,6 @@ class ThemesController extends GetxController {
   void setTheme(String theme) {
     selectedTheme.value = theme;
     box.write('selectedTheme', theme);
-    applyTheme(theme);
-  }
-
-  void applyTheme(String theme) {
-    if (theme == 'light') {
-      Get.changeThemeMode(ThemeMode.light);
-    } else if (theme == 'dark') {
-      Get.changeThemeMode(ThemeMode.dark);
-    } else {
-      Get.changeThemeMode(ThemeMode.system);
-    }
   }
 
   String getThemeDescription() {
@@ -130,3 +119,4 @@ class ThemesController extends GetxController {
     );
   }
 }
+

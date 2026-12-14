@@ -2,7 +2,7 @@ import 'dart:developer';
 import 'package:chatify/features/chat/screens/send_contact_screen.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/cupertino.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_contacts/flutter_contacts.dart';
 import '../../../../api/apis.dart';
 import '../../../../utils/constants/app_sizes.dart';

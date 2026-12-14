@@ -1,8 +1,8 @@
 import 'dart:developer';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/gestures.dart';
-import 'package:flutter/material.dart';
-import 'package:get/get_utils/src/extensions/context_extensions.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:getxify/getxify.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import '../../../api/apis.dart';
@@ -286,3 +286,4 @@ class _CommunityChatScreenState extends State<CommunityChatScreen> {
     );
   }
 }
+

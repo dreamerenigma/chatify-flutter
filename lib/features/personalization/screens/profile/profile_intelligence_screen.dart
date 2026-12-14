@@ -2,9 +2,9 @@ import 'dart:developer';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:chatify/features/utils/widgets/scrolls/no_glow_scroll_behavior.dart';
 import 'package:flutter/cupertino.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_svg/svg.dart';
-import 'package:get/get.dart';
+import 'package:getxify/getxify.dart';
 import 'package:get_storage/get_storage.dart';
 import '../../../../api/apis.dart';
 import '../../../../core/enums/custom_sheet_item_type.dart';
@@ -687,3 +687,4 @@ class ProfileIntelligenceScreenState extends State<ProfileIntelligenceScreen> {
     );
   }
 }
+

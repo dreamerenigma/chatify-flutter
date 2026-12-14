@@ -3,8 +3,8 @@ import 'dart:developer';
 import 'package:chatify/features/home/widgets/lists/infos_app_list.dart';
 import 'package:chatify/features/home/widgets/lists/support_list.dart';
 import 'package:chatify/features/home/widgets/lists/user_list.dart';
-import 'package:flutter/material.dart';
-import 'package:get/get.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:getxify/getxify.dart';
 import '../../../../api/apis.dart';
 import '../../../../core/enums/selection_type.dart';
 import '../../../ai/models/system_ai_model.dart';
@@ -173,3 +173,4 @@ class MainHomeContentList extends StatelessWidget {
     );
   }
 }
+

@@ -1,8 +1,8 @@
 import 'package:chatify/utils/constants/app_vectors.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-import 'package:get/get.dart';
+import 'package:getxify/getxify.dart';
 import 'package:share_plus/share_plus.dart';
 import '../../../../generated/l10n/l10n.dart';
 import '../../../../routes/custom_page_route.dart';
@@ -112,3 +112,4 @@ String _buildInvitationLink(String callType, String invitationId) {
   String callPath = callType == 'Видео' ? 'video' : 'voice';
   return 'https://call.chatify.ru/$callPath/$invitationId';
 }
+

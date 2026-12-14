@@ -1,11 +1,11 @@
 import 'dart:async';
-import 'package:get/get.dart';
+import 'package:getxify/getxify.dart';
 import 'package:just_audio/just_audio.dart';
 import '../models/audio_track_model.dart';
 
 class AudioPlayerController extends GetxController {
   final AudioPlayer _player = AudioPlayer();
-  final RxnInt currentTrackId = RxnInt();
+  final RxnInt currentTrackId = RxnInt(null);
   final RxBool isPlaying = false.obs;
   final RxBool isLoading = false.obs;
   final RxBool isPaused = false.obs;
@@ -109,3 +109,4 @@ class AudioPlayerController extends GetxController {
     super.onClose();
   }
 }
+

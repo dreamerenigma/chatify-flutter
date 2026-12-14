@@ -1,8 +1,8 @@
 import 'package:chatify/features/personalization/screens/settings/qr_code_link_phone_screen.dart';
 import 'package:flutter/gestures.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_svg/svg.dart';
-import 'package:get/get_utils/src/extensions/context_extensions.dart';
+import 'package:getxify/getxify.dart';
 import '../../../../routes/custom_page_route.dart';
 import '../../../../utils/constants/app_colors.dart';
 import '../../../../utils/constants/app_sizes.dart';
@@ -128,3 +128,4 @@ class LinkGuardianPhoneScreen extends StatelessWidget {
     );
   }
 }
+

@@ -1,6 +1,6 @@
 import 'package:chatify/routes/custom_page_route.dart';
-import 'package:flutter/material.dart';
-import 'package:get/get.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:getxify/getxify.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:permission_handler/permission_handler.dart';
 import '../../../../generated/l10n/l10n.dart';
@@ -90,3 +90,4 @@ void showAddGeolocationDialog(BuildContext context, UserModel user) {
     },
   );
 }
+

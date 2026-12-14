@@ -1,6 +1,6 @@
 import 'dart:developer';
 import 'package:agora_rtc_engine/agora_rtc_engine.dart';
-import 'package:get/get.dart';
+import 'package:getxify/getxify.dart';
 
 class AgoraCallService extends GetxService {
   late final RtcEngine engine;

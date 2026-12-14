@@ -1,6 +1,6 @@
 import 'dart:io' show Platform;
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../../utils/constants/app_colors.dart';
 import 'widget_themes/app_bar_theme.dart';
 import 'widget_themes/bottom_sheet_theme.dart';
@@ -12,8 +12,6 @@ import 'widget_themes/text_field_theme.dart';
 import 'widget_themes/text_theme.dart';
 
 class ChatifyAppTheme {
-  ChatifyAppTheme._();
-
   static ThemeData getLightTheme() {
     return ThemeData(
       useMaterial3: true,

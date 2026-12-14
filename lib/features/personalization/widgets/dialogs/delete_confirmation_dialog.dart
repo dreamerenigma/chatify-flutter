@@ -1,6 +1,6 @@
-import 'package:flutter/material.dart';
-import 'package:get/get_core/src/get_main.dart';
-import 'package:get/get_instance/src/extension_instance.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:getxify/getxify.dart';
+import 'package:getxify/getxify.dart';
 import '../../../../generated/l10n/l10n.dart';
 import '../../../../utils/constants/app_colors.dart';
 import '../../../../utils/constants/app_sizes.dart';
@@ -45,3 +45,4 @@ void showDeleteConfirmationDialog(BuildContext context, Function(String?) onImag
     },
   );
 }
+

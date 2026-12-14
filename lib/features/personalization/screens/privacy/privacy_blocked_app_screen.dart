@@ -1,6 +1,6 @@
 import 'dart:developer';
-import 'package:flutter/material.dart';
-import 'package:get/get.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:getxify/getxify.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:local_auth/local_auth.dart';
 import '../../../../common/widgets/switches/custom_switch.dart';
@@ -149,3 +149,4 @@ class PrivacyBlockedAppScreenState extends State<PrivacyBlockedAppScreen> {
     );
   }
 }
+

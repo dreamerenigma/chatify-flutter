@@ -1,9 +1,9 @@
 import 'dart:math';
 import 'dart:ui';
 import 'package:fluentui_system_icons/fluentui_system_icons.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_svg/svg.dart';
-import 'package:get/get.dart';
+import 'package:getxify/getxify.dart';
 import 'package:heroicons/heroicons.dart';
 import 'dart:async';
 import '../../../../../generated/l10n/l10n.dart';
@@ -319,3 +319,4 @@ Future<void> showNewCallLinkOverlay(BuildContext context, Offset position) async
 
   return completer.future;
 }
+

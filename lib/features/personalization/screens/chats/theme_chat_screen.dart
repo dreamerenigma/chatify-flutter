@@ -1,9 +1,9 @@
 import 'package:chatify/features/personalization/screens/chats/wallpaper_screen.dart';
 import 'package:chatify/features/utils/widgets/scrolls/no_glow_scroll_behavior.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_svg/svg.dart';
-import 'package:get/get.dart';
+import 'package:getxify/getxify.dart';
 import 'package:get_storage/get_storage.dart';
 import '../../../../generated/l10n/l10n.dart';
 import '../../../../routes/custom_page_route.dart';
@@ -333,3 +333,4 @@ class _ThemeChatScreenState extends State<ThemeChatScreen> {
     );
   }
 }
+

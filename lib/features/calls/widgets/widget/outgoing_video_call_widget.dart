@@ -1,6 +1,6 @@
 import 'package:chatify/utils/constants/app_colors.dart';
-import 'package:flutter/material.dart';
-import 'package:get/get.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:getxify/getxify.dart';
 import '../../../../utils/constants/app_images.dart';
 import '../../../chat/models/user_model.dart';
 
@@ -35,3 +35,4 @@ class OutgoingVideoCallWidgetState extends State<OutgoingVideoCallWidget> {
     );
   }
 }
+

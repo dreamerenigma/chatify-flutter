@@ -8,9 +8,9 @@ import 'package:chatify/features/personalization/screens/help/help_center_screen
 import 'package:chatify/features/personalization/screens/qr_code/qr_code_screen.dart';
 import 'package:flutter_contacts/flutter_contacts.dart';
 import 'package:flutter/cupertino.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_svg/svg.dart';
-import 'package:get/get.dart';
+import 'package:getxify/getxify.dart';
 import 'package:share_plus/share_plus.dart';
 import '../../../api/apis.dart';
 import '../../../core/enums/snack_bar_position_type.dart';
@@ -635,3 +635,4 @@ class _HomeSelectUserScreenState extends State<HomeSelectUserScreen> {
     );
   }
 }
+

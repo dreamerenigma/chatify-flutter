@@ -1,10 +1,10 @@
 import 'dart:developer';
 import 'package:chatify/features/personalization/screens/chats/solid_colors_screen.dart';
 import 'package:chatify/features/personalization/screens/chats/view_wallpaper_screen.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_svg/svg.dart';
-import 'package:get/get_utils/src/extensions/context_extensions.dart';
+import 'package:getxify/getxify.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../../../generated/l10n/l10n.dart';
 import '../../../../routes/custom_page_route.dart';
@@ -277,3 +277,4 @@ class _WallpaperScreenState extends State<WallpaperScreen> {
     );
   }
 }
+

@@ -1,8 +1,8 @@
 import 'package:chatify/features/chat/widgets/dialogs/sticker_pack_info_bottom_sheet_dialog.dart';
 import 'package:chatify/features/chat/widgets/dialogs/tiles/sticker_action_tile.dart';
 import 'package:chatify/utils/constants/app_vectors.dart';
-import 'package:flutter/material.dart';
-import 'package:get/get_utils/src/extensions/context_extensions.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:getxify/getxify.dart';
 import '../../../../utils/constants/app_colors.dart';
 import '../../../utils/widgets/dividers/custom_divider.dart';
 import '../../../utils/widgets/scrolls/no_glow_scroll_behavior.dart';
@@ -127,3 +127,4 @@ class StickerInfoBottomSheet extends StatelessWidget {
     );
   }
 }
+

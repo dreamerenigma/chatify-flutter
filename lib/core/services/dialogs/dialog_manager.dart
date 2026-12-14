@@ -1,6 +1,6 @@
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
-import 'package:get/get.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:getxify/getxify.dart';
 import 'package:get_storage/get_storage.dart';
 import '../../../features/home/controllers/dialog_controller.dart';
 import '../../../features/home/widgets/checkboxes/custom_checkbox.dart';
@@ -58,3 +58,4 @@ class DialogManager {
     }
   }
 }
+

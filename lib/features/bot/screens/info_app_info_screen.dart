@@ -1,9 +1,9 @@
 import 'package:chatify/features/utils/widgets/dividers/custom_divider.dart';
 import 'package:chatify/utils/constants/app_sizes.dart';
 import 'package:flutter/gestures.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_svg/svg.dart';
-import 'package:get/get_utils/src/extensions/context_extensions.dart';
+import 'package:getxify/getxify.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../../../common/widgets/switches/custom_switch.dart';
 import '../../../generated/l10n/l10n.dart';
@@ -369,3 +369,4 @@ class _InfoAppInfoScreenState extends State<InfoAppInfoScreen> {
     );
   }
 }
+

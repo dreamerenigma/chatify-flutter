@@ -1,8 +1,8 @@
 import 'dart:developer';
 import 'package:cached_network_image/cached_network_image.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-import 'package:get/get.dart';
+import 'package:getxify/getxify.dart';
 import '../../../../api/apis.dart';
 import '../../../../core/enums/tooltip_position_type.dart';
 import '../../../../generated/l10n/l10n.dart';
@@ -292,3 +292,4 @@ class _StatusWidgetState extends State<StatusWidget> with SingleTickerProviderSt
     );
   }
 }
+

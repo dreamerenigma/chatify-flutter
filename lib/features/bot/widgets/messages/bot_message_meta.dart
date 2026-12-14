@@ -1,7 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-import 'package:get/get_utils/src/extensions/context_extensions.dart';
+import 'package:getxify/getxify.dart';
 
 import '../../../../core/enums/message_status_type.dart';
 import '../../../../utils/constants/app_colors.dart';
@@ -71,3 +71,4 @@ class BotMessageMeta extends StatelessWidget {
     );
   }
 }
+

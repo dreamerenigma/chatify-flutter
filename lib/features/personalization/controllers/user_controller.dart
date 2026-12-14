@@ -1,10 +1,10 @@
 import 'dart:developer';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:get/get.dart';
+import 'package:getxify/getxify.dart';
 import 'package:get_storage/get_storage.dart';
 import '../../chat/models/user_model.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../models/social_link_model.dart';
 
 class UserController extends GetxController {
@@ -152,22 +152,21 @@ class UserController extends GetxController {
   UserModel get currentUser => user.value;
 
   void clearUserImage() {
-    user.update((val) {
-      val?.image = '';
-    });
+    user.value = user.value.copyWith(image: '');
   }
 
-  void updateUserImage(String newImageUrl) {
+  Future<void> updateUserImage(String newImageUrl) async {
     if (newImageUrl.isNotEmpty) {
       final oldUser = user.value;
       final updatedUser = user.value.copyWith(image: newImageUrl);
 
       user.value = updatedUser;
 
-      _saveUserDataToFirestore(updatedUser, oldUser);
-      log("Image updated: $newImageUrl");
+      await _saveUserDataToFirestore(updatedUser, oldUser);
+
+      log('Image updated: $newImageUrl');
     } else {
-      log("Invalid image URL: $newImageUrl");
+      log('Invalid image URL: $newImageUrl');
     }
   }
 }

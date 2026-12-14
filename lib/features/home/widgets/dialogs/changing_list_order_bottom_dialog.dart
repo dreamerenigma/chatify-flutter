@@ -1,7 +1,7 @@
 import 'package:fluentui_system_icons/fluentui_system_icons.dart';
-import 'package:flutter/material.dart';
-import 'package:get/get_state_manager/src/rx_flutter/rx_obx_widget.dart';
-import 'package:get/get_utils/src/extensions/context_extensions.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:getxify/getxify.dart';
+import 'package:getxify/getxify.dart';
 import '../../../../utils/constants/app_colors.dart';
 import 'package:akar_icons_flutter/akar_icons_flutter.dart';
 import '../../../../utils/constants/app_sizes.dart';
@@ -180,3 +180,4 @@ class _ChangingListsContentState extends State<ChangingListsContent> {
     );
   }
 }
+

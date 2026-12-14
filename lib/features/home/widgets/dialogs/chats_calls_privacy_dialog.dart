@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
-import 'package:get/get_utils/src/extensions/context_extensions.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:getxify/getxify.dart';
 import '../../../../utils/constants/app_colors.dart';
 import 'contents/chats_calls_privacy_content.dart';
 
@@ -19,3 +19,4 @@ void showChatsCallsPrivacyDialog(BuildContext context, {required String headerTe
     }
   );
 }
+

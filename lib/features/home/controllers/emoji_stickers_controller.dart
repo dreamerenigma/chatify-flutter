@@ -1,12 +1,12 @@
-import 'package:get/get.dart';
+import 'package:getxify/getxify.dart';
 
 class EmojiStickersController extends GetxController {
-  var selectedIndex = 0.obs;
-  var panelSelectedIndex = 0.obs;
-  var recentEmojis = <String>[].obs;
-  var selectedCategory = <String>[].obs;
-  var selectedEmojiInRow = RxnString();
-  var selectedEmojiInCategory = RxnString();
+  final RxInt selectedIndex = 0.obs;
+  final RxInt panelSelectedIndex = 0.obs;
+  final RxList<String> recentEmojis = <String>[].obs;
+  final RxList<String> selectedCategory = <String>[].obs;
+  final RxnString selectedEmojiInRow = RxnString(null);
+  final RxnString selectedEmojiInCategory = RxnString(null);
 
   void addRecentEmoji(String emoji) {
     recentEmojis.remove(emoji);

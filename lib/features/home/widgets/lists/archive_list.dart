@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
-import 'package:get/get.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:getxify/getxify.dart';
 import '../../../../api/chat_api.dart';
 import '../../../../generated/l10n/l10n.dart';
 import '../../../chat/models/user_model.dart';
@@ -81,3 +81,4 @@ class _ArchiveListState extends State<ArchiveList> {
     );
   }
 }
+

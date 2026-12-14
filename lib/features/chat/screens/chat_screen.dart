@@ -4,10 +4,10 @@ import 'package:audioplayers/audioplayers.dart';
 import 'package:bootstrap_icons/bootstrap_icons.dart';
 import 'package:chatify/features/chat/models/user_model.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_svg/svg.dart';
-import 'package:get/get.dart';
+import 'package:getxify/getxify.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import '../../../api/apis.dart';
@@ -1330,3 +1330,4 @@ class _ChatScreenState extends State<ChatScreen> with SingleTickerProviderStateM
     );
   }
 }
+

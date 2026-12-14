@@ -6,9 +6,9 @@ import 'package:chatify/features/personalization/screens/privacy/privacy_groups_
 import 'package:chatify/features/personalization/screens/privacy/privacy_photo_profile_screen.dart';
 import 'package:chatify/features/personalization/screens/privacy/status_privacy_screen.dart';
 import 'package:flutter/gestures.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_svg/svg.dart';
-import 'package:get/get.dart';
+import 'package:getxify/getxify.dart';
 import 'package:get_storage/get_storage.dart';
 import '../../../../../generated/l10n/l10n.dart';
 import '../../../../../utils/constants/app_colors.dart';
@@ -517,3 +517,4 @@ class PrivacyScreenState extends State<PrivacyScreen> {
     );
   }
 }
+

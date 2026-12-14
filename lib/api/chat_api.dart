@@ -4,9 +4,9 @@ import 'dart:io';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_storage/firebase_storage.dart';
-import 'package:flutter/cupertino.dart';
-import 'package:get/get_core/src/get_main.dart';
-import 'package:get/get_instance/src/extension_instance.dart';
+import 'package:flutter/foundation.dart';
+import 'package:getxify/getxify.dart';
+import 'package:getxify/getxify.dart';
 import 'package:pdfx/pdfx.dart';
 import '../core/enums/call_status_type.dart';
 import '../core/enums/call_type.dart';
@@ -1213,3 +1213,4 @@ class ChatApi {
     await firestore.collection('Users').doc(chatUser.id).collection('my_users').doc(user.uid).set({'lastMessageTime': messageId}, SetOptions(merge: true));
   }
 }
+

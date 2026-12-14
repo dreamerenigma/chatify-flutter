@@ -1,7 +1,7 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:chatify/utils/constants/app_sizes.dart';
 import 'package:flutter_svg/svg.dart';
-import 'package:get/get_utils/src/extensions/context_extensions.dart';
+import 'package:getxify/getxify.dart';
 import '../../../../core/enums/call_status_type.dart';
 import '../../../../core/enums/call_type.dart';
 import '../../../../utils/constants/app_colors.dart';
@@ -86,3 +86,4 @@ class _CallMessageState extends State<CallMessage> {
     );
   }
 }
+

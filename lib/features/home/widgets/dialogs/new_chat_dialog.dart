@@ -3,9 +3,9 @@ import 'package:chatify/features/home/widgets/dialogs/widget/tiles/user_profile_
 import 'package:chatify/features/utils/widgets/scrolls/no_glow_scroll_behavior.dart';
 import 'package:chatify/utils/constants/app_sizes.dart';
 import 'package:chatify/utils/popups/custom_tooltip.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_svg/svg.dart';
-import 'package:get/get.dart';
+import 'package:getxify/getxify.dart';
 import '../../../../api/apis.dart';
 import '../../../../api/chat_api.dart';
 import '../../../../generated/l10n/l10n.dart';
@@ -722,3 +722,4 @@ void onKeyPressed(String key, TextEditingController chatsController, ValueNotifi
 void clearCountrySelection(ValueNotifier<Country?> selectedCountryNotifier) {
   selectedCountryNotifier.value = null;
 }
+

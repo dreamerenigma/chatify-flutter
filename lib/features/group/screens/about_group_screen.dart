@@ -3,9 +3,9 @@ import 'dart:io';
 import 'package:chatify/routes/custom_page_route.dart';
 import 'package:chatify/utils/constants/app_sizes.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_svg/svg.dart';
-import 'package:get/get.dart';
+import 'package:getxify/getxify.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:intl/intl.dart';
 import '../../../../generated/l10n/l10n.dart';
@@ -945,3 +945,4 @@ class AboutGroupScreenState extends State<AboutGroupScreen> {
     );
   }
 }
+

@@ -2,8 +2,8 @@ import 'dart:developer';
 import 'dart:io';
 import 'package:chatify/features/home/widgets/dialogs/confirmation_dialog.dart';
 import 'package:fluentui_system_icons/fluentui_system_icons.dart';
-import 'package:flutter/material.dart';
-import 'package:get/get.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:getxify/getxify.dart';
 import '../../../../api/support_api.dart';
 import '../../../../common/widgets/badges/creation_date_badge.dart';
 import '../../../../common/widgets/cards/encryption_notice_card.dart';
@@ -307,3 +307,4 @@ class _SupportChatWidgetState extends State<SupportChatWidget> {
     );
   }
 }
+

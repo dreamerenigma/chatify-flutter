@@ -1,9 +1,9 @@
 import 'dart:async';
 import 'dart:typed_data';
 import 'package:chatify/utils/constants/app_vectors.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_svg/svg.dart';
-import 'package:get/get.dart';
+import 'package:getxify/getxify.dart';
 import 'package:get_video_thumbnail/get_video_thumbnail.dart';
 import 'package:get_video_thumbnail/index.dart' show ImageFormat;
 import 'package:heroicons/heroicons.dart';
@@ -415,3 +415,4 @@ class _FullScreenVideoPlayerWidgetState extends State<FullScreenVideoPlayerWidge
     );
   }
 }
+

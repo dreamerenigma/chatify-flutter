@@ -1,8 +1,8 @@
 import 'dart:io';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/cupertino.dart';
-import 'package:flutter/material.dart';
-import 'package:get/get.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:getxify/getxify.dart';
 import '../../../../../utils/constants/app_colors.dart';
 import '../../../../api/chat_api.dart';
 import '../../../../utils/devices/device_utility.dart';
@@ -100,3 +100,4 @@ class ShareUserCardState extends State<ShareUserCard> {
     );
   }
 }
+

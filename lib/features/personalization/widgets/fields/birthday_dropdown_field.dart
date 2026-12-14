@@ -1,8 +1,8 @@
 import 'package:chatify/features/utils/widgets/scrolls/no_glow_scroll_behavior.dart';
 import 'package:chatify/utils/constants/app_colors.dart';
 import 'package:chatify/utils/constants/app_sizes.dart';
-import 'package:flutter/material.dart';
-import 'package:get/get.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:getxify/getxify.dart';
 import '../dialogs/light_dialog.dart';
 
 class BirthdayDropdownField<T> extends StatefulWidget {
@@ -182,3 +182,4 @@ class _BirthdayDropdownFieldState<T> extends State<BirthdayDropdownField<T>> {
     );
   }
 }
+

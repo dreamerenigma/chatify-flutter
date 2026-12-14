@@ -1,11 +1,11 @@
 import 'dart:developer';
 import 'dart:io';
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/foundation.dart';
-import 'package:get/get.dart';
+import 'package:getxify/getxify.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:http/http.dart' as http;
+import 'package:material_ui/material_ui.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:receive_sharing_intent/receive_sharing_intent.dart';
 import 'package:share_plus/share_plus.dart';
@@ -94,7 +94,7 @@ class PhotoCommunityController extends GetxController {
   }
 
   void shareImage(BuildContext context) async {
-    if (image.isEmpty) return;
+    if (image.value.isEmpty) return;
 
     final uri = Uri.parse(image.value);
     final response = await http.get(uri);
@@ -137,3 +137,4 @@ class PhotoCommunityController extends GetxController {
     }
   }
 }
+

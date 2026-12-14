@@ -4,9 +4,9 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:chatify/features/personalization/widgets/dialogs/light_dialog.dart';
 import 'package:chatify/utils/constants/app_vectors.dart';
 import 'package:flutter/gestures.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_svg/svg.dart';
-import 'package:get/get.dart';
+import 'package:getxify/getxify.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shimmer/shimmer.dart';
 import '../../../../api/apis.dart';
@@ -462,3 +462,4 @@ class CommunityAppBarState extends State<CommunityAppBar> with SingleTickerProvi
     );
   }
 }
+

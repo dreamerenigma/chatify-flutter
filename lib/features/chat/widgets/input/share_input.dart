@@ -4,8 +4,8 @@ import 'package:audioplayers/audioplayers.dart';
 import 'package:chatify/features/chat/models/message_model.dart';
 import 'package:emoji_picker_flutter/emoji_picker_flutter.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
-import 'package:get/get_utils/src/extensions/context_extensions.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:getxify/getxify.dart';
 import '../../../../../api/apis.dart';
 import '../../../../../generated/l10n/l10n.dart';
 import '../../../../../utils/constants/app_colors.dart';
@@ -211,3 +211,4 @@ class ShareInputState extends State<ShareInput> {
     );
   }
 }
+

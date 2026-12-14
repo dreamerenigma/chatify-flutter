@@ -1,6 +1,6 @@
 import 'package:flutter/gestures.dart';
-import 'package:flutter/material.dart';
-import 'package:get/get.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:getxify/getxify.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../../features/chat/models/mention_data_model.dart';
 import '../constants/app_colors.dart';
@@ -103,3 +103,4 @@ List<InlineSpan> _parseLinks(String text, BuildContext context) {
 
   return spans;
 }
+

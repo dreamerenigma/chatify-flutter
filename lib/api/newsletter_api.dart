@@ -6,7 +6,7 @@ import 'package:firebase_storage/firebase_storage.dart';
 import '../features/chat/models/mention_data_model.dart';
 import '../features/newsletter/models/newsletter_model.dart';
 import '../utils/popups/dialogs.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class NewsletterApi {
   /// -- Authentication.

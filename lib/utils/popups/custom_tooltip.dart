@@ -1,8 +1,8 @@
 import 'dart:async';
 import 'dart:ui';
 import 'package:chatify/utils/constants/app_sizes.dart';
-import 'package:flutter/material.dart';
-import 'package:get/get.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:getxify/getxify.dart';
 import '../../core/enums/tooltip_position_type.dart';
 import '../constants/app_colors.dart';
 
@@ -257,3 +257,4 @@ class _CustomTooltipState extends State<CustomTooltip> with TickerProviderStateM
 
   bool get _isHolding => false;
 }
+

@@ -2,9 +2,9 @@ import 'package:chatify/common/widgets/switches/custom_switch.dart';
 import 'package:chatify/features/utils/widgets/dividers/custom_divider.dart';
 import 'package:chatify/features/utils/widgets/scrolls/no_glow_scroll_behavior.dart';
 import 'package:chatify/utils/constants/app_vectors.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-import 'package:get/get_utils/src/extensions/context_extensions.dart';
+import 'package:getxify/getxify.dart';
 import 'package:intl/intl.dart';
 import 'package:unicons/unicons.dart';
 import '../../../generated/l10n/l10n.dart';
@@ -397,3 +397,4 @@ class _ScheduleCallScreenState extends State<ScheduleCallScreen> {
     );
   }
 }
+

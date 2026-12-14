@@ -1,7 +1,7 @@
 import 'package:chatify/features/bot/widgets/bars/bot_app_bar.dart';
 import 'package:chatify/features/utils/widgets/scrolls/no_glow_scroll_behavior.dart';
-import 'package:flutter/material.dart';
-import 'package:get/get_utils/src/extensions/context_extensions.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:getxify/getxify.dart';
 import 'package:provider/provider.dart';
 import '../../../api/apis.dart';
 import '../../../api/support_api.dart';
@@ -161,3 +161,4 @@ class _SupportChatScreenState extends State<SupportChatScreen> {
     );
   }
 }
+

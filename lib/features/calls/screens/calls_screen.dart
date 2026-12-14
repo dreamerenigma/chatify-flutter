@@ -7,9 +7,9 @@ import 'package:chatify/features/calls/screens/select_contact_screen.dart';
 import 'package:chatify/features/calls/widgets/dialog/clear_calls_dialog.dart';
 import 'package:chatify/features/community/screens/communities_screen.dart';
 import 'package:chatify/features/utils/widgets/scrolls/no_glow_scroll_behavior.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_svg/svg.dart';
-import 'package:get/get.dart';
+import 'package:getxify/getxify.dart';
 import '../../../api/apis.dart';
 import '../../../api/chat_api.dart';
 import '../../../generated/l10n/l10n.dart';
@@ -515,3 +515,4 @@ class CallsScreenState extends State<CallsScreen> {
     );
   }
 }
+

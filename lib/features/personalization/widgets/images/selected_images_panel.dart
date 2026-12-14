@@ -2,8 +2,8 @@ import 'dart:developer';
 import 'dart:io';
 import 'package:dotted_border/dotted_border.dart' show DottedBorder, RectDottedBorderOptions;
 import 'package:file_picker/file_picker.dart';
-import 'package:flutter/material.dart';
-import 'package:get/get.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:getxify/getxify.dart';
 import 'package:photo_manager/photo_manager.dart';
 import '../../../../generated/l10n/l10n.dart';
 import '../../../../utils/constants/app_colors.dart';
@@ -204,3 +204,4 @@ class _SelectedImagesPanelState extends State<SelectedImagesPanel> {
     );
   }
 }
+

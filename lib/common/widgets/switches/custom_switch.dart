@@ -1,6 +1,6 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_svg/svg.dart';
-import 'package:get/get.dart';
+import 'package:getxify/getxify.dart';
 import '../../../features/personalization/widgets/dialogs/light_dialog.dart';
 import '../../../utils/constants/app_colors.dart';
 import '../../../utils/constants/app_vectors.dart';
@@ -123,3 +123,4 @@ class CustomSwitchState extends State<CustomSwitch> {
     );
   }
 }
+

@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
-import 'package:get/get.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:getxify/getxify.dart';
 import '../../../../features/utils/widgets/icons/custom_icon.dart';
 import '../../../../utils/constants/app_colors.dart';
 
@@ -94,3 +94,4 @@ class SettingsMenuTile extends StatelessWidget {
     );
   }
 }
+

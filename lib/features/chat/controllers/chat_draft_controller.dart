@@ -1,4 +1,4 @@
-import 'package:get/get.dart';
+import 'package:getxify/getxify.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../../utils/constants/app_keys.dart';
 
@@ -51,3 +51,4 @@ class ChatDraftController extends GetxController {
     await prefs.remove('${AppKeys.prefix}$chatId');
   }
 }
+

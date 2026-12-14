@@ -1,9 +1,9 @@
 import 'dart:developer';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:chatify/features/utils/widgets/scrolls/no_glow_scroll_behavior.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_svg/svg.dart';
-import 'package:get/get_utils/src/extensions/context_extensions.dart';
+import 'package:getxify/getxify.dart';
 import '../../../../api/apis.dart';
 import '../../../../core/enums/payment_sheet_step_type.dart';
 import '../../../../data/bank_data.dart';
@@ -621,3 +621,4 @@ class _PaymentBottomSheetState extends State<PaymentBottomSheet> {
     );
   }
 }
+

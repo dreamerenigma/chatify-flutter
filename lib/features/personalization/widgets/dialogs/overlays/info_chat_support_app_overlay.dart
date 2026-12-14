@@ -1,7 +1,7 @@
 import 'package:chatify/utils/constants/app_vectors.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_svg/svg.dart';
-import 'package:get/get.dart';
+import 'package:getxify/getxify.dart';
 import '../../../../../common/widgets/buttons/custom_bottom_buttons.dart';
 import '../../../../../generated/l10n/l10n.dart';
 import '../../../../../utils/constants/app_colors.dart';
@@ -117,12 +117,15 @@ Widget _buildInfoRow(BuildContext context, String icon, String title, String sub
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text(title, style: TextStyle(fontSize: ChatifySizes.fontSizeSm, fontWeight: FontWeight.w500, color: Get.isDarkMode ? ChatifyColors.white : ChatifyColors.black)),
+            Text(
+              title,
+              style: TextStyle(fontSize: ChatifySizes.fontSizeSm, fontWeight: FontWeight.w500, color: Theme.of(context).brightness == Brightness.dark ? ChatifyColors.white : ChatifyColors.black),
+            ),
             SizedBox(height: 4),
             insertAiIcon
               ? RichText(
                   text: TextSpan(
-                    style: TextStyle(fontSize: ChatifySizes.fontSizeSm, fontWeight: FontWeight.w300, color: Get.isDarkMode ? ChatifyColors.lightGrey : ChatifyColors.darkGrey),
+                    style: TextStyle(fontSize: ChatifySizes.fontSizeSm, fontWeight: FontWeight.w300, color: Theme.of(context).brightness == Brightness.dark ? ChatifyColors.lightGrey : ChatifyColors.darkGrey),
                     children: [
                       TextSpan(text: S.of(context).aiGeneratedMessagesMarkedSymbol),
                       WidgetSpan(alignment: PlaceholderAlignment.middle, child: SvgPicture.asset(ChatifyVectors.ai, width: 16, height: 16, colorFilter: ColorFilter.mode(context.isDarkMode ? ChatifyColors.white : ChatifyColors.black, BlendMode.srcIn))),
@@ -130,10 +133,11 @@ Widget _buildInfoRow(BuildContext context, String icon, String title, String sub
                     ],
                   ),
                 )
-              : Text(subtitle, style: TextStyle(fontSize: ChatifySizes.fontSizeSm, fontWeight: FontWeight.w300, color: Get.isDarkMode ? ChatifyColors.lightGrey : ChatifyColors.darkGrey),),
+              : Text(subtitle, style: TextStyle(fontSize: ChatifySizes.fontSizeSm, fontWeight: FontWeight.w300, color: Theme.of(context).brightness == Brightness.dark ? ChatifyColors.lightGrey : ChatifyColors.darkGrey)),
           ],
         ),
       ),
     ],
   );
 }
+

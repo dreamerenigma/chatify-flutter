@@ -1,6 +1,6 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_svg/svg.dart';
-import 'package:get/get_utils/src/extensions/context_extensions.dart';
+import 'package:getxify/getxify.dart';
 import '../../../../utils/constants/app_colors.dart';
 import '../../../../utils/constants/app_vectors.dart';
 import '../../../calls/widgets/popups/items/app_popup_menu_item.dart';
@@ -76,3 +76,4 @@ void showVideoCallPopupMenu(BuildContext context, {void Function(int)? onPopupIt
     onPopupItemSelected?.call(value);
   });
 }
+

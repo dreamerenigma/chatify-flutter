@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../../../chat/models/user_model.dart';
 import '../../models/blocked_user_model.dart';
 import '../cards/blocked_user_card.dart';

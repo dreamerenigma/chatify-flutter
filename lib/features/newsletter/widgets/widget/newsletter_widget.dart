@@ -2,8 +2,8 @@ import 'dart:developer';
 import 'dart:io';
 import 'package:chatify/features/newsletter/models/newsletter_model.dart';
 import 'package:fluentui_system_icons/fluentui_system_icons.dart';
-import 'package:flutter/material.dart';
-import 'package:get/get.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:getxify/getxify.dart';
 import '../../../../api/apis.dart';
 import '../../../../api/newsletter_api.dart';
 import '../../../../generated/l10n/l10n.dart';
@@ -183,3 +183,4 @@ class _NewsletterWidgetState extends State<NewsletterWidget> {
     );
   }
 }
+

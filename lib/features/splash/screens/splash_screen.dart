@@ -1,10 +1,10 @@
 import 'dart:async';
 import 'dart:io' show Platform;
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_svg/svg.dart';
-import 'package:get/get.dart';
+import 'package:getxify/getxify.dart';
 import 'package:receive_sharing_intent/receive_sharing_intent.dart';
 import '../../../../utils/constants/app_images.dart';
 import '../../../generated/l10n/l10n.dart';

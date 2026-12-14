@@ -1,6 +1,6 @@
 import 'package:chatify/features/community/screens/new_community_screen.dart';
 import 'package:chatify/features/personalization/widgets/dialogs/light_dialog.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_svg/svg.dart';
 import '../../../generated/l10n/l10n.dart';

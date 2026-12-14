@@ -1,7 +1,7 @@
 import 'package:chatify/features/personalization/screens/images/select_images_screen.dart';
 import 'package:chatify/features/utils/widgets/scrolls/no_glow_scroll_behavior.dart';
-import 'package:flutter/material.dart';
-import 'package:get/get.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:getxify/getxify.dart';
 import 'package:photo_manager/photo_manager.dart';
 import 'dart:typed_data';
 import '../../../../utils/constants/app_colors.dart';
@@ -149,3 +149,4 @@ class SupportImageSelectorState extends State<SupportImageSelector> {
     );
   }
 }
+

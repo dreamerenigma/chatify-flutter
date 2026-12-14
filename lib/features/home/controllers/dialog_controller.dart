@@ -1,5 +1,5 @@
 import 'package:camera/camera.dart';
-import 'package:get/get.dart';
+import 'package:getxify/getxify.dart';
 
 class DialogController extends GetxController {
   var isWindowsDialogOpen = false.obs;
@@ -31,3 +31,4 @@ class DialogController extends GetxController {
     selectedOptions[0] = selected;
   }
 }
+

@@ -1,8 +1,8 @@
 import 'package:camera/camera.dart';
 import 'package:chatify/utils/constants/app_sizes.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_svg/svg.dart';
-import 'package:get/get.dart';
+import 'package:getxify/getxify.dart';
 import 'package:heroicons/heroicons.dart';
 import '../../../../core/services/camera/camera_service.dart';
 import '../../../../generated/l10n/l10n.dart';
@@ -185,3 +185,4 @@ void showTakePhotoDialog(BuildContext context, UserModel user) async {
     );
   }
 }
+

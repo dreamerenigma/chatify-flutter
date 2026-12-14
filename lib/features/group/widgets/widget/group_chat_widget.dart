@@ -4,9 +4,9 @@ import 'dart:math' as math;
 import 'package:chatify/utils/constants/app_sizes.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:fluentui_system_icons/fluentui_system_icons.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_svg/svg.dart';
-import 'package:get/get.dart';
+import 'package:getxify/getxify.dart';
 import '../../../../api/apis.dart';
 import '../../../../api/group_api.dart';
 import '../../../../core/enums/message_type.dart';
@@ -356,3 +356,4 @@ class _GroupChatWidgetState extends State<GroupChatWidget> {
     );
   }
 }
+

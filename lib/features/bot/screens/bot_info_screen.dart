@@ -1,9 +1,9 @@
 import 'package:bootstrap_icons/bootstrap_icons.dart';
 import 'package:flutter/gestures.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_svg/svg.dart';
-import 'package:get/get_utils/src/extensions/context_extensions.dart';
+import 'package:getxify/getxify.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../../../api/apis.dart';
 import '../../../core/enums/snack_bar_position_type.dart';
@@ -324,3 +324,4 @@ class _BotInfoScreenState extends State<BotInfoScreen> {
     );
   }
 }
+

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:video_player/video_player.dart';
 import '../../../../core/services/media/yandex/yandex_disk_api.dart';
 import '../../../../utils/constants/app_colors.dart';

@@ -1,5 +1,5 @@
 import 'package:chatify/features/utils/widgets/scrolls/no_glow_scroll_behavior.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../../../../api/apis.dart';
 import '../../../../api/community_api.dart';
 import '../../../../core/enums/tooltip_position_type.dart';

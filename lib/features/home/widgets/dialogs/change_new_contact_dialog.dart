@@ -3,9 +3,9 @@ import 'package:chatify/common/widgets/bars/scrollbar/custom_scrollbar.dart';
 import 'package:chatify/common/widgets/buttons/custom_bottom_buttons.dart';
 import 'package:chatify/common/widgets/switches/custom_switch.dart';
 import 'package:fluentui_system_icons/fluentui_system_icons.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_svg/svg.dart';
-import 'package:get/get.dart';
+import 'package:getxify/getxify.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:shimmer/shimmer.dart';
 import '../../../../common/entities/base_chat_entity.dart';
@@ -267,3 +267,4 @@ Future<void> showChangeNewContactDialog(
   overlay.insert(overlayEntry);
   animationController.forward();
 }
+

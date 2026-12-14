@@ -3,9 +3,9 @@ import 'package:chatify/features/home/widgets/dialogs/options/help_option_widget
 import 'package:chatify/utils/constants/app_vectors.dart';
 import 'package:fluentui_system_icons/fluentui_system_icons.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_svg/svg.dart';
-import 'package:get/get.dart';
+import 'package:getxify/getxify.dart';
 import 'package:iconsax_plus/iconsax_plus.dart';
 import '../../../../api/apis.dart';
 import '../../../../generated/l10n/l10n.dart';
@@ -245,3 +245,4 @@ Widget _buildOption(BuildContext context, int index, ValueNotifier<int> selected
     ),
   );
 }
+

@@ -2,8 +2,8 @@ import 'dart:async';
 import 'dart:developer';
 import 'dart:io';
 import 'package:audio_waveforms/audio_waveforms.dart';
-import 'package:flutter/material.dart';
-import 'package:get/get_utils/src/extensions/context_extensions.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:getxify/getxify.dart';
 import 'package:just_audio/just_audio.dart';
 import '../../../../core/services/voice/voice_recorder_service.dart';
 import '../../../../domain/targets/chat_target.dart';
@@ -525,3 +525,4 @@ class _VoiceRecordBottomSheetContentState extends State<VoiceRecordBottomSheetCo
     );
   }
 }
+

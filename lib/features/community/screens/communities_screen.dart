@@ -1,11 +1,11 @@
 import 'package:chatify/routes/custom_page_route.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:chatify/features/community/widgets/community_widget.dart';
 import 'package:chatify/features/community/models/community_model.dart';
 import 'package:chatify/features/community/widgets/lists/community_list.dart';
 import 'package:chatify/features/community/widgets/cards/new_community_card.dart';
 import 'package:chatify/utils/constants/app_images.dart';
-import 'package:get/get.dart';
+import 'package:getxify/getxify.dart';
 import '../../../api/community_api.dart';
 import '../../../generated/l10n/l10n.dart';
 import '../../../utils/constants/app_colors.dart';
@@ -239,3 +239,4 @@ class CommunitiesScreenState extends State<CommunitiesScreen> {
     );
   }
 }
+

@@ -1,12 +1,12 @@
 import 'dart:developer';
 import 'dart:io';
 import 'package:firebase_storage/firebase_storage.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_svg/svg.dart';
-import 'package:get/get_core/src/get_main.dart';
-import 'package:get/get_instance/src/extension_instance.dart';
+import 'package:getxify/getxify.dart';
+import 'package:getxify/getxify.dart';
 import '../core/enums/snack_bar_position_type.dart';
 import '../core/services/media/media_service.dart';
 import '../features/community/models/community_model.dart';
@@ -163,3 +163,4 @@ class CommunityApi {
     }
   }
 }
+

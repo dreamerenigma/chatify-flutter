@@ -1,9 +1,9 @@
 import 'package:chatify/features/utils/widgets/scrolls/no_glow_scroll_behavior.dart';
 import 'package:chatify/utils/constants/app_vectors.dart';
 import 'package:flutter/gestures.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-import 'package:get/get_utils/src/extensions/context_extensions.dart';
+import 'package:getxify/getxify.dart';
 import 'package:get_storage/get_storage.dart';
 import '../../../../common/widgets/switches/custom_switch.dart';
 import '../../../../utils/constants/app_colors.dart';
@@ -193,3 +193,4 @@ class _PrivacyProtectionScreenState extends State<PrivacyProtectionScreen> {
     );
   }
 }
+

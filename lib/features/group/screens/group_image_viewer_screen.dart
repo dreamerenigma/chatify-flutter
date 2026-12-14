@@ -1,10 +1,10 @@
 import 'dart:developer';
 import 'package:bootstrap_icons/bootstrap_icons.dart';
 import 'package:cached_network_image/cached_network_image.dart';
-import 'package:flutter/material.dart';
-import 'package:get/get_core/src/get_main.dart';
-import 'package:get/get_instance/src/extension_instance.dart';
-import 'package:get/get_navigation/src/extension_navigation.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:getxify/getxify.dart';
+import 'package:getxify/getxify.dart';
+import 'package:getxify/getxify.dart';
 import '../../../api/group_api.dart';
 import '../../../core/enums/snack_bar_position_type.dart';
 import '../../../generated/l10n/l10n.dart';
@@ -154,3 +154,4 @@ class _GroupImageViewerScreenState extends State<GroupImageViewerScreen> {
     );
   }
 }
+

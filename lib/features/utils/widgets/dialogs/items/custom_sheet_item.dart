@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../../../../../core/enums/custom_sheet_item_type.dart';
 
 class CustomBottomSheetItem {

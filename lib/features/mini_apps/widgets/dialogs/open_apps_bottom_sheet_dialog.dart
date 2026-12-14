@@ -1,11 +1,11 @@
 import 'package:chatify/features/utils/widgets/scrolls/no_glow_scroll_behavior.dart';
 import 'package:chatify/utils/constants/app_colors.dart';
 import 'package:chatify/utils/constants/app_sizes.dart';
-import 'package:flutter/material.dart';
-import 'package:get/get_core/src/get_main.dart';
-import 'package:get/get_instance/src/extension_instance.dart';
-import 'package:get/get_state_manager/src/rx_flutter/rx_obx_widget.dart';
-import 'package:get/get_utils/src/extensions/context_extensions.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:getxify/getxify.dart';
+import 'package:getxify/getxify.dart';
+import 'package:getxify/getxify.dart';
+import 'package:getxify/getxify.dart';
 import '../../../../domain/targets/chat_target.dart';
 import '../../../personalization/widgets/dialogs/light_dialog.dart';
 import '../../../utils/widgets/dividers/custom_divider.dart';
@@ -410,3 +410,4 @@ class _OpenAppsBottomSheetDialogState extends State<OpenAppsBottomSheetDialog> {
     );
   }
 }
+

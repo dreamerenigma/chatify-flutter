@@ -1,7 +1,7 @@
 import 'dart:developer';
 import 'package:bootstrap_icons/bootstrap_icons.dart';
 import 'package:flutter/gestures.dart';
-import 'package:get/get_rx/get_rx.dart';
+import 'package:getxify/getxify.dart';
 import '../../../../api/apis.dart';
 import '../../../../core/enums/snack_bar_position_type.dart';
 import '../../../../generated/l10n/l10n.dart';
@@ -9,7 +9,7 @@ import '../../../../utils/constants/app_colors.dart';
 import '../../../../utils/constants/app_sizes.dart';
 import '../../../../utils/popups/dialogs.dart';
 import '../../../chat/models/user_model.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../../../home/widgets/checkboxes/custom_checkbox.dart';
 import 'light_dialog.dart';
 
@@ -155,3 +155,4 @@ void showBlockUserDialog(BuildContext parentContext, UserModel user, {VoidCallba
     },
   );
 }
+

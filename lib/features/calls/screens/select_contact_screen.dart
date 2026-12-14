@@ -4,10 +4,10 @@ import 'package:chatify/features/calls/screens/video/outgoing_video_call_screen.
 import 'package:chatify/features/personalization/screens/qr_code/qr_code_screen.dart';
 import 'package:chatify/features/utils/widgets/scrolls/no_glow_scroll_behavior.dart';
 import 'package:flutter/cupertino.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_contacts/flutter_contacts.dart';
 import 'package:flutter_svg/svg.dart';
-import 'package:get/get.dart';
+import 'package:getxify/getxify.dart';
 import 'package:shimmer/shimmer.dart';
 import 'package:unicons/unicons.dart';
 import '../../../../../api/apis.dart';
@@ -486,3 +486,4 @@ class SelectContactScreenState extends State<SelectContactScreen> {
     );
   }
 }
+

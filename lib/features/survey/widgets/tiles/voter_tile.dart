@@ -1,7 +1,7 @@
 import 'dart:developer';
 import 'package:chatify/utils/constants/app_vectors.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import '../../../../api/apis.dart';
 import '../../../../utils/constants/app_colors.dart';

@@ -1,7 +1,7 @@
 import 'package:chatify/features/utils/widgets/scrolls/no_glow_scroll_behavior.dart';
 import 'package:flutter/gestures.dart';
-import 'package:flutter/material.dart';
-import 'package:get/get_utils/src/extensions/context_extensions.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:getxify/getxify.dart';
 import '../../../../api/apis.dart';
 import '../../../../api/group_api.dart';
 import '../../../../generated/l10n/l10n.dart';
@@ -352,3 +352,4 @@ class _GroupChatMessageListState extends State<GroupChatMessageList> {
     );
   }
 }
+

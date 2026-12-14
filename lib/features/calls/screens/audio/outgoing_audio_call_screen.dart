@@ -3,9 +3,9 @@ import 'dart:developer';
 import 'package:audioplayers/audioplayers.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:chatify/features/calls/screens/video/outgoing_video_call_screen.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-import 'package:get/get.dart';
+import 'package:getxify/getxify.dart';
 import '../../../../api/apis.dart';
 import '../../../../config/config.dart';
 import '../../../../core/enums/call_state_type.dart';
@@ -579,3 +579,4 @@ class OutgoingAudioCallScreenState extends State<OutgoingAudioCallScreen> {
     );
   }
 }
+

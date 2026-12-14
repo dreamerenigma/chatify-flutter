@@ -1,7 +1,7 @@
 import 'package:chatify/features/personalization/screens/privacy/blocked_users_screen.dart';
 import 'package:flutter/gestures.dart';
-import 'package:flutter/material.dart';
-import 'package:get/get_utils/src/extensions/context_extensions.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:getxify/getxify.dart';
 import 'package:get_storage/get_storage.dart';
 import '../../../common/widgets/switches/custom_switch.dart';
 import '../../../generated/l10n/l10n.dart';
@@ -138,3 +138,4 @@ class _ContactsScreenState extends State<ContactsScreen> {
     );
   }
 }
+

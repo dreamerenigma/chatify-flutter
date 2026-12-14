@@ -1,8 +1,8 @@
 import 'package:chatify/features/calls/screens/audio/outgoing_audio_call_screen.dart';
 import 'package:chatify/features/utils/widgets/dividers/custom_divider.dart';
 import 'package:chatify/utils/constants/app_sizes.dart';
-import 'package:flutter/material.dart';
-import 'package:get/get_utils/src/extensions/context_extensions.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:getxify/getxify.dart';
 import '../../../../api/apis.dart';
 import '../../../../core/enums/call_type.dart';
 import '../../../../routes/custom_page_route.dart';
@@ -70,3 +70,4 @@ void showCallModalBottomSheet(BuildContext context, MessageModel message) async 
     },
   );
 }
+

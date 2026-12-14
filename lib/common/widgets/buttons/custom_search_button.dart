@@ -1,7 +1,7 @@
 import 'package:chatify/utils/constants/app_vectors.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_svg/svg.dart';
-import 'package:get/get.dart';
+import 'package:getxify/getxify.dart';
 import '../../../core/enums/tooltip_position_type.dart';
 import '../../../utils/constants/app_colors.dart';
 import '../../../utils/popups/custom_tooltip.dart';
@@ -55,3 +55,4 @@ class CustomSearchButton extends StatelessWidget {
     );
   }
 }
+

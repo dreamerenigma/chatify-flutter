@@ -1,10 +1,10 @@
 import 'package:chatify/features/newsletter/models/newsletter_model.dart';
 import 'package:chatify/features/newsletter/widgets/dialogs/newsletter_dialog.dart';
 import 'package:chatify/utils/constants/app_vectors.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-import 'package:get/get.dart';
+import 'package:getxify/getxify.dart';
 import 'package:intl/intl.dart';
 import '../../../../../utils/constants/app_colors.dart';
 import '../../../../../utils/constants/app_sizes.dart';
@@ -253,3 +253,4 @@ class _NewsletterCardState extends State<NewsletterCard> {
     );
   }
 }
+

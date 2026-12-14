@@ -1,7 +1,7 @@
 import 'dart:convert';
 import 'package:chatify/utils/constants/app_colors.dart';
-import 'package:flutter/material.dart';
-import 'package:get/get.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:getxify/getxify.dart';
 import 'package:http/http.dart' as http;
 import '../../../utils/constants/app_links.dart';
 import '../../../utils/constants/app_sizes.dart';
@@ -185,3 +185,4 @@ class _StickersScreenState extends State<StickersScreen> {
     );
   }
 }
+

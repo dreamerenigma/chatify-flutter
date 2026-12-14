@@ -4,9 +4,9 @@ import 'package:chatify/features/chat/models/user_model.dart';
 import 'package:chatify/routes/custom_page_route.dart';
 import 'package:chatify/utils/constants/app_sizes.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_svg/svg.dart';
-import 'package:get/get.dart';
+import 'package:getxify/getxify.dart';
 import 'package:heroicons/heroicons.dart';
 import '../../../../../api/apis.dart';
 import '../../../../../generated/l10n/l10n.dart';
@@ -635,3 +635,4 @@ class ChatUserCardState extends State<ChatUserCard> {
     );
   }
 }
+

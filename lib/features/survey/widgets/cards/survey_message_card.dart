@@ -5,7 +5,7 @@ import 'package:chatify/features/utils/widgets/dividers/custom_divider.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-import 'package:get/get_utils/src/extensions/context_extensions.dart';
+import 'package:getxify/getxify.dart';
 import '../../../../api/apis.dart';
 import '../../../../api/chat_api.dart';
 import '../../../../routes/custom_page_route.dart';
@@ -18,7 +18,7 @@ import '../../../chat/widgets/messages/message_meta.dart';
 import '../../../chat/widgets/painters/triangle_painter.dart';
 import '../../../personalization/widgets/dialogs/light_dialog.dart';
 import '../../models/survey_model.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../../screens/data_survey_screen.dart';
 
 class SurveyMessageCard extends StatefulWidget {
@@ -430,3 +430,4 @@ class _SurveyMessageCardState extends State<SurveyMessageCard> {
     );
   }
 }
+

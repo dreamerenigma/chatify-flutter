@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'dart:math';
-import 'package:flutter/material.dart';
-import 'package:get/get.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:getxify/getxify.dart';
 import '../../features/home/controllers/dialog_controller.dart';
 import '../constants/app_colors.dart';
 
@@ -118,3 +118,4 @@ class ProgressOverlay {
     _overlayEntry.remove();
   }
 }
+

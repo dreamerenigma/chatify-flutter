@@ -1,6 +1,6 @@
 import 'package:cached_network_image/cached_network_image.dart';
-import 'package:flutter/material.dart';
-import 'package:get/get.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:getxify/getxify.dart';
 import '../../../../../utils/constants/app_sizes.dart';
 import '../../../api/group_api.dart';
 import '../../../generated/l10n/l10n.dart';
@@ -123,3 +123,4 @@ class PhotoNewsletterScreenState extends State<PhotoNewsletterScreen> {
     );
   }
 }
+

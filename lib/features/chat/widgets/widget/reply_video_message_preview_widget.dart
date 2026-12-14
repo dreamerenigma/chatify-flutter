@@ -1,7 +1,7 @@
 import 'dart:developer';
 import 'dart:ui';
-import 'package:flutter/material.dart';
-import 'package:get/get_utils/src/extensions/context_extensions.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:getxify/getxify.dart';
 import 'package:video_player/video_player.dart';
 import '../../../../api/apis.dart';
 import '../../../../utils/constants/app_colors.dart';

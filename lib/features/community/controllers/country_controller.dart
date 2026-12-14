@@ -1,4 +1,4 @@
-import 'package:get/get.dart';
+import 'package:getxify/getxify.dart';
 import '../../authentication/models/country.dart';
 
 class CountryController extends GetxController {
@@ -18,3 +18,4 @@ class CountryController extends GetxController {
     }
   }
 }
+

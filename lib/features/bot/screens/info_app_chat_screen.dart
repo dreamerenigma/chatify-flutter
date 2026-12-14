@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
-import 'package:get/get_utils/src/extensions/context_extensions.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:getxify/getxify.dart';
 import 'package:provider/provider.dart';
 import '../../../api/apis.dart';
 import '../../../provider/wallpaper_provider.dart';
@@ -111,3 +111,4 @@ class InfoAppChatScreen extends StatelessWidget {
     );
   }
 }
+

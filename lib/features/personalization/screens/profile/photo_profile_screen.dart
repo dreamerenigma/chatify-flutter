@@ -1,8 +1,8 @@
 import 'package:bootstrap_icons/bootstrap_icons.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:chatify/utils/popups/dialogs.dart';
-import 'package:flutter/material.dart';
-import 'package:get/get.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:getxify/getxify.dart';
 import 'dart:developer';
 import '../../../../../api/apis.dart';
 import '../../../../../generated/l10n/l10n.dart';
@@ -269,3 +269,4 @@ class PhotoProfileScreenState extends State<PhotoProfileScreen> {
     );
   }
 }
+

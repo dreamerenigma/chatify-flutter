@@ -1,5 +1,5 @@
 import 'package:chatify/features/newsletter/models/newsletter_model.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../../../newsletter/widgets/cards/newsletter_card.dart';
 
 class NewsletterList extends StatelessWidget {

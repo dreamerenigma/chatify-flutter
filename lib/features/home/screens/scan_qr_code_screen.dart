@@ -1,7 +1,7 @@
 import 'dart:developer';
 import 'package:chatify/features/utils/widgets/dividers/custom_divider.dart';
-import 'package:flutter/material.dart';
-import 'package:get/get_utils/src/extensions/context_extensions.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:getxify/getxify.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 import '../../../utils/constants/app_colors.dart';
 import '../../../utils/constants/app_sizes.dart';
@@ -126,3 +126,4 @@ class _ScanQrCodeScreenState extends State<ScanQrCodeScreen> {
     );
   }
 }
+

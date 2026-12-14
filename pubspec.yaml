@@ -93,6 +93,7 @@ dependencies:
   flutter_callkit_incoming: ^3.1.6
   audio_waveforms: ^2.0.2
   webview_flutter: ^4.14.1
+  material_ui: ^1.13.0
 
   # Icons
   akar_icons_flutter: ^1.1.21
@@ -112,6 +113,7 @@ dependencies:
 
   # State Management
   get: ^4.7.3
+  getxify: ^5.3.0
   get_storage: ^2.1.1
 
   # Firebase

@@ -9,9 +9,9 @@ import 'package:chatify/features/utils/widgets/scrolls/no_glow_scroll_behavior.d
 import 'package:chatify/utils/constants/app_vectors.dart';
 import 'package:emoji_picker_flutter/emoji_picker_flutter.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-import 'package:get/get.dart';
+import 'package:getxify/getxify.dart';
 import 'package:http/http.dart' as http;
 import '../../../../../api/apis.dart';
 import '../../../../../generated/l10n/l10n.dart';
@@ -533,7 +533,7 @@ class ChatInputState extends State<ChatInput> {
         style: TextStyle(color: ChatifyColors.white, fontSize: ChatifySizes.fontSizeSm),
       ),
       margin: const EdgeInsets.only(bottom: 48),
-      snackPosition: SnackPosition.BOTTOM,
+      snackPosition: SnackPosition.bottom,
       borderRadius: 0,
       backgroundColor: context.isDarkMode ? ChatifyColors.youngNight : ChatifyColors.darkGrey,
       duration: const Duration(seconds: 2),
@@ -1978,3 +1978,4 @@ class ChatInputState extends State<ChatInput> {
     );
   }
 }
+

@@ -1,5 +1,5 @@
 import 'package:chatify/utils/constants/app_colors.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../api/apis.dart';
 import '../common/widgets/tiles/list_tile/settings_menu_tile.dart';
 import '../features/personalization/controllers/language_controller.dart';

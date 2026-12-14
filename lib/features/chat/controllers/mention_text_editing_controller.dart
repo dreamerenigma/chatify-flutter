@@ -1,6 +1,6 @@
 import '../../../utils/constants/app_colors.dart';
 import '../models/mention_data_model.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class MentionTextEditingController extends TextEditingController {
   List<MentionDataModel> mentions = [];

@@ -1,4 +1,4 @@
-import 'package:get/get.dart';
+import 'package:getxify/getxify.dart';
 import 'package:get_storage/get_storage.dart';
 
 class SettingsController extends GetxController {
@@ -25,3 +25,4 @@ class SettingsController extends GetxController {
     box.write('syncContacts', value);
   }
 }
+

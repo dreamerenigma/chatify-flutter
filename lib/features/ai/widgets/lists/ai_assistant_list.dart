@@ -1,6 +1,6 @@
 import 'dart:developer';
 import 'package:chatify/features/utils/widgets/scrolls/no_glow_scroll_behavior.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../../models/system_ai_model.dart';
 import '../cards/ai_assistant_card.dart';
 

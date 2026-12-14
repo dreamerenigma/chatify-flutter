@@ -1,7 +1,7 @@
 import 'package:chatify/utils/constants/app_sizes.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_markdown_plus/flutter_markdown_plus.dart';
-import 'package:get/get.dart';
+import 'package:getxify/getxify.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../../../../utils/constants/app_colors.dart';
 
@@ -36,3 +36,4 @@ class MarkdownMessage extends StatelessWidget {
     );
   }
 }
+

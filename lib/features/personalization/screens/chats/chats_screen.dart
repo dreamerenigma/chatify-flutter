@@ -3,9 +3,9 @@ import 'package:chatify/features/personalization/screens/chats/transferring_chat
 import 'package:chatify/features/personalization/screens/chats/theme_chat_screen.dart';
 import 'package:chatify/routes/custom_page_route.dart';
 import 'package:fluentui_system_icons/fluentui_system_icons.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_svg/svg.dart';
-import 'package:get/get.dart';
+import 'package:getxify/getxify.dart';
 import '../../../../../generated/l10n/l10n.dart';
 import '../../../../api/chat_api.dart';
 import '../../../../common/widgets/switches/custom_switch.dart';
@@ -550,3 +550,4 @@ class ChatSettingsScreenState extends State<ChatsScreen> {
     );
   }
 }
+

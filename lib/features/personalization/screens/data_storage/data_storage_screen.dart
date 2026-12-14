@@ -1,9 +1,9 @@
 import 'package:chatify/features/personalization/screens/data_storage/proxy_server_screen.dart';
 import 'package:chatify/features/personalization/screens/data_storage/storage_management_screen.dart';
 import 'package:chatify/utils/constants/app_vectors.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-import 'package:get/get.dart';
+import 'package:getxify/getxify.dart';
 import 'package:get_storage/get_storage.dart';
 import '../../../../../generated/l10n/l10n.dart';
 import '../../../../../utils/constants/app_colors.dart';
@@ -410,3 +410,4 @@ class _DataStorageScreenState extends State<DataStorageScreen> {
     );
   }
 }
+

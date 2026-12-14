@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:chatify/features/chat/models/user_model.dart';
 
 class UserProvider extends InheritedWidget {

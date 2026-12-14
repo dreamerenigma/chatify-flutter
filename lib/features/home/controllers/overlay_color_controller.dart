@@ -1,5 +1,5 @@
-import 'package:get/get.dart';
-import 'package:flutter/material.dart';
+import 'package:getxify/getxify.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:get_storage/get_storage.dart';
 import '../../../utils/constants/app_colors.dart';
 
@@ -105,3 +105,4 @@ class OverlayColorController extends GetxController {
     }
   }
 }
+

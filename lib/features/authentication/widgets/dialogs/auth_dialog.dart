@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../../../../generated/l10n/l10n.dart';
 import '../../../../utils/urls/url_utils.dart';
 import '../../../personalization/widgets/dialogs/light_dialog.dart';

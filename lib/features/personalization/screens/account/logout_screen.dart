@@ -1,8 +1,8 @@
 import 'package:chatify/utils/constants/app_vectors.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-import 'package:get/get_utils/src/extensions/context_extensions.dart';
+import 'package:getxify/getxify.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:heroicons/heroicons.dart';
 import '../../../../api/apis.dart';
@@ -223,3 +223,4 @@ class _LogoutScreenState extends State<LogoutScreen> {
     );
   }
 }
+

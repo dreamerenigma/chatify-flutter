@@ -1,9 +1,9 @@
 import 'package:chatify/features/utils/widgets/scrolls/no_glow_scroll_behavior.dart';
 import 'package:chatify/utils/constants/app_sizes.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter_svg/svg.dart';
-import 'package:get/get.dart';
+import 'package:getxify/getxify.dart';
 import '../../../api/apis.dart';
 import '../../../core/enums/message_type.dart';
 import '../../../utils/constants/app_colors.dart';
@@ -353,3 +353,4 @@ class FullScreenImageScreenState extends State<FullScreenImageScreen> with Singl
     );
   }
 }
+

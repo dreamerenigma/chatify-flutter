@@ -1,8 +1,8 @@
 import 'package:chatify/features/utils/widgets/scrolls/no_glow_scroll_behavior.dart';
-import 'package:get/get_utils/src/extensions/context_extensions.dart';
+import 'package:getxify/getxify.dart';
 import '../../../../core/enums/global_search_tab_type.dart';
 import '../../../../utils/constants/app_colors.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../../../../utils/helper/global_search_tab_helper.dart';
 
 class GlobalSearchTabs extends StatefulWidget {
@@ -89,3 +89,4 @@ class _GlobalSearchTabsState extends State<GlobalSearchTabs> {
     );
   }
 }
+

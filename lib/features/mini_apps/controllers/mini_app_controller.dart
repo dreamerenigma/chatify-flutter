@@ -1,5 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:get/get.dart';
+import 'package:getxify/getxify.dart';
 import '../../../utils/constants/app_keys.dart';
 import '../models/mini_apps_model.dart';
 import '../../../core/enums/mini_app_status_type.dart';
@@ -144,3 +144,4 @@ class MiniAppController extends GetxController {
     return result;
   }
 }
+

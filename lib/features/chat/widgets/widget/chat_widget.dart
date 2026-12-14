@@ -3,8 +3,8 @@ import 'dart:developer';
 import 'dart:io';
 import 'package:chatify/utils/constants/app_sizes.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:flutter/material.dart';
-import 'package:get/get.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:getxify/getxify.dart';
 import 'package:provider/provider.dart';
 import '../../../../api/apis.dart';
 import '../../../../api/chat_api.dart';
@@ -409,3 +409,4 @@ class ChatWidgetState extends State<ChatWidget>  with SingleTickerProviderStateM
     );
   }
 }
+

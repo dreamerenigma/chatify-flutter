@@ -2,8 +2,8 @@ import 'dart:developer';
 import 'dart:io';
 import 'package:chatify/routes/custom_page_route.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:flutter/material.dart';
-import 'package:get/get.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:getxify/getxify.dart';
 import '../../../../generated/l10n/l10n.dart';
 import '../../../../utils/constants/app_colors.dart';
 import '../../../../utils/constants/app_sizes.dart';
@@ -156,3 +156,4 @@ void _sendOtp(BuildContext context, String phoneNumber, UserModel user) async {
     log('stackTrace: $stackTrace');
   }
 }
+

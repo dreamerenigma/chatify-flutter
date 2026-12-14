@@ -7,9 +7,9 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter_contacts/flutter_contacts.dart' hide Group;
 import 'package:emoji_picker_flutter/emoji_picker_flutter.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_svg/svg.dart';
-import 'package:get/get.dart';
+import 'package:getxify/getxify.dart';
 import '../../../../api/apis.dart';
 import '../../../../utils/constants/app_colors.dart';
 import '../../../../utils/constants/app_sizes.dart';
@@ -214,6 +214,8 @@ class AddNewGroupScreenState extends State<AddNewGroupScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final controller = Get.put(PhotoGroupController(image: imageRx));
+
     String durationText;
 
     switch (selectedDuration) {
@@ -256,34 +258,31 @@ class AddNewGroupScreenState extends State<AddNewGroupScreen> {
                   SizedBox(height: 8),
                   Row(
                     children: [
-                      GetX<PhotoGroupController>(
-                        init: PhotoGroupController(image: imageRx),
-                        builder: (controller) {
-                          final imagePath = controller.image.value;
+                      Obx(() {
+                        final imagePath = controller.image.value;
 
-                          return IconButton(
-                            icon: CircleAvatar(
-                              backgroundColor: ChatifyColors.deepNight,
-                              radius: 26,
-                              child: imagePath.isEmpty
-                                ? Padding(
-                                    padding: const EdgeInsets.only(bottom: 2),
-                                    child: SvgPicture.asset(ChatifyVectors.cameraAddOutline, width: 24, height: 24,colorFilter: ColorFilter.mode(ChatifyColors.steelGrey, BlendMode.srcIn)),
-                                  )
-                                : _buildGroupImage(imagePath),
-                            ),
-                            onPressed: () {
-                              showEditImageBottomDialog(
-                                context,
-                                title: S.of(context).groupPicture,
-                                onDeletePressed: _deleteGroupImage,
-                                onImageSelected: _updateGroupImage,
-                                onEmojiSelected: (color, emoji) {},
-                              );
-                            },
-                          );
-                        },
-                      ),
+                        return IconButton(
+                          icon: CircleAvatar(
+                            backgroundColor: ChatifyColors.deepNight,
+                            radius: 26,
+                            child: imagePath.isEmpty
+                              ? Padding(
+                                  padding: const EdgeInsets.only(bottom: 2),
+                                  child: SvgPicture.asset(ChatifyVectors.cameraAddOutline, width: 24, height: 24, colorFilter: ColorFilter.mode(ChatifyColors.steelGrey, BlendMode.srcIn)),
+                                )
+                              : _buildGroupImage(imagePath),
+                          ),
+                          onPressed: () {
+                            showEditImageBottomDialog(
+                              context,
+                              title: S.of(context).groupPicture,
+                              onDeletePressed: _deleteGroupImage,
+                              onImageSelected: _updateGroupImage,
+                              onEmojiSelected: (color, emoji) {},
+                            );
+                          },
+                        );
+                      }),
                       const SizedBox(width: 8),
                       Expanded(
                         child: TextSelectionTheme(
@@ -485,3 +484,4 @@ class AddNewGroupScreenState extends State<AddNewGroupScreen> {
     );
   }
 }
+

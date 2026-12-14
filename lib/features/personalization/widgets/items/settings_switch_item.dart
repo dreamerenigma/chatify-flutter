@@ -1,7 +1,7 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:chatify/utils/constants/app_colors.dart';
 import 'package:chatify/utils/constants/app_sizes.dart';
-import 'package:get/get_utils/src/extensions/context_extensions.dart';
+import 'package:getxify/getxify.dart';
 import '../../../../common/widgets/switches/custom_switch.dart';
 
 class SettingsSwitchItem extends StatelessWidget {
@@ -66,3 +66,4 @@ class SettingsSwitchItem extends StatelessWidget {
     );
   }
 }
+

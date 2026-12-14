@@ -2,9 +2,9 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:chatify/features/calls/screens/video/outgoing_video_call_screen.dart';
 import 'package:chatify/features/home/widgets/dialogs/profile_dialog.dart';
 import 'package:chatify/features/utils/widgets/dividers/custom_divider.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_svg/svg.dart';
-import 'package:get/get_utils/src/extensions/context_extensions.dart';
+import 'package:getxify/getxify.dart';
 import '../../../generated/l10n/l10n.dart';
 import '../../../routes/custom_page_route.dart';
 import '../../../utils/constants/app_colors.dart';
@@ -336,3 +336,4 @@ class _DetailsCallScreenState extends State<DetailsCallScreen> {
     );
   }
 }
+

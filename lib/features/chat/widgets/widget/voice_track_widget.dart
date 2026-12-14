@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../painters/voice_waveform_painter.dart';
 
 class VoiceTrackWidget extends StatefulWidget {

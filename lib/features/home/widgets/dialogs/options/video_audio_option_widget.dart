@@ -3,9 +3,9 @@ import 'package:bootstrap_icons/bootstrap_icons.dart';
 import 'package:camera/camera.dart';
 import 'package:camera_windows/camera_windows.dart';
 import 'package:fluentui_system_icons/fluentui_system_icons.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_svg/svg.dart';
-import 'package:get/get.dart';
+import 'package:getxify/getxify.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:heroicons/heroicons.dart';
 import '../../../../../common/widgets/bars/scrollbar/custom_scrollbar.dart';
@@ -797,3 +797,4 @@ class _VideoAudioOptionWidgetState extends State<VideoAudioOptionWidget> {
     );
   }
 }
+

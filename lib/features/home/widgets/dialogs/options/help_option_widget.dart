@@ -1,6 +1,6 @@
 import 'package:chatify/utils/urls/url_utils.dart';
-import 'package:flutter/material.dart';
-import 'package:get/get.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:getxify/getxify.dart';
 import '../../../../../common/widgets/bars/scrollbar/custom_scrollbar.dart';
 import '../../../../../generated/l10n/l10n.dart';
 import '../../../../../utils/constants/app_colors.dart';
@@ -113,3 +113,4 @@ class _HelpOptionWidgetState extends State<HelpOptionWidget> {
     );
   }
 }
+

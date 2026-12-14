@@ -1,6 +1,6 @@
 import 'package:chatify/features/personalization/widgets/dialogs/light_dialog.dart';
-import 'package:flutter/material.dart';
-import 'package:get/get_utils/src/extensions/context_extensions.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:getxify/getxify.dart';
 import '../../../../core/enums/message_bubble_type.dart';
 import '../../../../utils/constants/app_colors.dart';
 import '../../../../utils/constants/app_sizes.dart';
@@ -193,3 +193,4 @@ class _MessageBubbleState extends State<MessageBubble> {
     );
   }
 }
+

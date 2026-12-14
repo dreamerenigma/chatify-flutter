@@ -1,4 +1,4 @@
-import 'package:get/get.dart';
+import 'package:getxify/getxify.dart';
 
 class ExpandController extends GetxController {
   var isExpanded = false.obs;

@@ -1,13 +1,13 @@
 import 'dart:async';
 import 'dart:developer';
-import 'package:get/get.dart';
+import 'package:getxify/getxify.dart';
 import '../../../api/apis.dart';
 import '../../../app/app.dart';
 import '../../../core/services/calls/call_service.dart';
 import '../../chat/models/user_model.dart';
 import '../models/call_model.dart';
 import '../screens/audio/incoming_audio_call_screen.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class CallController extends GetxController {
   final CallService _callService = Get.find<CallService>();

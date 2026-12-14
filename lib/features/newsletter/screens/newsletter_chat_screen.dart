@@ -1,6 +1,6 @@
 import 'package:chatify/features/utils/widgets/scrolls/no_glow_scroll_behavior.dart';
-import 'package:flutter/material.dart';
-import 'package:get/get.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:getxify/getxify.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import '../../../api/apis.dart';
@@ -205,3 +205,4 @@ class _NewsletterChatScreenState extends State<NewsletterChatScreen> {
     );
   }
 }
+

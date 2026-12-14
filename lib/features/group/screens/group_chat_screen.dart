@@ -1,6 +1,6 @@
 import 'package:chatify/api/apis.dart';
-import 'package:flutter/material.dart';
-import 'package:get/get.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:getxify/getxify.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import '../../../../utils/constants/app_images.dart';
@@ -121,3 +121,4 @@ class _GroupChatScreenState extends State<GroupChatScreen> {
     );
   }
 }
+

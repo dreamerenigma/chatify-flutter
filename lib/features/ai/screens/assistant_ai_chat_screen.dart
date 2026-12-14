@@ -1,6 +1,6 @@
 import 'package:chatify/features/utils/widgets/scrolls/no_glow_scroll_behavior.dart';
-import 'package:flutter/material.dart';
-import 'package:get/get_utils/src/extensions/context_extensions.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:getxify/getxify.dart';
 import 'package:provider/provider.dart';
 import '../../../api/ai_api.dart';
 import '../../../provider/wallpaper_provider.dart';
@@ -155,3 +155,4 @@ class _AssistantAIChatScreenState extends State<AssistantAIChatScreen> {
     );
   }
 }
+

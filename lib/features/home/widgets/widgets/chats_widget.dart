@@ -1,9 +1,9 @@
 import 'package:chatify/features/bot/models/support_model.dart';
 import 'package:chatify/features/utils/widgets/scrolls/no_glow_scroll_behavior.dart';
 import 'package:chatify/utils/constants/app_sizes.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_svg/svg.dart';
-import 'package:get/get.dart';
+import 'package:getxify/getxify.dart';
 import '../../../../core/enums/chat_list_type.dart';
 import '../../../../core/enums/tooltip_position_type.dart';
 import '../../../../generated/l10n/l10n.dart';
@@ -566,3 +566,4 @@ class _ChatsWidgetState extends State<ChatsWidget> with TickerProviderStateMixin
     );
   }
 }
+

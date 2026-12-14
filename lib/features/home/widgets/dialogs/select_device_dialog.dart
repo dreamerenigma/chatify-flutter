@@ -1,7 +1,7 @@
 import 'package:audio_session/audio_session.dart';
 import 'package:camera/camera.dart';
 import 'package:chatify/utils/constants/app_sizes.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart' hide navigator;
 import 'package:get_storage/get_storage.dart';
 import '../../../../generated/l10n/l10n.dart';

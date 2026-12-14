@@ -1,5 +1,5 @@
 import 'package:chatify/features/personalization/widgets/media/video_media_preview.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../../../../core/enums/chat_media_type.dart';
 import '../items/chat_media_item.dart';
 import 'audio_media_preview.dart';

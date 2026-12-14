@@ -1,7 +1,7 @@
 import 'package:chatify/features/authentication/screens/add_account_screen.dart';
 import 'package:chatify/routes/custom_page_route.dart';
-import 'package:flutter/material.dart';
-import 'package:get/get.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:getxify/getxify.dart';
 import 'package:shimmer/shimmer.dart';
 import '../../../utils/constants/app_colors.dart';
 
@@ -99,3 +99,4 @@ class EmptyScreenState extends State<EmptyScreen> {
     );
   }
 }
+

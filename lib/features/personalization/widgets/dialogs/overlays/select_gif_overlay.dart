@@ -1,14 +1,14 @@
 import 'dart:io';
 import 'dart:ui';
 import 'package:flutter_svg/svg.dart';
-import 'package:get/get.dart';
+import 'package:getxify/getxify.dart';
 import '../../../../../api/apis.dart';
 import '../../../../../generated/l10n/l10n.dart';
 import '../../../../../utils/constants/app_colors.dart';
 import '../../../../../utils/constants/app_vectors.dart';
 import '../../../../home/widgets/dialogs/confirmation_dialog.dart';
 import '../../../models/gif_model.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../../panels/media_content_bottom_panel.dart';
 import '../emoji_stickers_dialog.dart';
 
@@ -186,3 +186,4 @@ Widget _buildTopPanel(BuildContext context, List<ImageProvider> frames) {
     ),
   );
 }
+

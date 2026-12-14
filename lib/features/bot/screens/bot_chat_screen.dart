@@ -2,9 +2,9 @@ import 'dart:developer';
 import 'package:chatify/features/utils/widgets/scrolls/no_glow_scroll_behavior.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/gestures.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_svg/svg.dart';
-import 'package:get/get_utils/src/extensions/context_extensions.dart';
+import 'package:getxify/getxify.dart';
 import 'package:provider/provider.dart';
 import '../../../api/apis.dart';
 import '../../../api/bot_api.dart';
@@ -753,3 +753,4 @@ class _BotChatScreenState extends State<BotChatScreen> {
     );
   }
 }
+

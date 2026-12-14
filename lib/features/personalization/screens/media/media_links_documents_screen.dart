@@ -1,8 +1,8 @@
 import 'dart:developer';
 import 'package:chatify/features/utils/widgets/scrolls/no_glow_scroll_behavior.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:flutter/material.dart';
-import 'package:get/get_utils/src/extensions/context_extensions.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:getxify/getxify.dart';
 import 'package:http/http.dart' as http;
 import 'package:image/image.dart' as img;
 import '../../../../api/chat_api.dart';
@@ -353,3 +353,4 @@ class _MediaLinksDocumentsScreenState extends State<MediaLinksDocumentsScreen> w
     return Center(child: Text('Ссылки не найдены.', style: TextStyle(fontSize: ChatifySizes.fontSizeXl, fontWeight: FontWeight.w400)));
   }
 }
+

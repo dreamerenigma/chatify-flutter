@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/services.dart';
-import 'package:get/get.dart';
+import 'package:getxify/getxify.dart';
 
 class NetworkManager extends GetxController {
   static NetworkManager get instance => Get.find();
@@ -56,3 +56,4 @@ class NetworkManager extends GetxController {
     _connectivitySubscription.cancel();
   }
 }
+

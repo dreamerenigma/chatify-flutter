@@ -3,9 +3,9 @@ import 'dart:developer';
 import 'dart:math' as math;
 import 'package:audioplayers/audioplayers.dart';
 import 'package:fluentui_system_icons/fluentui_system_icons.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_svg/svg.dart';
-import 'package:get/get.dart';
+import 'package:getxify/getxify.dart';
 import '../../../../stubs/sound_real.dart';
 import '../../../../utils/constants/app_colors.dart';
 import '../../../../utils/constants/app_sizes.dart';
@@ -573,3 +573,4 @@ class _BottomInputState extends State<BottomInput> {
     );
   }
 }
+

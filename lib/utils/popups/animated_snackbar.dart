@@ -1,6 +1,6 @@
 import 'dart:ui';
-import 'package:flutter/material.dart';
-import 'package:get/get.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:getxify/getxify.dart';
 import '../../core/enums/snack_bar_position_type.dart';
 import '../constants/app_colors.dart';
 import '../constants/app_sizes.dart';
@@ -100,3 +100,4 @@ class AnimatedSnackBarState extends State<AnimatedSnackBar> with SingleTickerPro
     );
   }
 }
+

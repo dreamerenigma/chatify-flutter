@@ -16,7 +16,7 @@ class YandexDiskApi {
   /// users/userId/audio/1758123456789.m4a
   Future<String?> createUploadUrl({required String path}) async {
     try {
-      final uri = Uri.parse('${AppLinks.baseUrl}/api/yandex-disk/upload-url');
+      final uri = Uri.parse('${AppLinks.yandexDiskServer}/api/yandex-disk/upload-url');
 
       log('YANDEX API: requesting direct upload URL');
       log('YANDEX API: path = $path');
@@ -72,7 +72,7 @@ class YandexDiskApi {
       log('YANDEX API: file = ${file.path}');
       log('YANDEX API: path = $path');
 
-      final uri = Uri.parse('${AppLinks.baseUrl}/api/yandex-disk/upload');
+      final uri = Uri.parse('${AppLinks.yandexDiskServer}/api/yandex-disk/upload');
 
       log('YANDEX API: endpoint = $uri');
 
@@ -153,7 +153,7 @@ class YandexDiskApi {
   /// [path] is the logical path returned by uploadFile().
   Future<String?> getDownloadUrl(String path) async {
     try {
-      final uri = Uri.parse('${AppLinks.baseUrl}/api/yandex-disk/url').replace(queryParameters: {'path': path});
+      final uri = Uri.parse('${AppLinks.yandexDiskServer}/api/yandex-disk/url').replace(queryParameters: {'path': path});
 
       final response = await http.get(uri);
 
@@ -185,7 +185,7 @@ class YandexDiskApi {
   /// The corresponding backend endpoint still needs to be
   /// implemented on the Node.js server.
   Future<void> delete(String path) async {
-    final uri = Uri.parse('${AppLinks.baseUrl}/api/yandex-disk/file').replace(queryParameters: {'path': path});
+    final uri = Uri.parse('${AppLinks.yandexDiskServer}/api/yandex-disk/file').replace(queryParameters: {'path': path});
 
     try {
       log('YANDEX API: deleting file, path = $path');
@@ -218,7 +218,7 @@ class YandexDiskApi {
     try {
       log('YANDEX API: updating file, path = $path');
 
-      final uri = Uri.parse('${AppLinks.baseUrl}/api/yandex-disk/file');
+      final uri = Uri.parse('${AppLinks.yandexDiskServer}/api/yandex-disk/file');
 
       final request = http.MultipartRequest('PUT', uri)
         ..fields['path'] = path

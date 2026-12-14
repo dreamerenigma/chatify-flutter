@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:chatify/features/community/models/community_model.dart';
 import '../../../../utils/platforms/platform_utils.dart';
 import '../../../home/widgets/cards/home_community_card.dart';

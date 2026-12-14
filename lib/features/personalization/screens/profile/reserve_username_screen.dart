@@ -1,7 +1,7 @@
 import 'dart:async';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_svg/svg.dart';
-import 'package:get/get_utils/src/extensions/context_extensions.dart';
+import 'package:getxify/getxify.dart';
 import '../../../../api/apis.dart';
 import '../../../../core/enums/snack_bar_position_type.dart';
 import '../../../../data/reserved_usernames_data.dart';
@@ -462,3 +462,4 @@ class _ReserveUsernameScreenState extends State<ReserveUsernameScreen> {
     );
   }
 }
+

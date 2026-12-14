@@ -1,9 +1,9 @@
 import 'dart:developer';
 import 'dart:io';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:fluentui_system_icons/fluentui_system_icons.dart';
-import 'package:get/get.dart';
+import 'package:getxify/getxify.dart';
 import 'package:http/http.dart' as http;
 import 'package:path_provider/path_provider.dart';
 import '../../../../api/chat_api.dart';
@@ -229,3 +229,4 @@ class _MediaContentBottomPanelState extends State<MediaContentBottomPanel> {
     );
   }
 }
+

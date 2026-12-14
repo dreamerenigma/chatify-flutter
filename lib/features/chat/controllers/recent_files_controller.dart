@@ -1,4 +1,4 @@
-import 'package:get/get.dart';
+import 'package:getxify/getxify.dart';
 import '../../../core/services/files/recent_files_service.dart';
 import '../models/recent_file_model.dart';
 
@@ -43,3 +43,4 @@ class RecentFilesController extends GetxController {
     await loadRecentFiles();
   }
 }
+

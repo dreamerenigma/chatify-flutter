@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
-import 'package:get/get.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:getxify/getxify.dart';
 import 'package:get_storage/get_storage.dart';
 import '../../../utils/constants/app_color_assets.dart';
 import '../../../utils/constants/app_colors.dart';
@@ -15,7 +15,7 @@ class ColorsController extends GetxController {
     super.onInit();
     selectedColorScheme.value = box.read('selectedColorScheme') ?? 'blue';
     selectedTextColorScheme.value = box.read('selectedTextColorScheme') ?? 'default';
-    applyColorScheme(selectedColorScheme.value);
+    // applyColorScheme(selectedColorScheme.value);
   }
 
   Color getColor(String colorScheme) {
@@ -29,7 +29,7 @@ class ColorsController extends GetxController {
       case 'orange':
         return ChatifyColors.orange;
       default:
-        return Get.isDarkMode ? ChatifyColors.white : ChatifyColors.black;
+        return Theme.of(Get.context!).brightness == Brightness.dark ? ChatifyColors.white : ChatifyColors.black;
     }
   }
 
@@ -44,7 +44,7 @@ class ColorsController extends GetxController {
       case 'orange':
         return ChatifyColors.black;
       default:
-        return Get.isDarkMode ? ChatifyColors.white : ChatifyColors.black;
+        return Theme.of(Get.context!).brightness == Brightness.dark ? ChatifyColors.white : ChatifyColors.black;
     }
   }
 
@@ -74,7 +74,7 @@ class ColorsController extends GetxController {
       case 'orange':
         return ChatifyColors.redMessageLight;
       default:
-        return Get.isDarkMode ? ChatifyColors.white : ChatifyColors.black;
+        return Theme.of(Get.context!).brightness == Brightness.dark ? ChatifyColors.white : ChatifyColors.black;
     }
   }
 
