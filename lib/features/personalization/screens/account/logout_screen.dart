@@ -223,4 +223,3 @@ class _LogoutScreenState extends State<LogoutScreen> {
     );
   }
 }
-

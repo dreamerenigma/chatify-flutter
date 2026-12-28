@@ -3,9 +3,6 @@ import 'package:chatify/utils/constants/app_colors.dart';
 import 'package:chatify/utils/constants/app_sizes.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:getxify/getxify.dart';
-import 'package:getxify/getxify.dart';
-import 'package:getxify/getxify.dart';
-import 'package:getxify/getxify.dart';
 import '../../../../domain/targets/chat_target.dart';
 import '../../../personalization/widgets/dialogs/light_dialog.dart';
 import '../../../utils/widgets/dividers/custom_divider.dart';
@@ -112,7 +109,7 @@ class _OpenAppsBottomSheetDialogState extends State<OpenAppsBottomSheetDialog> {
   Widget build(BuildContext context) {
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.only(top: 8, bottom: 80),
+      padding: const EdgeInsets.only(top: 8),
       decoration: BoxDecoration(color: context.isDarkMode ? ChatifyColors.blackGrey : ChatifyColors.white, borderRadius: const BorderRadius.vertical(top: Radius.circular(25))),
       clipBehavior: Clip.antiAlias,
       child: Column(
@@ -198,9 +195,7 @@ class _OpenAppsBottomSheetDialogState extends State<OpenAppsBottomSheetDialog> {
                     CustomDivider(indent: 0, endIndent: 0, left: 0, right: 0, top: 10, bottom: 10),
                     const SizedBox(height: 20),
                     _buildCategories(),
-                  ] else ...[
-
-                  ],
+                  ] else ...[],
                 ],
               ),
             ),
@@ -267,7 +262,10 @@ class _OpenAppsBottomSheetDialogState extends State<OpenAppsBottomSheetDialog> {
                 children: [
                   Icon(app['icon'], size: 30),
                   const SizedBox(height: 8),
-                  Text(app['name'], textAlign: TextAlign.center, maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: ChatifySizes.fontSizeLm, fontWeight: FontWeight.w400)),
+                  Text(
+                    app['name'],
+                    textAlign: TextAlign.center, maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: ChatifySizes.fontSizeLm, fontWeight: FontWeight.w400),
+                  ),
                 ],
               ),
             );
@@ -292,7 +290,7 @@ class _OpenAppsBottomSheetDialogState extends State<OpenAppsBottomSheetDialog> {
                 children: [
                   Icon(category['icon'], size: 25),
                   const SizedBox(width: 16),
-                  Expanded(child: Text(category['name'], style: const TextStyle(fontSize: 15))),
+                  Expanded(child: Text(category['name'], style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w400))),
                   const Icon(Icons.chevron_right_rounded, size: 22),
                 ],
               ),
@@ -360,54 +358,51 @@ class _OpenAppsBottomSheetDialogState extends State<OpenAppsBottomSheetDialog> {
   }
 
   Widget _buildAppCard(MiniAppsModel app) {
-    return InkWell(
-      borderRadius: BorderRadius.circular(14),
-      onTap: () {},
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 4),
-        child: Row(
-          children: [
-            Container(
-              width: 52,
-              height: 52,
-              decoration: BoxDecoration(color: context.isDarkMode ? ChatifyColors.mildNight : ChatifyColors.lightGrey, borderRadius: BorderRadius.circular(15)),
-              child: Icon(_getAppIcon(app.category), size: 27, color: context.isDarkMode ? ChatifyColors.white : ChatifyColors.black,
+    return Material(
+      color: ChatifyColors.transparent,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(14),
+        onTap: () {},
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 4),
+          child: Row(
+            children: [
+              Container(
+                width: 52,
+                height: 52,
+                decoration: BoxDecoration(color: context.isDarkMode ? ChatifyColors.mildNight : ChatifyColors.lightGrey, borderRadius: BorderRadius.circular(15)),
+                child: Icon(_getAppIcon(app.category), size: 27, color: context.isDarkMode ? ChatifyColors.white : ChatifyColors.black),
               ),
-            ),
-            const SizedBox(width: 14),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      Flexible(child: Text(app.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w500))),
-                      if (app.isFeatured) ...[
-                        const SizedBox(width: 6),
-                        const Icon(
-                          Icons.star_rounded,
-                          size: 15,
-                          color: Colors.amber,
-                        ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Flexible(child: Text(app.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w500))),
+                        if (app.isFeatured) ...[
+                          const SizedBox(width: 6),
+                          Icon(Icons.star_rounded, size: 15, color: ChatifyColors.amber),
+                        ],
                       ],
-                    ],
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    (app.shortDescription?.isNotEmpty == true) ? app.shortDescription! : app.description,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(fontSize: 12, height: 1.3, color: ChatifyColors.steelGrey),
-                  ),
-                ],
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      (app.shortDescription?.isNotEmpty == true) ? app.shortDescription! : app.description,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(color: ChatifyColors.steelGrey, fontSize: ChatifySizes.fontSizeLm, height: 1.3),
+                    ),
+                  ],
+                ),
               ),
-            ),
-            const SizedBox(width: 8),
-            Icon(Icons.chevron_right_rounded, size: 23, color: ChatifyColors.steelGrey),
-          ],
+              const SizedBox(width: 8),
+              Icon(Icons.chevron_right_rounded, size: 23, color: ChatifyColors.steelGrey),
+            ],
+          ),
         ),
       ),
     );
   }
 }
-

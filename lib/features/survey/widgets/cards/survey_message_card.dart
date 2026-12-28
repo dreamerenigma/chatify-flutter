@@ -1,6 +1,7 @@
 import 'dart:developer';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:chatify/features/chat/models/user_model.dart';
+import 'package:chatify/features/survey/models/survey_votes_source_model.dart';
 import 'package:chatify/features/utils/widgets/dividers/custom_divider.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -27,6 +28,8 @@ class SurveyMessageCard extends StatefulWidget {
   final SurveyModel survey;
   final bool isMe;
   final String conversationId;
+  final SurveyVotesSourceModel votesSource;
+  final double width;
 
   const SurveyMessageCard({
     super.key,
@@ -35,6 +38,8 @@ class SurveyMessageCard extends StatefulWidget {
     required this.survey,
     required this.isMe,
     required this.conversationId,
+    required this.votesSource,
+    this.width = 320,
   });
 
   @override
@@ -48,7 +53,7 @@ class _SurveyMessageCardState extends State<SurveyMessageCard> {
   String? profileImageUrl;
 
   Stream<QuerySnapshot<Map<String, dynamic>>> _votesStream() {
-    return FirebaseFirestore.instance.collection('Chats').doc(widget.conversationId).collection('messages').doc(widget.message.id).collection('votes').snapshots();
+    return widget.votesSource.votes.snapshots();
   }
 
   @override
@@ -168,7 +173,7 @@ class _SurveyMessageCardState extends State<SurveyMessageCard> {
           clipBehavior: Clip.none,
           children: [
             Container(
-              width: 320,
+              width: widget.width,
               margin: isWebOrWindows
                 ? const EdgeInsets.symmetric(horizontal: 16, vertical: 6)
                 : EdgeInsets.only(left: 16, right: 16, top: 5, bottom: widget.survey.reactions.isNotEmpty ? 12 : 5,
@@ -215,16 +220,16 @@ class _SurveyMessageCardState extends State<SurveyMessageCard> {
                           )
                         else
                           Container(
-                            width: 13,
-                            height: 13,
-                            decoration: BoxDecoration(shape: BoxShape.circle, color: context.isDarkMode ? ChatifyColors.darkGrey : ChatifyColors.white, border: Border.all(color: ChatifyColors.nightGrey, width: 0.5)),
-                            child: Icon(Icons.check, size: 9, color: ChatifyColors.black),
+                            width: 12,
+                            height: 12,
+                            decoration: BoxDecoration(shape: BoxShape.circle, color: context.isDarkMode ? ChatifyColors.greenMessageText : ChatifyColors.white, border: Border.all(color: ChatifyColors.nightGrey, width: 0.5)),
+                            child: Icon(Icons.check_rounded, size: 9, color: ChatifyColors.black),
                           ),
-                        SizedBox(width: widget.survey.allowMultipleAnswers ? 14 : 8),
+                        SizedBox(width: widget.survey.allowMultipleAnswers ? 14 : 6),
                         Expanded(
                           child: Text(
                             widget.survey.allowMultipleAnswers ? 'Выберите один или несколько вариантов' : 'Выберите один вариант',
-                            style: TextStyle(color: ChatifyColors.darkGrey, fontSize: ChatifySizes.fontSizeLm, fontWeight: FontWeight.w400, height: 1.3),
+                            style: TextStyle(color: ChatifyColors.greenMessageText, fontSize: ChatifySizes.fontSizeLm, fontWeight: FontWeight.w400, height: 1.3),
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
                           ),
@@ -244,13 +249,7 @@ class _SurveyMessageCardState extends State<SurveyMessageCard> {
 
                     return GestureDetector(
                       onTap: () async {
-                        await ChatApi.voteForOption(
-                          conversationId: widget.conversationId,
-                          messageId: widget.message.id,
-                          option: option,
-                          allowMultipleAnswers:
-                          widget.survey.allowMultipleAnswers,
-                        );
+                        await ChatApi.voteForOption(votesRef: widget.votesSource.votes, option: option, allowMultipleAnswers: widget.survey.allowMultipleAnswers);
                       },
                       child: Container(
                         width: double.infinity,
@@ -265,7 +264,7 @@ class _SurveyMessageCardState extends State<SurveyMessageCard> {
                                   Icon(
                                     selected ? Icons.check_circle_rounded : Icons.radio_button_unchecked,
                                     size: 24,
-                                    color: selected ? colorsController.getColor(colorsController.selectedColorScheme.value) : ChatifyColors.grey,
+                                    color: selected ? colorsController.getColor(colorsController.selectedColorScheme.value) : ChatifyColors.greenMessageText,
                                   ),
                                   const SizedBox(width: 8),
                                   Expanded(child: Text(option, style: TextStyle(fontSize: ChatifySizes.fontSizeMd, fontWeight: FontWeight.w400))),
@@ -315,7 +314,7 @@ class _SurveyMessageCardState extends State<SurveyMessageCard> {
                         context,
                         createPageRoute(
                           DataSurveyScreen(
-                            conversationId: widget.conversationId,
+                            votesSource: widget.votesSource,
                             messageId: widget.message.id,
                             survey: widget.survey,
                             selectedOption: mySelectedOptions.isNotEmpty ? mySelectedOptions.first : '',
@@ -329,11 +328,7 @@ class _SurveyMessageCardState extends State<SurveyMessageCard> {
                       child: Center(
                         child: Text(
                           'Показать голоса',
-                          style: TextStyle(
-                            color: mySelectedOptions.isNotEmpty ? colorsController.getColor(colorsController.selectedColorScheme.value) : ChatifyColors.greenMessageButton,
-                            fontSize: ChatifySizes.fontSizeMd,
-                            fontWeight: FontWeight.w400,
-                          ),
+                          style: TextStyle(color: ChatifyColors.white, fontSize: ChatifySizes.fontSizeMd, fontWeight: FontWeight.w400),
                           textAlign: TextAlign.center,
                         ),
                       ),
@@ -364,21 +359,17 @@ class _SurveyMessageCardState extends State<SurveyMessageCard> {
 
     return SizedBox(
       height: 24,
-      width: visibleVoterIds.length * 14.0 + (remainingCount > 0 ? 25 : 0),
+      width: visibleVoterIds.length * 14 + (remainingCount > 0 ? 25 : 0),
       child: Stack(
         clipBehavior: Clip.none,
         children: [
           for (int i = visibleVoterIds.length - 1; i >= 0; i--)
-            Positioned(
-              left: i * 14.0,
-              top: 1,
-              child: _buildVoterAvatar(context, visibleVoterIds[i]),
-            ),
+            Positioned(left: i * 14, top: 1, child: _buildVoterAvatar(context, visibleVoterIds[i])),
           if (remainingCount > 0)
             Positioned(
-              left: visibleVoterIds.length * 14.0 + 3,
+              left: visibleVoterIds.length * 14 + 3,
               top: 3,
-              child: Text('+$remainingCount', style: TextStyle(fontSize: 12, color: ChatifyColors.grey, fontWeight: FontWeight.w400)),
+              child: Text('+$remainingCount', style: TextStyle(fontSize: ChatifySizes.fontSizeLm, color: ChatifyColors.grey, fontWeight: FontWeight.w400)),
             ),
         ],
       ),
@@ -392,8 +383,8 @@ class _SurveyMessageCardState extends State<SurveyMessageCard> {
       _loadVoter(userId);
 
       return Container(
-        width: 22,
-        height: 22,
+        width: 20,
+        height: 20,
         decoration: BoxDecoration(
           shape: BoxShape.circle,
           color: ChatifyColors.blackGrey,
@@ -408,15 +399,15 @@ class _SurveyMessageCardState extends State<SurveyMessageCard> {
         final imageUrl = snapshot.data ?? '';
 
         return Container(
-          width: 22,
-          height: 22,
-          decoration: BoxDecoration(shape: BoxShape.circle, color: ChatifyColors.blackGrey, border: Border.all(color: context.isDarkMode ? ChatifyColors.popupColorDark : ChatifyColors.white, width: 1.5)),
+          width: 20,
+          height: 20,
+          decoration: BoxDecoration(shape: BoxShape.circle, color: ChatifyColors.blackGrey),
           child: ClipOval(
             child: imageUrl.isNotEmpty
               ? CachedNetworkImage(
                   imageUrl: imageUrl,
-                  width: 22,
-                  height: 22,
+                  width: 20,
+                  height: 20,
                   fit: BoxFit.cover,
                   errorWidget: (_, _, _) {
                     return SvgPicture.asset(ChatifyVectors.profile, width: 15, height: 15);
@@ -430,4 +421,3 @@ class _SurveyMessageCardState extends State<SurveyMessageCard> {
     );
   }
 }
-

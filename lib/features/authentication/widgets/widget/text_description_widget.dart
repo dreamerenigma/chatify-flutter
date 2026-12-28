@@ -3,7 +3,7 @@ import '../../../../generated/l10n/l10n.dart';
 import '../../../../utils/constants/app_colors.dart';
 import '../../../../utils/constants/app_sizes.dart';
 import '../../../personalization/widgets/dialogs/light_dialog.dart';
-import '../../screens/enter_phone_number.dart';
+import '../../screens/enter_phone_number_screen.dart';
 
 class TextDescriptionWidget extends StatelessWidget {
   final String? topTitle;

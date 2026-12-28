@@ -5,7 +5,6 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_storage/firebase_storage.dart';
 import 'package:getxify/getxify.dart';
-import 'package:getxify/getxify.dart';
 import 'package:http/http.dart';
 import 'package:logger/logger.dart';
 import '../core/enums/message_type.dart';

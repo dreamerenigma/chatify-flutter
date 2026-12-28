@@ -417,6 +417,18 @@ class Test{
 
     const ownerBUid = 'gzwoMT7pZgdj4ZccV3jKLylDMpr2';
 
+    final currentUid = FirebaseAuth.instance.currentUser?.uid;
+
+    if (currentUid == null) {
+      log('SECURITY_CREATE_FOREIGN_OWNER_TEST_FAILED: User not authenticated');
+      return;
+    }
+
+    if (currentUid == ownerBUid) {
+      log('SECURITY_CREATE_FOREIGN_OWNER_TEST_FAILED: Must be authenticated as User A');
+      return;
+    }
+
     final repository = di<BotRepository>();
 
     final result = await repository.createBot(
@@ -424,22 +436,20 @@ class Test{
         id: '',
         ownerId: ownerBUid,
         name: 'FOREIGN OWNER TEST',
-        username: '',
-        description: '',
+        username: 'foreign_owner_test_${DateTime.now().millisecondsSinceEpoch}',
+        description: 'Security test',
         type: BotType.values.first,
         createdAt: DateTime.now(),
       ),
     );
 
-    result.fold(
-      (error) {
-        log('FOREIGN_OWNER_CREATE_DENIED_AS_EXPECTED: $error');
-      },
-      (bot) {
-        log('SECURITY_CREATE_VULNERABILITY');
-        log('UNAUTHORIZED_BOT_ID: ${bot.id}');
-      },
-    );
+    result.fold((error) {
+      log('FOREIGN_OWNER_CREATE_DENIED: $error');
+    },
+    (bot) {
+      log('SECURITY_CREATE_VULNERABILITY');
+      log('UNAUTHORIZED_BOT_ID: ${bot.id}');
+    });
   }
 
   static Future<void> verifySecurityTestBotAsOwner() async {

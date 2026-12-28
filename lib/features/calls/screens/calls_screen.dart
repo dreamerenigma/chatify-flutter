@@ -108,6 +108,8 @@ class CallsScreenState extends State<CallsScreen> {
   }
 
   Future<void> loadRecentCalls() async {
+    if (!mounted) return;
+
     setState(() {
       isLoadingCalls = true;
     });
@@ -121,7 +123,7 @@ class CallsScreenState extends State<CallsScreen> {
         recentCalls..clear()..addAll(calls);
       });
     } catch (e) {
-      debugPrint('Ошибка загрузки звонков: $e');
+      log('Ошибка загрузки звонков: $e');
     } finally {
       if (mounted) {
         setState(() {
@@ -263,9 +265,25 @@ class CallsScreenState extends State<CallsScreen> {
             ),
           ),
         ),
-        body: recentCalls.isEmpty ? _buildEmptyCallsState() : _buildCallsContent(),
+        body: _buildBody(),
       ),
     );
+  }
+
+  Widget _buildBody() {
+    if (isLoadingCalls) {
+      return SizedBox.expand(
+        child: Center(
+          child: CircularProgressIndicator(valueColor: AlwaysStoppedAnimation<Color>(colorsController.getColor(colorsController.selectedColorScheme.value)), strokeWidth: 3),
+        ),
+      );
+    }
+
+    if (recentCalls.isEmpty) {
+      return _buildEmptyCallsState();
+    }
+
+    return _buildCallsContent();
   }
 
   Widget _buildEmptyCallsState() {
@@ -346,9 +364,6 @@ class CallsScreenState extends State<CallsScreen> {
                   },
                 ),
               ),
-            if (isLoadingCalls && recentCalls.isEmpty)
-              Center(child: CircularProgressIndicator(valueColor: AlwaysStoppedAnimation<Color>(colorsController.getColor(colorsController.selectedColorScheme.value)), strokeWidth: 3))
-            else
               RecentCallsList(
                   calls: recentCalls,
                   selectionMode: selectionMode,

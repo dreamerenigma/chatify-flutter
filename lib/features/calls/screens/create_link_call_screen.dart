@@ -141,7 +141,7 @@ class CreateLinkCallScreen extends StatelessWidget {
               onTap: () {
                 String invitationLink = _buildInvitationLink(callTypeController.selectedCallType.value, callTypeController.invitationId.value);
 
-                Navigator.push(context, createPageRoute(SendFileScreen(linkToSend: invitationLink, fileToSend: '')));
+                Navigator.push(context, createPageRoute(SendFileScreen(linkToSend: invitationLink, fileToSend: '', allowPop: true)));
               },
               child: Padding(
                 padding: const EdgeInsets.all(16),

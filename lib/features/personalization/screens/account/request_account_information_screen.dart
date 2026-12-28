@@ -1,3 +1,5 @@
+import 'package:chatify/common/widgets/switches/custom_switch.dart';
+import 'package:chatify/features/utils/widgets/dividers/custom_divider.dart';
 import 'package:fluentui_system_icons/fluentui_system_icons.dart';
 import 'package:flutter/gestures.dart';
 import 'package:material_ui/material_ui.dart';
@@ -36,12 +38,7 @@ class RequestAccountInformationScreenState extends State<RequestAccountInformati
     });
   }
 
-  static const Map<String, int> _schemeMap = {
-    'blue': 0,
-    'red': 1,
-    'green': 2,
-    'orange': 3,
-  };
+  static const Map<String, int> _schemeMap = {'blue': 0, 'red': 1, 'green': 2, 'orange': 3};
 
   String getAsset(int schemeIndex) {
     switch (schemeIndex) {
@@ -102,15 +99,15 @@ class RequestAccountInformationScreenState extends State<RequestAccountInformati
                         Center(child: SvgPicture.asset(getAsset(schemeIndex), width: 70, height: 70)),
                         const SizedBox(height: 20),
                         Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 30),
+                          padding: const EdgeInsets.symmetric(horizontal: 20),
                           child: RichText(
                             text: TextSpan(
-                              style: TextStyle(fontSize: ChatifySizes.fontSizeMd, height: 1.5, color: ChatifyColors.darkGrey),
+                              style: TextStyle(color: ChatifyColors.darkGrey, fontSize: ChatifySizes.fontSizeMd, fontWeight: FontWeight.w400, height: 1.5),
                               children: [
                                 TextSpan(text: S.of(context).generateReportAppAccountInfo),
                                 TextSpan(
                                   text: S.of(context).readMore,
-                                  style: TextStyle(fontSize: ChatifySizes.fontSizeMd, color: colorsController.getColor(colorsController.selectedColorScheme.value), decoration: TextDecoration.none),
+                                  style: TextStyle(color: colorsController.getColor(colorsController.selectedColorScheme.value), fontSize: ChatifySizes.fontSizeMd, fontWeight: FontWeight.w400, decoration: TextDecoration.none),
                                   recognizer: TapGestureRecognizer()..onTap = () {},
                                 ),
                               ],
@@ -118,80 +115,105 @@ class RequestAccountInformationScreenState extends State<RequestAccountInformati
                           ),
                         ),
                         const SizedBox(height: 20),
-                        const Divider(height: 0, thickness: 1),
+                        CustomDivider(indent: 0, endIndent: 0, left: 0, right: 0, top: 0, bottom: 0),
                         Padding(
-                          padding: EdgeInsets.symmetric(horizontal: 30, vertical: 20),
-                          child: Text(S.of(context).accountInfo, style: TextStyle(color: ChatifyColors.darkGrey)),
+                          padding: EdgeInsets.symmetric(horizontal: 20, vertical: 20),
+                          child: Text(S.of(context).accountInfo, style: TextStyle(color: ChatifyColors.darkGrey, fontSize: ChatifySizes.fontSizeSm, fontWeight: FontWeight.w400)),
                         ),
-                        const Divider(height: 0, thickness: 1),
-                        InkWell(
-                          onTap: () {},
-                          child: Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 30, vertical: 20),
-                            child: Row(
-                              children: [
-                                Icon(FluentIcons.document_text_20_regular, size: 28, color: colorsController.getColor(colorsController.selectedColorScheme.value)),
-                                const SizedBox(width: 20),
-                                Text(S.of(context).requestReport, style: TextStyle(fontSize: ChatifySizes.fontSizeMd)),
-                              ],
+                        CustomDivider(indent: 0, endIndent: 0, left: 0, right: 0, top: 0, bottom: 0),
+                        Material(
+                          color: ChatifyColors.transparent,
+                          child: InkWell(
+                            splashFactory: NoSplash.splashFactory,
+                            splashColor: context.isDarkMode ? ChatifyColors.darkerGrey.withAlpha((0.15 * 255).toInt()) : ChatifyColors.grey,
+                            highlightColor: context.isDarkMode ? ChatifyColors.darkerGrey.withAlpha((0.15 * 255).toInt()) : ChatifyColors.grey,
+                            hoverColor: context.isDarkMode ? ChatifyColors.darkerGrey.withAlpha((0.15 * 255).toInt()) : ChatifyColors.grey,
+                            onTap: () {},
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 20),
+                              child: Row(
+                                children: [
+                                  Icon(FluentIcons.document_text_20_regular, size: 28, color: colorsController.getColor(colorsController.selectedColorScheme.value)),
+                                  const SizedBox(width: 20),
+                                  Text(S.of(context).requestReport, style: TextStyle(fontSize: ChatifySizes.fontSizeMd, fontWeight: FontWeight.w400)),
+                                ],
+                              ),
                             ),
                           ),
                         ),
-                        const Divider(height: 0, thickness: 1),
+                        CustomDivider(indent: 0, endIndent: 0, left: 0, right: 0, top: 0, bottom: 0),
                         Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 30, vertical: 15),
+                          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 15),
                           child: RichText(
                             text: TextSpan(
-                              style: TextStyle(fontSize: ChatifySizes.fontSizeSm, color: ChatifyColors.darkGrey, height: 1.5),
+                              style: TextStyle(color: ChatifyColors.darkGrey, fontSize: ChatifySizes.fontSizeMd, fontWeight: FontWeight.w400, height: 1.5),
                               children: [
                                 TextSpan(text: S.of(context).generateReportInfoSettings),
                                 TextSpan(
                                   text: S.of(context).readMore,
-                                  style: TextStyle(fontSize: ChatifySizes.fontSizeSm, color: colorsController.getColor(colorsController.selectedColorScheme.value), decoration: TextDecoration.none),
+                                  style: TextStyle(color: colorsController.getColor(colorsController.selectedColorScheme.value), fontSize: ChatifySizes.fontSizeMd, fontWeight: FontWeight.w400, decoration: TextDecoration.none),
                                   recognizer: TapGestureRecognizer()..onTap = () {},
                                 ),
                               ],
                             ),
                           ),
                         ),
-                        const Divider(height: 0, thickness: 1),
-                        InkWell(
-                          onTap: () {
-                            toggleSwitch(!isSwitched);
-                          },
-                          child: Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 30, vertical: 20),
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: [
-                                Row(
-                                  children: [
-                                    Icon(Icons.access_time_outlined, size: 28, color: colorsController.getColor(colorsController.selectedColorScheme.value)),
-                                    const SizedBox(width: 20),
-                                    Text(S.of(context).generateReportsAuto, style: TextStyle(fontSize: ChatifySizes.fontSizeMd)),
-                                  ],
-                                ),
-                                Switch(
-                                  value: isSwitched,
-                                  onChanged: toggleSwitch,
-                                  activeThumbColor: colorsController.getColor(colorsController.selectedColorScheme.value),
-                                  activeTrackColor: colorsController.getColor(colorsController.selectedColorScheme.value).withAlpha((0.5 * 255).toInt()),
-                                ),
-                              ],
+                        CustomDivider(indent: 0, endIndent: 0, left: 0, right: 0, top: 0, bottom: 0),
+                        Material(
+                          color: ChatifyColors.transparent,
+                          child: InkWell(
+                            splashFactory: NoSplash.splashFactory,
+                            splashColor: context.isDarkMode ? ChatifyColors.darkerGrey.withAlpha((0.15 * 255).toInt()) : ChatifyColors.grey,
+                            highlightColor: context.isDarkMode ? ChatifyColors.darkerGrey.withAlpha((0.15 * 255).toInt()) : ChatifyColors.grey,
+                            hoverColor: context.isDarkMode ? ChatifyColors.darkerGrey.withAlpha((0.15 * 255).toInt()) : ChatifyColors.grey,
+                            onTap: () {
+                              toggleSwitch(!isSwitched);
+                            },
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 20),
+                              child: Row(
+                                children: [
+                                  Expanded(
+                                    child: Row(
+                                      children: [
+                                        Icon(Icons.access_time_outlined, size: 28, color: colorsController.getColor(colorsController.selectedColorScheme.value)),
+                                        const SizedBox(width: 20),
+                                        Expanded(
+                                          child: Text(
+                                            S.of(context).generateReportsAuto,
+                                            style: TextStyle(fontSize: ChatifySizes.fontSizeMd, fontWeight: FontWeight.w400),
+                                            maxLines: 1,
+                                            overflow: TextOverflow.ellipsis,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                  const SizedBox(width: 15),
+                                  CustomSwitch(
+                                    value: isSwitched,
+                                    onChanged: toggleSwitch,
+                                    switchWidth: 55,
+                                    switchHeight: 33,
+                                    thumbSize: 25,
+                                    thumbPadding: 3,
+                                  ),
+                                ],
+                              ),
                             ),
                           ),
                         ),
-                        const Divider(height: 0, thickness: 1),
+                        CustomDivider(indent: 0, endIndent: 0, left: 0, right: 0, top: 0, bottom: 0),
                         Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 30, vertical: 12),
+                          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
                           child: RichText(
                             text: TextSpan(
-                              style: TextStyle(fontSize: ChatifySizes.fontSizeSm, height: 1.5, color: ChatifyColors.darkGrey),
+                              style: TextStyle(color: ChatifyColors.darkGrey, fontSize: ChatifySizes.fontSizeMd, fontWeight: FontWeight.w400, height: 1.5),
                               children: [
                                 TextSpan(text: S.of(context).newReportGeneratedMonthly),
                                 TextSpan(
                                   text: S.of(context).readMore,
-                                  style: TextStyle(fontSize: ChatifySizes.fontSizeSm, color: colorsController.getColor(colorsController.selectedColorScheme.value), decoration: TextDecoration.none),
+                                  style: TextStyle(color: colorsController.getColor(colorsController.selectedColorScheme.value), fontSize: ChatifySizes.fontSizeMd, fontWeight: FontWeight.w400, decoration: TextDecoration.none),
                                   recognizer: TapGestureRecognizer()..onTap = () {},
                                 ),
                               ],

@@ -268,18 +268,10 @@ class _GroupChatMessageListState extends State<GroupChatMessageList> {
             onPressed: () {
               Navigator.push(context, createPageRoute(LinkToGroupScreen(group: widget.group)));
             },
-            icon: Icon(
-              Icons.link,
-              size: 20,
-              color: colorsController.getColor(colorsController.selectedColorScheme.value),
-            ),
+            icon: Icon(Icons.link, size: 20, color: colorsController.getColor(colorsController.selectedColorScheme.value)),
             label: Text(
               S.of(context).inviteViaLink,
-              style: TextStyle(
-                color: colorsController.getColor(colorsController.selectedColorScheme.value),
-                fontSize: ChatifySizes.fontSizeMd,
-                fontWeight: FontWeight.w400,
-              ),
+              style: TextStyle(color: colorsController.getColor(colorsController.selectedColorScheme.value), fontSize: ChatifySizes.fontSizeMd, fontWeight: FontWeight.w400),
             ),
             style: OutlinedButton.styleFrom(
               splashFactory: NoSplash.splashFactory,
@@ -352,4 +344,3 @@ class _GroupChatMessageListState extends State<GroupChatMessageList> {
     );
   }
 }
-

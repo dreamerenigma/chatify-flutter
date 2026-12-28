@@ -1,4 +1,10 @@
+import 'dart:developer';
 import 'dart:io';
+import 'package:chatify/core/services/android/installed_apps_service.dart';
+import 'package:chatify/features/updates/models/installed_app_model.dart';
+import 'package:chatify/features/updates/widgets/dialogs/overlays/albums_overlay.dart';
+import 'package:chatify/features/updates/widgets/dialogs/overlays/apps_overlay.dart';
+import 'package:chatify/features/updates/widgets/dialogs/tiles/camera_preview_tile.dart';
 import 'package:chatify/features/utils/widgets/scrolls/no_glow_scroll_behavior.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:getxify/getxify.dart';
@@ -15,10 +21,8 @@ import '../../../chat/models/user_model.dart';
 import '../../../personalization/widgets/dialogs/light_dialog.dart';
 import '../../screens/add_detail_image_screen.dart';
 import '../../screens/enter_status_screen.dart';
-import '../images/camera_screen.dart';
 import '../options/action_option.dart';
 import 'create_maket_bottom_dialog.dart';
-import 'overlays/albums_overlay.dart';
 
 void showAddStatusBottomDialog(BuildContext context, UserModel user) {
   showModalBottomSheet(
@@ -46,6 +50,7 @@ class _AddStatusBottomSheetState extends State<AddStatusBottomSheet> {
   final ScrollController _scrollController = ScrollController();
   final List<AssetEntity> selectedImages = [];
   final LayerLink _albumsLayerLink = LayerLink();
+  late Future<List<AssetEntity>> imagesFuture;
   bool isLoadingAlbums = true;
   bool isAlbumsExpanded = false;
   bool isSelectionMode = false;
@@ -63,16 +68,51 @@ class _AddStatusBottomSheetState extends State<AddStatusBottomSheet> {
     return index + 1;
   }
 
+  String _getLocalizedAlbumName(AssetPathEntity album) {
+    final name = album.name.trim().toLowerCase();
+
+    if (album.isAll) {
+      return 'Недавние';
+    }
+
+    switch (name) {
+      case 'recent':
+      case 'recents':
+      case 'all':
+        return 'Недавние';
+      case 'download':
+      case 'downloads':
+        return 'Загрузки';
+      case 'camera':
+        return 'Камера';
+      case 'screenshots':
+        return 'Скриншоты';
+      case 'movies':
+      case 'movie':
+      case 'videos':
+      case 'video':
+      case 'видео':
+        return S.of(context).video;
+      case 'chatify images':
+        return 'Изображения Chatify';
+      case 'chatify video':
+        return 'Видео Chatify';
+      default:
+        return album.name;
+    }
+  }
+
   @override
   void initState() {
     super.initState();
-    _loadImages();
     _loadAlbums();
+    imagesFuture = Future.value([]);
     _scrollController.addListener(_onScroll);
   }
 
   @override
   void dispose() {
+    _closeAlbumsOverlay();
     _scrollController.dispose();
     super.dispose();
   }
@@ -92,6 +132,11 @@ class _AddStatusBottomSheetState extends State<AddStatusBottomSheet> {
     });
   }
 
+  void _onScroll() {
+    if (_scrollController.position.isScrollingNotifier.value) {
+    }
+  }
+
   void _closeAlbumsOverlay() {
     if (albumsOverlay?.mounted ?? false) {
       albumsOverlay!.remove();
@@ -100,52 +145,61 @@ class _AddStatusBottomSheetState extends State<AddStatusBottomSheet> {
     albumsOverlay = null;
   }
 
-  void _onScroll() {
-    if (_scrollController.position.isScrollingNotifier.value) {
-    }
-  }
+  Future<List<AssetEntity>> _loadImages(AssetPathEntity album) async {
+    final images = await album.getAssetListPaged(page: 0, size: 200);
 
-  Future<List<AssetEntity>> _loadImages() async {
-    final permission = await PhotoManager.requestPermissionExtend();
-
-    if (!permission.isAuth && !permission.hasAccess) {
-      return [];
-    }
-
-    final albums = await PhotoManager.getAssetPathList(type: RequestType.image, hasAll: true, onlyAll: true);
-
-    if (albums.isEmpty) {
-      return [];
-    }
-
-    final recentAlbum = albums.first;
-    final images = await recentAlbum.getAssetListPaged(page: 0, size: 200);
-
-    images.sort((a, b) => b.createDateTime.compareTo(a.createDateTime));
+    images.sort((a, b) => b.createDateTime.compareTo(a.createDateTime),);
 
     return images;
   }
 
   Future<void> _loadAlbums() async {
-    final permission = await PhotoManager.requestPermissionExtend();
+    try {
+      final permission = await PhotoManager.requestPermissionExtend();
 
-    if (!permission.isAuth && !permission.hasAccess) {
-      return;
-    }
+      if (!permission.isAuth && !permission.hasAccess) {
+        if (!mounted) return;
 
-    final result = await PhotoManager.getAssetPathList(type: RequestType.image, hasAll: true, onlyAll: false);
+        setState(() {
+          isLoadingAlbums = false;
+        });
 
-    if (!mounted) return;
-
-    setState(() {
-      albums = result;
-
-      if (albums.isNotEmpty) {
-        selectedAlbum = albums.first;
+        return;
       }
 
-      isLoadingAlbums = false;
-    });
+      final result = await PhotoManager.getAssetPathList(
+        type: RequestType.common,
+        hasAll: true,
+        onlyAll: false,
+        filterOption: FilterOptionGroup(orders: [OrderOption(type: OrderOptionType.createDate, asc: false)]),
+      );
+
+      if (!mounted) return;
+
+      final defaultAlbum = result.firstWhere((album) => album.isAll, orElse: () => result.first);
+
+      setState(() {
+        albums = result;
+        selectedAlbum = defaultAlbum;
+        imagesFuture = _loadImages(defaultAlbum);
+        isLoadingAlbums = false;
+      });
+
+      log('ALBUMS COUNT: ${albums.length}');
+
+      for (final album in albums) {
+        log('${album.name} | ${await album.assetCountAsync} assets');
+      }
+    } catch (e, stackTrace) {
+      log('Error loading albums: $e');
+      debugPrintStack(stackTrace: stackTrace);
+
+      if (!mounted) return;
+
+      setState(() {
+        isLoadingAlbums = false;
+      });
+    }
   }
 
   @override
@@ -191,6 +245,8 @@ class _AddStatusBottomSheetState extends State<AddStatusBottomSheet> {
                                 ActionOption(
                                   icon: Remix.text,
                                   label: S.of(context).text,
+                                  fontSize: 13,
+                                  showIconBackground: true,
                                   onTap: () {
                                     Navigator.push(context, createPageRoute(EnterStatusScreen(user: APIs.me)));
                                   },
@@ -199,6 +255,8 @@ class _AddStatusBottomSheetState extends State<AddStatusBottomSheet> {
                                 ActionOption(
                                   icon: UniconsLine.window_grid,
                                   label: S.of(context).layout,
+                                  fontSize: 13,
+                                  showIconBackground: true,
                                   onTap: () {
                                     showCreateLayoutBottomDialog(context);
                                   },
@@ -207,6 +265,8 @@ class _AddStatusBottomSheetState extends State<AddStatusBottomSheet> {
                                 ActionOption(
                                   icon: Icons.mic,
                                   label: S.of(context).voice,
+                                  fontSize: 13,
+                                  showIconBackground: true,
                                   onTap: () {
                                     Navigator.push(context, createPageRoute(EnterStatusScreen(user: APIs.me)));
                                   },
@@ -216,7 +276,7 @@ class _AddStatusBottomSheetState extends State<AddStatusBottomSheet> {
                           ),
                           const SizedBox(height: 12),
                           _buildAlbums(context),
-                          const SizedBox(height: 8),
+                          const SizedBox(height: 4),
                           _buildImageGrid(context),
                         ],
                       ),
@@ -265,27 +325,63 @@ class _AddStatusBottomSheetState extends State<AddStatusBottomSheet> {
       padding: const EdgeInsets.symmetric(horizontal: 6),
       child: Builder(
         builder: (buttonContext) {
-          return Material(
-            color: ChatifyColors.transparent,
-            child: InkWell(
+          return CompositedTransformTarget(
+            link: _albumsLayerLink,
+            child: Material(
+              color: ChatifyColors.transparent,
               borderRadius: BorderRadius.circular(6),
-              splashFactory: NoSplash.splashFactory,
-              splashColor: context.isDarkMode ? ChatifyColors.darkerGrey.withAlpha((0.15 * 255).toInt()) : ChatifyColors.grey,
-              highlightColor: context.isDarkMode ? ChatifyColors.darkerGrey.withAlpha((0.15 * 255).toInt()) : ChatifyColors.grey,
-              hoverColor: context.isDarkMode ? ChatifyColors.darkerGrey.withAlpha((0.15 * 255).toInt()) : ChatifyColors.grey,
-              onTap: () {
-                _closeAlbumsOverlay();
-                albumsOverlay = showAlbumsOverlay(buttonContext, albums: albums, isLoadingAlbums: isLoadingAlbums, link: _albumsLayerLink);
-              },
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(S.of(context).recent, style: TextStyle(color: ChatifyColors.darkGrey, fontSize: ChatifySizes.fontSizeMd, fontWeight: FontWeight.w400)),
-                    const SizedBox(width: 4),
-                    const Icon(Icons.arrow_drop_down_sharp, size: 22),
-                  ],
+              child: InkWell(
+                borderRadius: BorderRadius.circular(6),
+                splashFactory: NoSplash.splashFactory,
+                splashColor: context.isDarkMode ? ChatifyColors.darkerGrey.withAlpha((0.15 * 255).toInt()) : ChatifyColors.grey,
+                highlightColor: context.isDarkMode ? ChatifyColors.darkerGrey.withAlpha((0.15 * 255).toInt()) : ChatifyColors.grey,
+                hoverColor: context.isDarkMode ? ChatifyColors.darkerGrey.withAlpha((0.15 * 255).toInt()) : ChatifyColors.grey,
+                onTap: () {
+                  _closeAlbumsOverlay();
+
+                  albumsOverlay = showAlbumsOverlay(
+                    buttonContext,
+                    albums: albums,
+                    isLoadingAlbums: isLoadingAlbums,
+                    link: _albumsLayerLink,
+                    offset: const Offset(8, 0),
+                    onAlbumSelected: (AssetPathEntity album) {
+                      setState(() {
+                        selectedAlbum = album;
+                        imagesFuture = _loadImages(album);
+                      });
+                    },
+                    onMoreAppsSelected: () {
+                      showAppsOverlay(
+                        buttonContext,
+                        link: _albumsLayerLink,
+                        offset: const Offset(8, 0),
+                        onAppSelected: (InstalledAppModel app) async {
+                          log('Selected app: ${app.appName}');
+                          log('Package: ${app.packageName}');
+                          log('MIME types: ${app.mimeTypes}');
+
+                          final result = await InstalledAppsService.openApp(packageName: app.packageName, mimeType: '*/*');
+
+                          log('App result: $result');
+                        },
+                      );
+                    },
+                  );
+                },
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        selectedAlbum != null ? _getLocalizedAlbumName(selectedAlbum!) : S.of(context).recent,
+                        style: TextStyle(color: ChatifyColors.darkGrey, fontSize: ChatifySizes.fontSizeMd, fontWeight: FontWeight.w400),
+                      ),
+                      const SizedBox(width: 4),
+                      const Icon(Icons.arrow_drop_down_sharp, size: 23),
+                    ],
+                  ),
                 ),
               ),
             ),
@@ -297,7 +393,7 @@ class _AddStatusBottomSheetState extends State<AddStatusBottomSheet> {
 
   Widget _buildImageGrid(BuildContext context) {
     return FutureBuilder<List<AssetEntity>>(
-      future: _loadImages(),
+      future: imagesFuture,
       builder: (context, snapshot) {
         if (snapshot.connectionState == ConnectionState.waiting) {
           return Padding(padding: const EdgeInsets.all(30), child: Center(child: CircularProgressIndicator(valueColor: AlwaysStoppedAnimation<Color>(colorsController.getColor(colorsController.selectedColorScheme.value)))));
@@ -315,7 +411,9 @@ class _AddStatusBottomSheetState extends State<AddStatusBottomSheet> {
         if (images.isEmpty) {
           return Padding(
             padding: const EdgeInsets.all(30),
-            child: Center(child: Text('Фотографии не найдены', style: TextStyle(color: context.isDarkMode ? ChatifyColors.white : ChatifyColors.black))),
+            child: Center(
+              child: Text('Фотографии не найдены', style: TextStyle(color: context.isDarkMode ? ChatifyColors.white : ChatifyColors.black, fontWeight: FontWeight.w400)),
+            ),
           );
         }
 
@@ -326,7 +424,7 @@ class _AddStatusBottomSheetState extends State<AddStatusBottomSheet> {
           gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 3, crossAxisSpacing: 3, mainAxisSpacing: 3, childAspectRatio: 1),
           itemBuilder: (context, index) {
             if (index == 0) {
-              return _buildCameraTile(context);
+              return CameraPreviewTile(user: widget.user);
             }
             final asset = images[index - 1];
 
@@ -334,32 +432,6 @@ class _AddStatusBottomSheetState extends State<AddStatusBottomSheet> {
           },
         );
       },
-    );
-  }
-
-  Widget _buildCameraTile(BuildContext context) {
-    return Material(
-      color: ChatifyColors.transparent,
-      child: InkWell(
-        splashFactory: NoSplash.splashFactory,
-        splashColor: context.isDarkMode ? ChatifyColors.darkerGrey.withAlpha((0.15 * 255).toInt()) : ChatifyColors.grey,
-        highlightColor: context.isDarkMode ? ChatifyColors.darkerGrey.withAlpha((0.15 * 255).toInt()) : ChatifyColors.grey,
-        hoverColor: context.isDarkMode ? ChatifyColors.darkerGrey.withAlpha((0.15 * 255).toInt()) : ChatifyColors.grey,
-        onTap: () {
-          Navigator.push(context, createPageRoute(CameraScreen(chatTarget: widget.user)));
-        },
-        child: Container(
-          decoration: BoxDecoration(color: ChatifyColors.transparent, border: Border.all(color: context.isDarkMode ? ChatifyColors.softNight : ChatifyColors.grey, width: 1)),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(Icons.camera_alt_outlined, size: 28, color: colorsController.getColor(colorsController.selectedColorScheme.value)),
-              const SizedBox(height: 6),
-              Text(S.of(context).camera, style: TextStyle(fontSize: ChatifySizes.fontSizeSm, color: context.isDarkMode ? ChatifyColors.white : ChatifyColors.black)),
-            ],
-          ),
-        ),
-      ),
     );
   }
 
@@ -463,7 +535,7 @@ class _AddStatusBottomSheetState extends State<AddStatusBottomSheet> {
                   hoverColor: context.isDarkMode ? ChatifyColors.darkerGrey.withAlpha((0.15 * 255).toInt()) : ChatifyColors.grey,
                   customBorder: const CircleBorder(),
                   onTap: () {},
-                  child: const Center(child: Icon(Icons.check_rounded, size: 24, color: ChatifyColors.white)),
+                  child: const Center(child: Icon(Icons.check_rounded, size: 25, color: ChatifyColors.white)),
                 ),
               ),
             ),
@@ -473,4 +545,3 @@ class _AddStatusBottomSheetState extends State<AddStatusBottomSheet> {
     );
   }
 }
-

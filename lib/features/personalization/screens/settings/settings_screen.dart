@@ -178,7 +178,7 @@ class SettingsScreenState extends State<SettingsScreen> {
                   focusNode: searchFocusNode,
                   cursorColor: colorsController.getColor(colorsController.selectedColorScheme.value),
                   controller: searchController,
-                  style: TextStyle(fontSize: ChatifySizes.fontSizeMd, letterSpacing: 0.5),
+                  style: TextStyle(fontSize: ChatifySizes.fontSizeMd, fontWeight: FontWeight.w400, letterSpacing: 0.5),
                   decoration: InputDecoration(
                     hintText: S.of(context).settingsSearch,
                     hintStyle: TextStyle(fontSize: ChatifySizes.fontSizeMd),
@@ -192,7 +192,7 @@ class SettingsScreenState extends State<SettingsScreen> {
             : Text(S.of(context).settings, style: TextStyle(fontSize: ChatifySizes.fontSizeMg, fontWeight: FontWeight.w400)),
           actions: [
             IconButton(
-              icon: Icon(isSearching ? CupertinoIcons.clear_circled_solid : Icons.search),
+              icon: Icon(isSearching ? CupertinoIcons.clear_circled_solid : Icons.search, size: 25),
               onPressed: toggleSearch,
             ),
           ],
@@ -322,7 +322,7 @@ class SettingsScreenState extends State<SettingsScreen> {
                                           onPressed: () {
                                             showAddUserBottomSheet(context, widget.user.image, widget.user.name, widget.user.phoneNumber);
                                           },
-                                          icon: Icon(Icons.add_circle_outline_rounded, color: colorsController.getColor(colorsController.selectedColorScheme.value), size: 26),
+                                          icon: Icon(Icons.add_circle_outline_rounded, size: 25, color: colorsController.getColor(colorsController.selectedColorScheme.value)),
                                         );
                                       }),
                                     ],
@@ -390,10 +390,14 @@ class SettingsScreenState extends State<SettingsScreen> {
                   SizedBox(height: 4),
                   RichText(
                     text: TextSpan(
-                      style: TextStyle(fontSize: 15, fontWeight: FontWeight.w400, height: 1.2, color: context.isDarkMode ? ChatifyColors.white : ChatifyColors.black),
+                      style: TextStyle(color: context.isDarkMode ? ChatifyColors.white : ChatifyColors.black, fontSize: 15, fontWeight: FontWeight.w400, height: 1.2),
                       children: [
                         TextSpan(text: subtitle),
-                        TextSpan(text: actionText, style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: colorsController.getColor(colorsController.selectedColorScheme.value)), recognizer: TapGestureRecognizer()..onTap = onActionTap),
+                        TextSpan(
+                          text: actionText,
+                          style: TextStyle(color: colorsController.getColor(colorsController.selectedColorScheme.value), fontSize: 15, fontWeight: FontWeight.bold),
+                          recognizer: TapGestureRecognizer()..onTap = onActionTap,
+                        ),
                       ],
                     ),
                   ),
@@ -451,4 +455,3 @@ class SettingsScreenState extends State<SettingsScreen> {
     );
   }
 }
-

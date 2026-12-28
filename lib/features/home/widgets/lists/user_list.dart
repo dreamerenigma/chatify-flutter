@@ -90,4 +90,3 @@ class _UserListState extends State<UserList> {
     return ChatUserCard(user: user, isSelected: widget.selectedUserIds.contains(user.id), isPinned: isPinned, isMuted: isMuted, onUserSelected: widget.onUserSelected);
   }
 }
-

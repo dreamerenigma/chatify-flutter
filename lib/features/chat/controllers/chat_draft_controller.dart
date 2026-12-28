@@ -51,4 +51,3 @@ class ChatDraftController extends GetxController {
     await prefs.remove('${AppKeys.prefix}$chatId');
   }
 }
-

@@ -104,7 +104,7 @@ class SelectCountryScreenState extends State<SelectCountryScreen> {
             ),
             title: Text(S.of(context).selectCountry, style: TextStyle(fontSize: ChatifySizes.fontSizeMg, fontWeight: FontWeight.w400)),
             actions: [
-              IconButton(icon: const Icon(Icons.search), onPressed: _toggleSearch),
+              IconButton(icon: const Icon(Icons.search, size: 25), onPressed: _toggleSearch),
             ],
           ),
         ),
@@ -112,42 +112,57 @@ class SelectCountryScreenState extends State<SelectCountryScreen> {
       body: Column(
         children: [
           if (_isSearching)
-          Padding(
-            padding: EdgeInsets.only(left: 12, right: 12, top: MediaQuery.of(context).padding.top + 5, bottom: 4),
-            child: Row(
-              children: [
-                Expanded(
-                  child: TextSelectionTheme(
-                    data: TextSelectionThemeData(
-                      cursorColor: colorsController.getColor(colorsController.selectedColorScheme.value),
-                      selectionColor: colorsController.getColor(colorsController.selectedColorScheme.value).withAlpha((0.3 * 255).toInt()),
-                      selectionHandleColor: colorsController.getColor(colorsController.selectedColorScheme.value),
-                    ),
-                    child: TextField(
-                      controller: _searchController,
-                      focusNode: _searchFocusNode,
-                      textCapitalization: TextCapitalization.sentences,
-                      decoration: InputDecoration(
-                        filled: true,
-                        fillColor: context.isDarkMode ? ChatifyColors.popupColorDark.withAlpha((0.5 * 255).toInt()) : ChatifyColors.grey.withAlpha((0.2 * 255).toInt()),
-                        hintText: S.of(context).searchCountries,
-                        hintStyle: TextStyle(color: ChatifyColors.darkGrey, fontSize: ChatifySizes.fontSizeMd),
-                        contentPadding: const EdgeInsets.symmetric(horizontal: 16.0),
-                        border: OutlineInputBorder(borderRadius: BorderRadius.circular(20), borderSide: BorderSide.none),
-                        enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(20), borderSide: BorderSide.none),
-                        focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(20), borderSide: BorderSide.none),
-                        prefixIcon: IconButton(
-                          icon: Icon(Icons.arrow_back, color: context.isDarkMode ? ChatifyColors.white : ChatifyColors.black),
-                          onPressed: _toggleSearch,
-                        ),
+            Padding(
+              padding: EdgeInsets.only(left: 12, right: 12, top: MediaQuery.of(context).padding.top + 5, bottom: MediaQuery.of(context).padding.bottom + 4),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: TextSelectionTheme(
+                      data: TextSelectionThemeData(
+                        cursorColor: colorsController.getColor(colorsController.selectedColorScheme.value),
+                        selectionColor: colorsController.getColor(colorsController.selectedColorScheme.value).withAlpha((0.3 * 255).toInt()),
+                        selectionHandleColor: colorsController.getColor(colorsController.selectedColorScheme.value),
                       ),
-                      onChanged: (value) {},
+                      child: TextField(
+                        controller: _searchController,
+                        focusNode: _searchFocusNode,
+                        textCapitalization: TextCapitalization.sentences,
+                        style: TextStyle(fontSize: ChatifySizes.fontSizeMd, fontWeight: FontWeight.w400),
+                        decoration: InputDecoration(
+                          filled: true,
+                          fillColor: context.isDarkMode ? ChatifyColors.popupColorDark.withAlpha((0.5 * 255).toInt()) : ChatifyColors.grey.withAlpha((0.2 * 255).toInt()),
+                          hintText: S.of(context).searchCountries,
+                          hintStyle: TextStyle(color: ChatifyColors.darkGrey, fontSize: ChatifySizes.fontSizeMd, fontWeight: FontWeight.w400),
+                          contentPadding: const EdgeInsets.symmetric(horizontal: 16),
+                          border: OutlineInputBorder(borderRadius: BorderRadius.circular(20), borderSide: BorderSide.none),
+                          enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(20), borderSide: BorderSide.none),
+                          focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(20), borderSide: BorderSide.none),
+                          prefixIcon: IconButton(
+                            icon: Icon(Icons.arrow_back_rounded, size: 25, color: context.isDarkMode ? ChatifyColors.white : ChatifyColors.black),
+                            onPressed: _toggleSearch,
+                          ),
+                          suffixIcon: ValueListenableBuilder<TextEditingValue>(
+                            valueListenable: _searchController,
+                            builder: (context, value, child) {
+                              if (value.text.isEmpty) return const SizedBox.shrink();
+
+                              return IconButton(
+                                icon: Icon(Icons.close_rounded, size: 25, color: context.isDarkMode ? ChatifyColors.white : ChatifyColors.black),
+                                onPressed: () {
+                                  _searchController.clear();
+                                  _searchFocusNode.requestFocus();
+                                },
+                              );
+                            },
+                          ),
+                        ),
+                        onChanged: (value) {},
+                      ),
                     ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
-          ),
           Expanded(
             child: ScrollbarTheme(
               data: ScrollbarThemeData(thumbColor: WidgetStateProperty.all(ChatifyColors.darkerGrey)),
@@ -159,6 +174,7 @@ class SelectCountryScreenState extends State<SelectCountryScreen> {
                   child: ListView.separated(
                     itemCount: _filteredCountries.length,
                     separatorBuilder: (context, index) => CustomDivider(indent: 20, endIndent: 20, left: 0, right: 0, top: 0, bottom: 0),
+                    padding: EdgeInsets.zero,
                     itemBuilder: (context, index) {
                       final country = _filteredCountries[index];
                       final isSelected = country == countryController.selectedCountry.value;
@@ -208,7 +224,7 @@ class SelectCountryScreenState extends State<SelectCountryScreen> {
                                 Text(country.code, style: TextStyle(color: ChatifyColors.darkGrey, fontSize: ChatifySizes.fontSizeLg, fontWeight: FontWeight.w600)),
                                 if (isSelected) ...[
                                   const SizedBox(width: 10),
-                                  Icon(Icons.check, color: accentColor, size: 18),
+                                  Icon(Icons.check, size: 18, color: accentColor),
                                 ] else
                                   const SizedBox(width: 28),
                               ],
@@ -227,4 +243,3 @@ class SelectCountryScreenState extends State<SelectCountryScreen> {
     );
   }
 }
-

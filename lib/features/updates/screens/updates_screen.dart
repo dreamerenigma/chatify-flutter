@@ -1,5 +1,10 @@
 import 'dart:async';
 import 'dart:developer';
+import 'package:chatify/api/channel_api.dart';
+import 'package:chatify/data/channels_data.dart';
+import 'package:chatify/features/channel/screens/channel_screen.dart';
+import 'package:chatify/features/home/widgets/cards/info_banner_card.dart';
+import 'package:chatify/features/utils/widgets/dividers/custom_divider.dart';
 import 'package:chatify/routes/custom_page_route.dart';
 import 'package:chatify/utils/constants/app_sizes.dart';
 import 'package:chatify/utils/constants/app_vectors.dart';
@@ -9,7 +14,6 @@ import 'package:getxify/getxify.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../../api/apis.dart';
-import '../../../data/channels_data.dart';
 import '../../../generated/l10n/l10n.dart';
 import '../../../utils/constants/app_colors.dart';
 import '../../../utils/constants/app_keys.dart';
@@ -56,13 +60,15 @@ class UpdatesScreenState extends State<UpdatesScreen> {
   bool hasViewedLatestStatus = false;
   bool isLatestStatusesExpanded = true;
   bool isRecommendedExpanded = true;
+  bool isInfoBannerDismissed = false;
+  bool isLoadingChannels = true;
   int selectedIndex = 2;
   String? _statusImageUrl;
   String? _profileImageUrl;
   List<UserModel> list = [];
-  List<ChannelModel> allChannels = channels;
+  List<ChannelModel> allChannels = [];
   List<ChannelModel> subscribedChannels = [];
-  List<ChannelModel> recommendedChannels = [];
+  List<ChannelModel> recommendedChannels = channels;
   UserStatusModel? userStatus;
   Timer? _statusExpirationTimer;
   Timer? _statusTimeUpdateTimer;
@@ -72,7 +78,8 @@ class UpdatesScreenState extends State<UpdatesScreen> {
     super.initState();
     _loadStatusImage();
     _loadLatestStatusesExpanded();
-    _updateRecommendedChannels();
+    _loadInfoBannerState();
+    _loadChannels();
   }
 
   @override
@@ -130,11 +137,64 @@ class UpdatesScreenState extends State<UpdatesScreen> {
     } catch (e) {
       log('Ошибка загрузки изображения статуса: $e');
     } finally {
+      if (mounted) {
+        setState(() {
+          isLoadingStatus = false;
+        });
+      }
+    }
+  }
+
+  Future<void> _loadInfoBannerState() async {
+    final prefs = await SharedPreferences.getInstance();
+
+    if (!mounted) return;
+
+    setState(() {
+      isInfoBannerDismissed = prefs.getBool(AppKeys.updatesInfoBannerDismissedKey) ?? false;
+    });
+  }
+
+  Future<void> _dismissInfoBanner() async {
+    setState(() {
+      isInfoBannerDismissed = true;
+    });
+
+    final prefs = await SharedPreferences.getInstance();
+
+    await prefs.setBool(AppKeys.updatesInfoBannerDismissedKey, true);
+  }
+
+  Future<void> _loadChannels() async {
+    try {
+      final result = await ChannelApi.getChannels();
+
       if (!mounted) return;
 
       setState(() {
-        isLoadingStatus = false;
+        allChannels = result;
       });
+    } catch (e) {
+      log('Ошибка загрузки каналов: $e');
+    } finally {
+      if (mounted) {
+        setState(() {
+          isLoadingChannels = false;
+        });
+      }
+    }
+  }
+
+  Future<void> _openCreateChannel() async {
+    final result = await showCreateChannelBottomSheet(
+      context,
+      widget.user,
+    );
+
+    if (!mounted) return;
+
+    if (result == true) {
+      await _loadChannels();
     }
   }
 
@@ -208,17 +268,9 @@ class UpdatesScreenState extends State<UpdatesScreen> {
     box.write('isExpanded', isExpanded.value);
   }
 
-  void _updateRecommendedChannels() {
-    final subscribedIds = subscribedChannels.map((channel) => channel.id).toSet();
-
-    recommendedChannels = allChannels.where((channel) => !subscribedIds.contains(channel.id)).toList()..sort((a, b) => b.subscribersCount.compareTo(a.subscribersCount));
-  }
-
   @override
   Widget build(BuildContext context) {
-    final subscribedIds = <String>{'channel_001', 'channel_002', 'channel_003', 'channel_004'};
-    final subscribedChannels = allChannels.where((channel) => subscribedIds.contains(channel.id)).toList();
-    final recommendedChannels = allChannels.where((channel) => !subscribedIds.contains(channel.id)).toList()..sort((a, b) => b.subscribersCount.compareTo(a.subscribersCount));
+    final myChannels = allChannels.where((channel) => channel.ownerId == widget.user.id).toList()..sort((a, b) => b.createdAt.compareTo(a.createdAt));
 
     return GestureDetector(
       onTap: () {
@@ -242,6 +294,7 @@ class UpdatesScreenState extends State<UpdatesScreen> {
               });
             }
           },
+          onQrScan: () {},
           onToggleSearch: () {
             setState(() {
               isSearching = !isSearching;
@@ -279,6 +332,17 @@ class UpdatesScreenState extends State<UpdatesScreen> {
                     value: 1,
                     padding: const EdgeInsets.symmetric(horizontal: 4),
                     child: AppPopupMenuItem(
+                      text: 'Создать канал',
+                      onTap: () {
+                        Navigator.pop(context);
+                        _openCreateChannel();
+                      },
+                    ),
+                  ),
+                  PopupMenuItem(
+                    value: 2,
+                    padding: const EdgeInsets.symmetric(horizontal: 4),
+                    child: AppPopupMenuItem(
                       text: S.of(context).confidentialityStatus,
                       onTap: () {
                         Navigator.pop(context);
@@ -287,18 +351,17 @@ class UpdatesScreenState extends State<UpdatesScreen> {
                     ),
                   ),
                   PopupMenuItem(
-                    value: 2,
+                    value: 3,
                     padding: const EdgeInsets.symmetric(horizontal: 4),
                     child: AppPopupMenuItem(
-                      text: 'Создать канал',
+                      text: 'Общий',
                       onTap: () {
                         Navigator.pop(context);
-                        showCreateChannelBottomSheet(context, widget.user);
                       },
                     ),
                   ),
                   PopupMenuItem(
-                    value: 3,
+                    value: 4,
                     padding: const EdgeInsets.symmetric(horizontal: 4),
                     child: AppPopupMenuItem(
                       text: S.of(context).settings,
@@ -319,13 +382,42 @@ class UpdatesScreenState extends State<UpdatesScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+                if (!isInfoBannerDismissed)
+                  InfoBannerCard(
+                    subtitle: 'Теперь вкладка Обновления содержит разделы Статус и Каналы. ',
+                    actionText: 'Найти каналы.',
+                    padding: EdgeInsetsGeometry.symmetric(horizontal: 8, vertical: 6),
+                    iconAsset: ChatifyVectors.channelsFilled,
+                    iconSize: 30,
+                    onActionTap: () {},
+                    onClose: _dismissInfoBanner,
+                  ),
                 Padding(
                   padding: const EdgeInsets.only(left: 14, right: 14, top: 12, bottom: 8),
                   child: Text('Статус', style: TextStyle(fontSize: ChatifySizes.fontSizeXl, fontWeight: FontWeight.w400)),
                 ),
                 StatusHeaderWidget(user: widget.user, userStatus: userStatus, statusImageUrl: _statusImageUrl, profileImageUrl: _profileImageUrl, onAddStatus: () => showAddStatusBottomDialog(context, widget.user)),
                 Obx(() => viewedUserIds.isNotEmpty ? ViewedStatusWidget(expandController: expandController, colorsController: colorsController) : const SizedBox.shrink()),
-                const SizedBox(height: 6),
+                SizedBox(height: 20),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 14),
+                  child: Column(
+                    children: [
+                      Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              'Скрытые обновления',
+                              style: TextStyle(color: context.isDarkMode ? ChatifyColors.darkGrey : ChatifyColors.darkerGrey, fontSize: ChatifySizes.fontSizeMd, fontWeight: FontWeight.w400),
+                            ),
+                          ),
+                          Icon(Icons.keyboard_arrow_down_rounded, size: 23, color: ChatifyColors.darkGrey),
+                        ],
+                      ),
+                      CustomDivider(indent: 0, endIndent: 0, left: 0, right: 0, top: 7, bottom: 15),
+                    ],
+                  ),
+                ),
                 Padding(
                   padding: const EdgeInsets.only(left: 14, right: 5, top: 15, bottom: 10),
                   child: Column(
@@ -336,7 +428,25 @@ class UpdatesScreenState extends State<UpdatesScreen> {
                         children: [
                           Text('Каналы', style: TextStyle(fontSize: ChatifySizes.fontSizeXl, fontWeight: FontWeight.w400)),
                           Spacer(),
-                          if (subscribedChannels.isNotEmpty) ...[
+                          if (myChannels.isEmpty)
+                            Material(
+                              color: ChatifyColors.transparent,
+                              child: InkWell(
+                                splashFactory: NoSplash.splashFactory,
+                                borderRadius: BorderRadius.circular(20),
+                                splashColor: context.isDarkMode ? ChatifyColors.darkerGrey.withAlpha((0.15 * 255).toInt()) : ChatifyColors.grey,
+                                highlightColor: context.isDarkMode ? ChatifyColors.darkerGrey.withAlpha((0.15 * 255).toInt()) : ChatifyColors.grey,
+                                hoverColor: context.isDarkMode ? ChatifyColors.darkerGrey.withAlpha((0.15 * 255).toInt()) : ChatifyColors.grey,
+                                onTap: () {
+                                  _openCreateChannel();
+                                },
+                                child: Padding(
+                                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 5),
+                                  child: Icon(Icons.add_rounded, size: 28, color: context.isDarkMode ? ChatifyColors.darkGrey : ChatifyColors.black),
+                                ),
+                              ),
+                            ),
+                          if (!isLoadingChannels && myChannels.isNotEmpty) ...[
                             Text(
                               'Смотреть',
                               style: TextStyle(color: colorsController.getColor(colorsController.selectedColorScheme.value), fontSize: ChatifySizes.fontSizeMd, fontWeight: FontWeight.w400),
@@ -346,11 +456,14 @@ class UpdatesScreenState extends State<UpdatesScreen> {
                           ],
                         ],
                       ),
-                      if (!subscribedChannels.isNotEmpty) ...[
+                      if (!isLoadingChannels && myChannels.isEmpty) ...[
                         const SizedBox(height: 8),
-                        Text(
-                          'Будьте в курсе тем, которые вам интересны. Ниже вы найдете каналы, на которые можно подписаться.',
-                          style: TextStyle(color: ChatifyColors.darkGrey, fontSize: ChatifySizes.fontSizeSm, fontWeight: FontWeight.w400),
+                        Padding(
+                          padding: const EdgeInsets.only(right: 16),
+                          child: Text(
+                            'Будьте в курсе событий, которые вас интересуют. Ниже вы найдете каналы, на которые можно подписаться.',
+                            style: TextStyle(color: ChatifyColors.darkGrey, fontSize: ChatifySizes.fontSizeSm, fontWeight: FontWeight.w400),
+                          ),
                         ),
                       ],
                     ],
@@ -359,20 +472,27 @@ class UpdatesScreenState extends State<UpdatesScreen> {
                 Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    ScrollConfiguration(
-                      behavior: NoGlowScrollBehavior(),
-                      child: ListView.builder(
-                        shrinkWrap: true,
-                        physics: const NeverScrollableScrollPhysics(),
-                        padding: EdgeInsets.only(left: 4, right: 4, bottom: 8),
-                        itemCount: subscribedChannels.length,
-                        itemBuilder: (context, index) {
-                          final channel = subscribedChannels[index];
+                    if (!isLoadingChannels)
+                      ScrollConfiguration(
+                        behavior: NoGlowScrollBehavior(),
+                        child: ListView.builder(
+                          shrinkWrap: true,
+                          physics: const NeverScrollableScrollPhysics(),
+                          padding: EdgeInsets.only(left: 4, right: 4, bottom: 8),
+                          itemCount: myChannels.length,
+                          itemBuilder: (context, index) {
+                            final channel = myChannels[index];
 
-                          return ChannelCard(channel: channel, onTap: () {});
-                        },
+                            return ChannelCard(
+                              channel: channel,
+                              currentUserId: widget.user.id,
+                              onTap: () {
+                                Navigator.push(context, MaterialPageRoute(builder: (context) => ChannelScreen(channel: channel)));
+                              },
+                            );
+                          },
+                        ),
                       ),
-                    ),
                     StatefulBuilder(
                       builder: (context, setState) {
                         return Column(
@@ -380,38 +500,29 @@ class UpdatesScreenState extends State<UpdatesScreen> {
                           children: [
                             Padding(
                               padding: const EdgeInsets.only(left: 14, right: 14, bottom: 12),
-                              child: Row(
-                                children: [
-                                  Expanded(
-                                    child: Text(
-                                      'Рекомендуемые каналы',
-                                      style: TextStyle(color: ChatifyColors.darkGrey, fontSize: ChatifySizes.fontSizeMd, fontWeight: FontWeight.w400),
-                                    ),
-                                  ),
-                                  GestureDetector(
-                                    onTap: () {
-                                      setState(() {
-                                        isRecommendedExpanded = !isRecommendedExpanded;
-                                      });
-                                    },
-                                    child: Container(
-                                      width: 28,
-                                      height: 28,
-                                      decoration: BoxDecoration(
-                                        color: ChatifyColors.darkGrey.withAlpha(20),
-                                        shape: BoxShape.circle,
-                                        boxShadow: [BoxShadow(color: ChatifyColors.black.withAlpha(25), blurRadius: 4, spreadRadius: 1, offset: const Offset(0, 2))],
-                                      ),
-                                      alignment: Alignment.center,
-                                      child: AnimatedRotation(
-                                        turns: isRecommendedExpanded ? 0 : 0.5,
-                                        duration: const Duration(milliseconds: 250),
-                                        curve: Curves.easeInOut,
-                                        child: const Icon(Icons.keyboard_arrow_up_rounded, size: 23, color: ChatifyColors.darkGrey),
+                              child: GestureDetector(
+                                behavior: HitTestBehavior.opaque,
+                                onTap: () {
+                                  setState(() {
+                                    isRecommendedExpanded = !isRecommendedExpanded;
+                                  });
+                                },
+                                child: Row(
+                                  children: [
+                                    Expanded(
+                                      child: Text(
+                                        'Рекомендуемые каналы',
+                                        style: TextStyle(color: ChatifyColors.darkGrey, fontSize: ChatifySizes.fontSizeMd, fontWeight: FontWeight.w400),
                                       ),
                                     ),
-                                  ),
-                                ],
+                                    AnimatedRotation(
+                                      turns: isRecommendedExpanded ? 0 : 0.5,
+                                      duration: const Duration(milliseconds: 250),
+                                      curve: Curves.easeInOut,
+                                      child: const Icon(Icons.keyboard_arrow_up_rounded, size: 23, color: ChatifyColors.darkGrey),
+                                    ),
+                                  ],
+                                ),
                               ),
                             ),
                             AnimatedSize(
@@ -419,15 +530,15 @@ class UpdatesScreenState extends State<UpdatesScreen> {
                               curve: Curves.easeInOut,
                               child: isRecommendedExpanded
                                 ? ListView.builder(
-                                  shrinkWrap: true,
-                                  physics: const NeverScrollableScrollPhysics(),
-                                  itemCount: recommendedChannels.length,
-                                  itemBuilder: (context, index) {
-                                    final channel = recommendedChannels[index];
+                                    shrinkWrap: true,
+                                    physics: const NeverScrollableScrollPhysics(),
+                                    itemCount: recommendedChannels.length,
+                                    itemBuilder: (context, index) {
+                                      final channel = recommendedChannels[index];
 
-                                    return ChannelCard(channel: channel, isSubscribed: false, onTap: () {}, onSubscribe: () {});
-                                  },
-                                )
+                                      return ChannelCard(channel: channel, isSubscribed: false, onTap: () {}, onSubscribe: () {});
+                                    },
+                                  )
                                 : const SizedBox(width: double.infinity),
                             ),
                           ],
@@ -462,7 +573,7 @@ class UpdatesScreenState extends State<UpdatesScreen> {
                           const SizedBox(height: 8),
                           CustomScaleButton(
                             onPressed: () {
-                              showCreateChannelBottomSheet(context, widget.user);
+                              _openCreateChannel();
                             },
                             icon: Icon(Icons.add_rounded, size: 20, color: colorsController.getColor(colorsController.selectedColorScheme.value)),
                             label: Text(
@@ -491,4 +602,3 @@ class UpdatesScreenState extends State<UpdatesScreen> {
     );
   }
 }
-

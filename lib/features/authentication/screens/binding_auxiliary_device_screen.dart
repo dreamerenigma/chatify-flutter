@@ -9,7 +9,7 @@ import '../../../utils/constants/app_sizes.dart';
 import '../widgets/bars/auth_app_bar.dart';
 import '../widgets/widget/qr_code_widget.dart';
 import '../widgets/widget/text_description_widget.dart';
-import 'enter_phone_number.dart';
+import 'enter_phone_number_screen.dart';
 
 class BindingAuxiliaryDeviceScreen extends StatefulWidget {
   const BindingAuxiliaryDeviceScreen({super.key});

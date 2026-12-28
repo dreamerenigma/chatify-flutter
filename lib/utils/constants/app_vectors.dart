@@ -94,6 +94,7 @@ class ChatifyVectors {
   static const String lock = "assets/vectors/lock.svg";
   static const String lockOutline = "assets/vectors/lock_outline.svg";
   static const String lockFilled = "assets/vectors/lock_filled.svg";
+  static const String lockCheckOutline = "assets/vectors/lock_check_outline.svg";
   static const String user = "assets/vectors/user.svg";
   static const String addUser = "assets/vectors/add_user.svg";
   static const String blocked = "assets/vectors/blocked.svg";
@@ -322,6 +323,7 @@ class ChatifyVectors {
   static const String earth = "assets/vectors/earth.svg";
   static const String securitySupport = "assets/vectors/security_support.svg";
   static const String likeDislike = "assets/vectors/like_dislike.svg";
+  static const String dislike = "assets/vectors/dislike.svg";
   static const String handHeart = "assets/vectors/hand_heart.svg";
   static const String heartEmoji = "assets/vectors/heart_emoji.svg";
   static const String laughingEmoji = "assets/vectors/laughing_emoji.svg";
@@ -346,6 +348,7 @@ class ChatifyVectors {
   static const String moon = "assets/vectors/moon.svg";
   static const String refreshTime = "assets/vectors/refresh_time.svg";
   static const String channel = "assets/vectors/channel.svg";
+  static const String channelsFilled = "assets/vectors/channels_filled.svg";
   static const String createChannel = "assets/vectors/create_channel.svg";
   static const String channelOutline = "assets/vectors/channel_outline.svg";
   static const String channelFilled = "assets/vectors/channel_filled.svg";
@@ -353,6 +356,7 @@ class ChatifyVectors {
   static const String updatesFilled = "assets/vectors/updates_filled.svg";
   static const String eyeOff = "assets/vectors/eye_off.svg";
   static const String apps = "assets/vectors/apps.svg";
+  static const String appsFilled = "assets/vectors/apps_filled.svg";
   static const String app = "assets/vectors/app.svg";
   static const String labTest = "assets/vectors/lab_test.svg";
   static const String upload = "assets/vectors/upload.svg";
@@ -360,6 +364,11 @@ class ChatifyVectors {
   static const String masterBot = "assets/vectors/master_bot.svg";
   static const String search = "assets/vectors/search.svg";
   static const String messageAdd = "assets/vectors/message_add.svg";
+  static const String passkeys = "assets/vectors/passkeys.svg";
+  static const String qrCodeScan = "assets/vectors/qr_code_scan.svg";
+  static const String downloads = "assets/vectors/downloads.svg";
+  static const String signal = "assets/vectors/signal.svg";
+  static const String copy = "assets/vectors/copy.svg";
 
   /// -- Flags Country
   static const String abw = '${pathFlags}abw$format';
@@ -543,7 +552,7 @@ class ChatifyVectors {
   static const String sen = '${pathFlags}sen$format';
   static const String vct = '${pathFlags}vct$format';
   static const String kna = '${pathFlags}kna$format';
-  static const String ica = '${pathFlags}ica$format';
+  static const String lca = '${pathFlags}lca$format';
   static const String srb = '${pathFlags}srb$format';
   static const String syc = '${pathFlags}syc$format';
   static const String sle = '${pathFlags}sle$format';

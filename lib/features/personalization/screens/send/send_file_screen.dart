@@ -28,11 +28,13 @@ import 'except_do_not_status_screen.dart';
 class SendFileScreen extends StatefulWidget {
   final String fileToSend;
   final String linkToSend;
+  final bool allowPop;
 
   const SendFileScreen({
     super.key,
     required this.fileToSend,
     required this.linkToSend,
+    this.allowPop = false,
   });
 
   @override
@@ -171,7 +173,7 @@ class SendFileScreenState extends State<SendFileScreen> {
     final usersToShow = isSearching ? searchList : list;
 
     return PopScope(
-      canPop: false,
+      canPop: widget.allowPop,
       onPopInvokedWithResult: (bool didPop, Object? result) {
         if (didPop) return;
 
@@ -530,4 +532,3 @@ class SendFileScreenState extends State<SendFileScreen> {
     );
   }
 }
-

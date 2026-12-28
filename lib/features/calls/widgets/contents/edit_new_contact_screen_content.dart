@@ -1,9 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:getxify/getxify.dart';
-import 'package:getxify/getxify.dart';
-import 'package:getxify/getxify.dart';
-import 'package:getxify/getxify.dart';
 import 'package:get_storage/get_storage.dart';
 import '../../../../api/apis.dart';
 import '../../../../common/widgets/switches/custom_switch.dart';
@@ -434,14 +431,14 @@ class _EditNewContactScreenContentState extends State<EditNewContactScreenConten
                         )),
                         SizedBox(width: 20),
                         Obx(() =>
-                            CustomSwitch(
-                              value: settingsController.syncContacts.value,
-                              onChanged: settingsController.toggleSyncContacts,
-                              switchWidth: 55,
-                              switchHeight: 33,
-                              thumbSize: 25,
-                              thumbPadding: 3,
-                            ),
+                          CustomSwitch(
+                            value: settingsController.syncContacts.value,
+                            onChanged: settingsController.toggleSyncContacts,
+                            switchWidth: 55,
+                            switchHeight: 33,
+                            thumbSize: 25,
+                            thumbPadding: 3,
+                          ),
                         ),
                       ],
                     ),

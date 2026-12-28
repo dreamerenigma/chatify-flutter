@@ -171,7 +171,7 @@ class _AddEmailScreenState extends State<AddEmailScreen> {
                                   scrollDirection: Axis.horizontal,
                                   physics: const ClampingScrollPhysics(),
                                   itemCount: _emailDomains.length,
-                                  separatorBuilder: (_, __) => const SizedBox(width: 10),
+                                  separatorBuilder: (_, _) => const SizedBox(width: 10),
                                   itemBuilder: (context, index) {
                                     final domain = _emailDomains[index];
 
@@ -227,7 +227,10 @@ class _AddEmailScreenState extends State<AddEmailScreen> {
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      Text(S.of(context).next, style: TextStyle(color: isButtonEnabled ? ChatifyColors.black : ChatifyColors.softNight, fontSize: ChatifySizes.fontSizeMd, fontWeight: FontWeight.w400)),
+                      Text(
+                        S.of(context).next,
+                        style: TextStyle(color: isButtonEnabled ? ChatifyColors.black : ChatifyColors.softNight, fontSize: ChatifySizes.fontSizeMd, fontWeight: FontWeight.w400),
+                      ),
                     ],
                   ),
                 ),
@@ -239,4 +242,3 @@ class _AddEmailScreenState extends State<AddEmailScreen> {
     );
   }
 }
-

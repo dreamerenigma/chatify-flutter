@@ -3,7 +3,9 @@ import 'dart:developer';
 import 'dart:io';
 import 'package:android_intent_plus/android_intent.dart';
 import 'package:cached_network_image/cached_network_image.dart';
+import 'package:chatify/features/chat/widgets/cards/mini_app_message_card.dart';
 import 'package:chatify/features/chat/widgets/messages/voice_record_message.dart';
+import 'package:chatify/features/survey/models/survey_votes_source_model.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/gestures.dart';
 import 'package:material_ui/material_ui.dart';
@@ -298,6 +300,7 @@ class SenderMessageState extends State<SenderMessage> {
               && widget.message.type != MessageType.voice
               && widget.message.type != MessageType.survey
               && widget.message.type != MessageType.event
+              && widget.message.type != MessageType.miniApp
             )
             Center(
               child: Container(
@@ -331,6 +334,8 @@ class SenderMessageState extends State<SenderMessage> {
         return _buildSurveyMessage();
       case MessageType.event:
         return _buildEventMessage();
+      case MessageType.miniApp:
+        return _buildMiniAppMessage();
       case MessageType.image:
       case MessageType.gif:
       case MessageType.video:
@@ -661,7 +666,14 @@ class SenderMessageState extends State<SenderMessage> {
       return const SizedBox.shrink();
     }
 
-    return SurveyMessageCard(message: widget.message, survey: survey, isMe: true, conversationId: widget.conversationId, user: widget.user);
+    return SurveyMessageCard(
+      message: widget.message,
+      survey: survey,
+      isMe: true,
+      conversationId: widget.conversationId,
+      user: widget.user,
+      votesSource: SurveyVotesSourceModel.chat(conversationId: widget.conversationId, messageId: widget.message.id),
+    );
   }
 
   Widget _buildEventMessage() {
@@ -687,8 +699,7 @@ class SenderMessageState extends State<SenderMessage> {
               message: widget.message,
               isWebOrWindows: isWebOrWindows,
               isPressed: isPressed,
-              actions: [
-                MessageBubbleModel(title: 'Показать голоса', onTap: () {}),
+              actions: [MessageBubbleModel(title: 'Показать голоса', onTap: () {})
               ],
               onSecondaryTap: _handleSecondaryTap,
               showInnerContainer: true,
@@ -834,5 +845,8 @@ class SenderMessageState extends State<SenderMessage> {
       ),
     );
   }
-}
 
+  Widget _buildMiniAppMessage() {
+    return MiniAppMessageCard(message: widget.message, isSender: true);
+  }
+}

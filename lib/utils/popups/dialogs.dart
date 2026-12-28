@@ -150,33 +150,34 @@ class Dialogs {
     bool isTransparent = false,
     double? dialogWidth,
   }) async {
-    return showDialog(
+    return showDialog<void>(
       context: context,
       barrierDismissible: false,
-      builder: (BuildContext context) {
+      builder: (dialogContext) {
         Future.delayed(duration, () {
-          Navigator.of(context, rootNavigator: true).pop();
+          Navigator.of(dialogContext, rootNavigator: true).pop();
         });
 
-        return isTransparent ? Dialog(
-          insetPadding: const EdgeInsets.symmetric(horizontal: 16),
-          backgroundColor: ChatifyColors.transparent,
-          child: Container(
-            width: dialogWidth ?? 310,
-            padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(
-              color: context.isDarkMode ? ChatifyColors.black.withAlpha((0.8 * 255).toInt()) : ChatifyColors.white,
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: _buildDialogContent(context, message),
-          ),
-        )
-        : AlertDialog(
-            backgroundColor: context.isDarkMode ? ChatifyColors.blackGrey : ChatifyColors.white,
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-            contentPadding: const EdgeInsets.symmetric(horizontal: 30, vertical: 20),
-            content: _buildDialogContent(context, message),
-          );
+        return isTransparent
+          ? Dialog(
+              insetPadding: const EdgeInsets.symmetric(horizontal: 16),
+              backgroundColor: ChatifyColors.transparent,
+              child: Container(
+                width: dialogWidth ?? 310,
+                padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                  color: dialogContext.isDarkMode ? ChatifyColors.black.withAlpha((0.8 * 255).toInt()) : ChatifyColors.white,
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: _buildDialogContent(dialogContext, message),
+              ),
+            )
+          : AlertDialog(
+              backgroundColor: dialogContext.isDarkMode ? ChatifyColors.blackGrey : ChatifyColors.white,
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+              contentPadding: const EdgeInsets.symmetric(horizontal: 30, vertical: 20),
+              content: _buildDialogContent(dialogContext, message),
+            );
       },
     );
   }

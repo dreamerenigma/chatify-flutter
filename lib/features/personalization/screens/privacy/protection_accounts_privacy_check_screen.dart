@@ -1,3 +1,4 @@
+import 'package:chatify/features/personalization/screens/account/two_step_verification_screen.dart';
 import 'package:chatify/features/personalization/screens/privacy/privacy_blocked_app_screen.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_svg/svg.dart';
@@ -9,7 +10,6 @@ import '../../../../utils/constants/app_sizes.dart';
 import '../../../../utils/constants/app_vectors.dart';
 import '../../../utils/widgets/scrolls/no_glow_scroll_behavior.dart';
 import '../../widgets/dialogs/light_dialog.dart';
-import '../account/two_step_verification_screen.dart';
 
 class ProtectionAccountsPrivacyCheckScreen extends StatefulWidget {
   const ProtectionAccountsPrivacyCheckScreen({super.key});
@@ -34,7 +34,7 @@ class ProtectionAccountsPrivacyCheckScreenState extends State<ProtectionAccounts
             titleSpacing: 0,
             backgroundColor: context.isDarkMode ? ChatifyColors.blackGrey : ChatifyColors.white,
             leading: IconButton(
-              icon: const Icon(Icons.arrow_back),
+              icon: const Icon(Icons.arrow_back_rounded, size: 25),
               onPressed: () {
                 Navigator.pop(context);
               },
@@ -83,11 +83,19 @@ class ProtectionAccountsPrivacyCheckScreenState extends State<ProtectionAccounts
                       padding: const EdgeInsets.symmetric(horizontal: 25, vertical: 8),
                       child: Text(S.of(context).provideAdditionalProtectionYourAccount, style: TextStyle(fontSize: ChatifySizes.fontSizeSm, color: ChatifyColors.darkGrey), textAlign: TextAlign.center),
                     ),
+                    _buildCheckPrivacy(
+                      svgIconPath: ChatifyVectors.pinCode,
+                      text: S.of(context).twoStepVerification,
+                      subtitle: S.of(context).createRegisterApp,
+                      onTap: () {
+                        Navigator.push(context, createPageRoute(const TwoStepVerificationScreen()));
+                      },
+                    ),
                     const SizedBox(height: 10),
                     _buildCheckPrivacy(
-                      icon: Icons.fingerprint_outlined,
-                      text: S.of(context).blockingApp,
-                      subtitle: S.of(context).useFingerprintFaceRecognition,
+                      svgIconPath: ChatifyVectors.passkeys,
+                      text: S.of(context).accessKeys,
+                      subtitle: 'Входите в Chatify с помощью распознавания лица или отпечатка пальца либо с кодом доступа для устройства.',
                       onTap: () {
                         Navigator.push(context, createPageRoute(const PrivacyBlockedAppScreen()));
                       },

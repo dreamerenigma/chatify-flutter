@@ -1,5 +1,3 @@
-import 'dart:developer';
-
 import 'package:chatify/features/home/widgets/lists/infos_app_list.dart';
 import 'package:chatify/features/home/widgets/lists/support_list.dart';
 import 'package:chatify/features/home/widgets/lists/user_list.dart';
@@ -42,6 +40,9 @@ class MainHomeContentList extends StatelessWidget {
   final Set<String> selectedNewsletterIds;
   final Set<String> selectedCommunityIds;
   final Set<String> selectedGroupIds;
+  final Set<String> selectedSupportIds;
+  final Set<String> selectedInfoAppIds;
+  final Set<String> selectedBotIds;
   final Map<String, DateTime> lastMessageTimes;
   final Function(UserModel) onUserSelected;
   final ValueChanged<NewsletterModel>? onNewsletterSelected;
@@ -49,6 +50,9 @@ class MainHomeContentList extends StatelessWidget {
   final ValueChanged<GroupModel> onGroupSelected;
   final ValueChanged<BotModel> onBotSelected;
   final ValueChanged<SystemAIModel> onAiAssistantSelected;
+  final ValueChanged<SupportAppModel> onSupportSelected;
+  final ValueChanged<InfoAppModel> onInfoAppSelected;
+  final ValueChanged<int>? onNavigateToTab;
   final SelectionType selectionType;
 
   const MainHomeContentList({
@@ -72,12 +76,18 @@ class MainHomeContentList extends StatelessWidget {
     required this.selectedNewsletterIds,
     required this.selectedCommunityIds,
     required this.selectedGroupIds,
+    required this.selectedSupportIds,
+    required this.selectedInfoAppIds,
+    required this.selectedBotIds,
     required this.lastMessageTimes,
     required this.selectionType,
     required this.onCommunitySelected,
     required this.onGroupSelected,
     required this.onBotSelected,
     required this.onAiAssistantSelected,
+    required this.onSupportSelected,
+    required this.onInfoAppSelected,
+    this.onNavigateToTab,
     this.isSelectionMode = false,
     this.onNewsletterSelected,
   });
@@ -112,31 +122,23 @@ class MainHomeContentList extends StatelessWidget {
         if (aiAssistants.isNotEmpty)
           IgnorePointer(
             ignoring: isSelectionMode,
-            child: AiAssistantList(
-              assistants: aiAssistants,
-              onAssistantSelected: onAiAssistantSelected,
-              lastMessageTimes: lastMessageTimes,
-            ),
+            child: AiAssistantList(assistants: aiAssistants, onAssistantSelected: onAiAssistantSelected, lastMessageTimes: lastMessageTimes),
           ),
         if (bots.isNotEmpty)
           IgnorePointer(
-            ignoring: isSelectionMode,
+            ignoring: selectionType != SelectionType.none && selectionType != SelectionType.bots,
             child: BotList(
               bots: bots,
               onBotSelected: onBotSelected,
               user: APIs.me,
+              isSelectionMode: selectionType == SelectionType.bots,
+              selectedBotIds: selectedBotIds,
             ),
           ),
         if (groups.isNotEmpty)
           IgnorePointer(
             ignoring: isSelectionMode,
-            child: GroupList(
-              groups: groups,
-              users: {},
-              currentUser: currentUserName,
-              selectedGroupIds: selectedGroupIds,
-              onGroupSelected: onGroupSelected,
-            ),
+            child: GroupList(groups: groups, users: {}, currentUser: currentUserName, selectedGroupIds: selectedGroupIds, onGroupSelected: onGroupSelected),
           ),
         if (newsletters.isNotEmpty)
           IgnorePointer(
@@ -160,17 +162,34 @@ class MainHomeContentList extends StatelessWidget {
             ),
           ),
         if (supports.isNotEmpty) ...[
-            SizedBox(height: 6),
+          const SizedBox(height: 6),
           if (users.isEmpty)
             const SizedBox(height: 8),
-          IgnorePointer(ignoring: isSelectionMode, child: SupportList(supports: supports, onSupportSelected: (support) {})),
+          IgnorePointer(
+            ignoring: selectionType != SelectionType.none && selectionType != SelectionType.supports,
+            child: SupportList(
+              supports: supports,
+              onSupportSelected: onSupportSelected,
+              isSelectionMode: selectionType == SelectionType.supports,
+              selectedSupportIds: selectedSupportIds,
+            ),
+          ),
         ],
         if (infosApp.isNotEmpty && supports.isNotEmpty) ...[
           const SizedBox(height: 6),
-          IgnorePointer(ignoring: isSelectionMode, child: InfosAppList(infosApp: infosApp, onInfoAppSelected: (infosApp) {}, support: supports.first)),
+          IgnorePointer(
+            ignoring: selectionType != SelectionType.none && selectionType != SelectionType.infosApp,
+            child: InfosAppList(
+              infosApp: infosApp,
+              isSelectionMode: selectionType == SelectionType.infosApp,
+              onInfoAppSelected: onInfoAppSelected,
+              selectedInfoAppIds: selectedInfoAppIds,
+              support: supports.first,
+              onNavigateToTab: onNavigateToTab,
+            ),
+          ),
         ],
       ],
     );
   }
 }
-

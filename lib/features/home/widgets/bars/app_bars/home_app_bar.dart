@@ -1,4 +1,3 @@
-import 'package:flutter/cupertino.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:getxify/getxify.dart';
@@ -31,6 +30,7 @@ class HomeAppBar extends StatelessWidget implements PreferredSizeWidget {
   final VoidCallback? onMore;
   final VoidCallback? onCameraPressed;
   final VoidCallback? onTestPressed;
+  final VoidCallback? onQrScan;
 
   const HomeAppBar({
     super.key,
@@ -55,6 +55,7 @@ class HomeAppBar extends StatelessWidget implements PreferredSizeWidget {
     this.onMore,
     this.onCameraPressed,
     this.onTestPressed,
+    this.onQrScan,
   });
 
   @override
@@ -98,7 +99,7 @@ class HomeAppBar extends StatelessWidget implements PreferredSizeWidget {
   List<Widget> _buildNormalActions(BuildContext context) {
     if (showSearch && isSearching) {
       return [
-        IconButton(onPressed: onToggleSearch, icon: const Icon(CupertinoIcons.clear_circled, size: 25)),
+        IconButton(onPressed: onToggleSearch, icon: const Icon(Icons.close_rounded, size: 25)),
       ];
     }
 
@@ -139,6 +140,17 @@ class HomeAppBar extends StatelessWidget implements PreferredSizeWidget {
             ),
           ),
         ),
+      if (onQrScan != null)
+        IconButton(
+          tooltip: 'QR Scanner',
+          onPressed: onQrScan,
+          icon: SvgPicture.asset(
+            ChatifyVectors.qrCodeScan,
+            width: 23,
+            height: 23,
+            colorFilter: ColorFilter.mode(context.isDarkMode ? ChatifyColors.white : ChatifyColors.black, BlendMode.srcIn),
+          ),
+        ),
       const SizedBox(width: 4),
       if (showSearch)
         TooltipTheme(
@@ -176,4 +188,3 @@ class HomeAppBar extends StatelessWidget implements PreferredSizeWidget {
   @override
   Size get preferredSize => const Size.fromHeight(kToolbarHeight);
 }
-

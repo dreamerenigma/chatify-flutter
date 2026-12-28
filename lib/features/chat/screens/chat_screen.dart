@@ -91,6 +91,7 @@ class _ChatScreenState extends State<ChatScreen> with SingleTickerProviderStateM
   bool isUserBlocked = false;
   bool initialFileHandled = false;
   bool dateUpdateScheduled = false;
+  bool _isAtChatTop = false;
   String? _floatingDate;
   CallType? activeCallType;
   CallModel? activeCall;
@@ -420,11 +421,16 @@ class _ChatScreenState extends State<ChatScreen> with SingleTickerProviderStateM
     if (!mounted || !scrollController.hasClients) return;
 
     final shouldShowButton = scrollController.offset > 100;
+    final position = scrollController.position;
+    final isAtChatTop = position.pixels >= position.maxScrollExtent - 2;
 
-    if (shouldShowButton == isIconVisible) return;
+    if (shouldShowButton == isIconVisible && isAtChatTop == _isAtChatTop) {
+      return;
+    }
 
     setState(() {
       isIconVisible = shouldShowButton;
+      _isAtChatTop = isAtChatTop;
     });
 
     if (shouldShowButton) {
@@ -777,7 +783,7 @@ class _ChatScreenState extends State<ChatScreen> with SingleTickerProviderStateM
                                             key: itemKey,
                                             children: [
                                               if (showDateSeparator)
-                                                _buildDateSeparator(context, message),
+                                                _buildDateSeparator(context, message, isOldestDateSeparator: index == list.length - 1),
                                               MessageCard(
                                                 key: ValueKey(message.id),
                                                 message: message,
@@ -873,6 +879,7 @@ class _ChatScreenState extends State<ChatScreen> with SingleTickerProviderStateM
                           }
 
                           final draftKey = '${widget.user.type.name}_${widget.user.id}';
+
                           await Get.find<ChatDraftController>().clearDraft(draftKey);
                         } catch (e) {
                           log('SEND MESSAGE ERROR: $e');
@@ -909,7 +916,19 @@ class _ChatScreenState extends State<ChatScreen> with SingleTickerProviderStateM
             ),
           ),
           if (!isSelecting)
-            Positioned(top: 3, left: 0, right: 0, child: _buildBadge()),
+            Positioned(
+              top: 3,
+              left: 0,
+              right: 0,
+              child: IgnorePointer(
+                child: AnimatedSlide(
+                  duration: const Duration(milliseconds: 250),
+                  curve: Curves.easeInOut,
+                  offset: _isAtChatTop ? const Offset(0, -1.5) : Offset.zero,
+                  child: AnimatedOpacity(duration: const Duration(milliseconds: 200), curve: Curves.easeInOut, opacity: _isAtChatTop ? 0 : 1, child: _buildBadge()),
+                ),
+              ),
+            ),
         ],
       ),
     );
@@ -1281,7 +1300,7 @@ class _ChatScreenState extends State<ChatScreen> with SingleTickerProviderStateM
   }
 
   Widget _buildBadge() {
-    if (_floatingDate == null || _floatingDate!.isEmpty) {
+    if (_floatingDate == null || _floatingDate!.isEmpty || _isAtChatTop) {
       return const SizedBox.shrink();
     }
 
@@ -1310,12 +1329,14 @@ class _ChatScreenState extends State<ChatScreen> with SingleTickerProviderStateM
     );
   }
 
-  Widget _buildDateSeparator(BuildContext context, MessageModel message) {
+  Widget _buildDateSeparator(BuildContext context, MessageModel message, {bool isOldestDateSeparator = false}) {
     final date = message.sent.toDate();
 
     return Center(
-      child: Container(
-        margin: const EdgeInsets.symmetric(vertical: 8),
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 200),
+        curve: Curves.easeInOut,
+        margin: EdgeInsets.only(top: isOldestDateSeparator && _isAtChatTop ? 3 : 8, bottom: 8),
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
         decoration: BoxDecoration(
           color: context.isDarkMode ? ChatifyColors.darkBackground : ChatifyColors.softGrey,
@@ -1330,4 +1351,3 @@ class _ChatScreenState extends State<ChatScreen> with SingleTickerProviderStateM
     );
   }
 }
-

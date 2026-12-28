@@ -1586,6 +1586,9 @@ class ChatInputState extends State<ChatInput> {
             columns: 8,
             emojiSizeMax: 32 * (defaultTargetPlatform == TargetPlatform.iOS ? 1.30 : 1.0),
             backgroundColor: context.isDarkMode ? ChatifyColors.nightGrey : ChatifyColors.white,
+            noRecents: Center(
+              child: Text('Здесь пока пусто', textAlign: TextAlign.center, style: TextStyle(color: ChatifyColors.darkGrey, fontSize: ChatifySizes.fontSizeMd, fontWeight: FontWeight.w400)),
+            ),
           ),
           categoryViewConfig: CategoryViewConfig(
             backgroundColor: context.isDarkMode ? ChatifyColors.nightGrey : ChatifyColors.white,
@@ -1636,7 +1639,8 @@ class ChatInputState extends State<ChatInput> {
               hoverColor: context.isDarkMode ? ChatifyColors.darkerGrey.withAlpha((0.15 * 255).toInt()) : ChatifyColors.grey,
               onTap: _createSticker,
               child: Container(
-                width: 65,
+                width: 70,
+                height: 85,
                 padding: const EdgeInsets.symmetric(vertical: 6),
                 decoration: BoxDecoration(
                   color: ChatifyColors.transparent,
@@ -1652,8 +1656,13 @@ class ChatInputState extends State<ChatInput> {
                       alignment: Alignment.center,
                       child: Icon(Icons.edit_outlined, size: 19, color: ChatifyColors.black),
                     ),
-                    const SizedBox(height: 4),
-                    Text('Создать стикер', style: TextStyle(color: colorsController.getColor(colorsController.selectedColorScheme.value), fontSize: ChatifySizes.fontSizeSm, fontWeight: FontWeight.w600, height: 1), textAlign: TextAlign.center),
+                    const SizedBox(height: 6),
+                    Text('Создать стикер',
+                      style: TextStyle(color: colorsController.getColor(colorsController.selectedColorScheme.value), fontSize: ChatifySizes.fontSizeSm, fontWeight: FontWeight.w600, height: 1),
+                      textAlign: TextAlign.center,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                    ),
                   ],
                 ),
               ),
@@ -1978,4 +1987,3 @@ class ChatInputState extends State<ChatInput> {
     );
   }
 }
-

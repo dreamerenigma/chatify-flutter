@@ -18,4 +18,8 @@ class AppKeys {
   static const String collection = 'mini_apps';
   static const String prefix = 'chat_draft_';
   static const String showChatifyAIButtonKey = 'show_chatify_ai_button';
+  static const String accountsKey = 'chatify_additional_accounts';
+  static const Map<String, int> schemeMap = {'blue': 0, 'red': 1, 'green': 2, 'orange': 3};
+  static const double messageWidth = 290;
+  static const String updatesInfoBannerDismissedKey = 'updatesInfoBannerDismissed';
 }

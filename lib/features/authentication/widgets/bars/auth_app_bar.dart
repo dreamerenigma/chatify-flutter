@@ -35,14 +35,14 @@ class AuthAppBar extends StatefulWidget implements PreferredSizeWidget {
 }
 
 class _AuthAppBarState extends State<AuthAppBar> {
-  bool isHovered = false;
   final GlobalKey _newHelpKey = GlobalKey();
+  bool isHovered = false;
 
   @override
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.only(right: 5),
-      child: Container(
+      child: SizedBox(
         height: (isWebOrWindows && !isMobile) ? 55 : 75,
         child: Padding(
           padding: EdgeInsets.only(top: isMobile ? 35 : 5),
@@ -83,7 +83,10 @@ class _AuthAppBarState extends State<AuthAppBar> {
                           padding: const EdgeInsets.all(8),
                           decoration: BoxDecoration(shape: BoxShape.rectangle, borderRadius: BorderRadius.circular(6)),
                           clipBehavior: Clip.hardEdge,
-                          child: Icon(Icons.arrow_back_rounded, size: 25, color: isHovered ? context.isDarkMode ? ChatifyColors.darkGrey : ChatifyColors.white : ChatifyColors.black),
+                          child: Icon(Icons.arrow_back_rounded, size: 25, color: isHovered
+                            ? (context.isDarkMode ? ChatifyColors.darkGrey : ChatifyColors.white)
+                            : (context.isDarkMode ? ChatifyColors.white : ChatifyColors.black),
+                          ),
                         ),
                       ),
                     ),
@@ -95,24 +98,24 @@ class _AuthAppBarState extends State<AuthAppBar> {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Align(
-                      alignment: isWindows ? Alignment.center : Alignment.centerLeft,
+                      alignment: Alignment.center,
                       child: Text(widget.title, textAlign: TextAlign.center, style: TextStyle(fontSize: ChatifySizes.fontSizeBg, fontWeight: FontWeight.w400, overflow: TextOverflow.ellipsis), maxLines: 1),
                     ),
                   ],
                 ),
               ),
               if (widget.leftIcon != null)
-              IconButton(
-                icon: Icon(widget.leftIcon),
-                onPressed: () {
-                  Navigator.of(context).push(PageRouteBuilder(
-                    pageBuilder: (context, animation, secondaryAnimation) => const SearchHelpCenterScreen(),
-                    transitionsBuilder: (context, animation, secondaryAnimation, child) {
-                      return FadeTransition(opacity: animation, child: child);
-                    },
-                  ));
-                },
-              ),
+                IconButton(
+                  icon: Icon(widget.leftIcon),
+                  onPressed: () {
+                    Navigator.of(context).push(PageRouteBuilder(
+                      pageBuilder: (context, animation, secondaryAnimation) => const SearchHelpCenterScreen(),
+                      transitionsBuilder: (context, animation, secondaryAnimation, child) {
+                        return FadeTransition(opacity: animation, child: child);
+                      },
+                    ));
+                  },
+                ),
               CustomTooltip(
                 message: S.of(context).help,
                 horizontalOffset: -35,
@@ -210,7 +213,7 @@ class _AuthAppBarState extends State<AuthAppBar> {
                     child: Container(
                       padding: const EdgeInsets.all(8),
                       decoration: BoxDecoration(shape: BoxShape.rectangle, borderRadius: BorderRadius.circular(6)),
-                      child: const Icon(Icons.more_vert, size: 25),
+                      child: const Icon(Icons.more_vert_rounded, size: 25),
                     ),
                   ),
                 ),
@@ -222,4 +225,3 @@ class _AuthAppBarState extends State<AuthAppBar> {
     );
   }
 }
-

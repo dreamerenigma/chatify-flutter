@@ -22,6 +22,8 @@ class MessageBubble extends StatefulWidget {
   final bool hasActions;
   final bool hasReply;
   final List<MessageBubbleModel>? actions;
+  final EdgeInsets? contentPadding;
+  final bool showMetaInsideContent;
 
   const MessageBubble({
     super.key,
@@ -35,7 +37,9 @@ class MessageBubble extends StatefulWidget {
     this.showMetaCheck = true,
     this.hasActions = false,
     this.hasReply = false,
+    this.showMetaInsideContent = false,
     this.actions,
+    this.contentPadding,
   });
 
   @override
@@ -58,7 +62,8 @@ class _MessageBubbleState extends State<MessageBubble> {
             mainAxisSize: MainAxisSize.min,
             children: [
               widget.child,
-              MessageMeta(message: widget.message, isWebOrWindows: widget.isWebOrWindows, showCheck: widget.showMetaCheck),
+              if (!widget.showMetaInsideContent)
+                MessageMeta(message: widget.message, isWebOrWindows: widget.isWebOrWindows, showCheck: widget.showMetaCheck),
             ],
           ),
         )
@@ -70,11 +75,11 @@ class _MessageBubbleState extends State<MessageBubble> {
       children: [
         Container(
           clipBehavior: Clip.none,
-          padding: widget.isWebOrWindows
-            ? EdgeInsets.symmetric(horizontal: widget.showInnerContainer ? 2 : isWindows ? 10 : 12, vertical: isSender ? 2 : 2)
-            : widget.showInnerContainer
-              ? EdgeInsets.all(2)
-              : EdgeInsets.only(left: 8, right: 8, top: 10, bottom: isSender ? 3 : 0),
+          padding: widget.contentPadding ??
+            (widget.isWebOrWindows
+              ? EdgeInsets.symmetric(horizontal: widget.showInnerContainer ? 2 : isWindows ? 10 : 12, vertical: 2)
+              : widget.showInnerContainer ? const EdgeInsets.all(2) : EdgeInsets.only(left: 8, right: 8, top: 10, bottom: isSender ? 3 : 0)
+            ),
           margin: widget.isWebOrWindows
             ? EdgeInsets.symmetric(horizontal: 16, vertical: isSender ? 10 : 0)
             : widget.showInnerContainer
@@ -136,7 +141,9 @@ class _MessageBubbleState extends State<MessageBubble> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  content, MessageMeta(message: widget.message, isWebOrWindows: widget.isWebOrWindows, showCheck: widget.showMetaCheck, isSender: isSender),
+                  content,
+                  if (!widget.showMetaInsideContent)
+                    MessageMeta(message: widget.message, isWebOrWindows: widget.isWebOrWindows, showCheck: widget.showMetaCheck, isSender: isSender),
                 ],
               ),
         ),

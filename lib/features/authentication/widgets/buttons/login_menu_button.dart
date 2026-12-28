@@ -13,10 +13,12 @@ import '../../screens/login_screen.dart';
 
 class LoginMenuButton extends StatefulWidget {
   final BuildContext parentContext;
+  final bool isAddingAccount;
 
   const LoginMenuButton({
-  super.key,
-  required this.parentContext,
+    super.key,
+    required this.parentContext,
+    this.isAddingAccount = false,
   });
 
   @override
@@ -34,7 +36,7 @@ class _LoginMenuButtonState extends State<LoginMenuButton> {
     final GlobalKey menuKey = GlobalKey();
 
     return Positioned(
-      top: isWebOrWindows ? 0 : (isMobile ? 30 : 10),
+      top: isWebOrWindows ? 0 : (isMobile ? 35 : 10),
       right: !kIsWeb && Platform.isWindows ? 5 : 0,
       child: CustomTooltip(
         message: S.of(context).login,
@@ -82,7 +84,7 @@ class _LoginMenuButtonState extends State<LoginMenuButton> {
                   ));
                 } else if (value == 2) {
                   Navigator.of(context).push(PageRouteBuilder(
-                    pageBuilder: (context, animation, secondaryAnimation) => const LoginScreen(),
+                    pageBuilder: (context, animation, secondaryAnimation) => LoginScreen(isAddingAccount: widget.isAddingAccount),
                     transitionsBuilder: (context, animation, secondaryAnimation, child) {
                       return FadeTransition(opacity: animation, child: child);
                     },
@@ -98,7 +100,7 @@ class _LoginMenuButtonState extends State<LoginMenuButton> {
             child: Container(
               padding: const EdgeInsets.all(8),
               decoration: BoxDecoration(shape: BoxShape.rectangle, borderRadius: BorderRadius.circular(6)),
-              child: const Icon(Icons.more_vert),
+              child: const Icon(Icons.more_vert, size: 25),
             ),
           ),
         ),
@@ -106,4 +108,3 @@ class _LoginMenuButtonState extends State<LoginMenuButton> {
     );
   }
 }
-

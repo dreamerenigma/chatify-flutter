@@ -1,4 +1,5 @@
 import 'package:bootstrap_icons/bootstrap_icons.dart';
+import 'package:chatify/common/widgets/animations/scale_on_tap.dart';
 import 'package:chatify/routes/custom_page_route.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_material_design_icons/flutter_material_design_icons.dart';
@@ -62,58 +63,70 @@ class _EmailAddressScreenState extends State<EmailAddressScreen> {
           ),
         ),
       ),
-      body: Column(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Expanded(
-            child: SingleChildScrollView(
-              child: Column(
-                children: [
-                  const SizedBox(height: 40),
-                  Center(child: SvgPicture.asset(getAsset(schemeIndex), width: 70, height: 70)),
-                  const SizedBox(height: 30),
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 20),
-                    child: Text(
-                      S.of(context).addEmailAddressSecureAccount,
-                      textAlign: TextAlign.center,
-                      style: TextStyle(fontSize: ChatifySizes.fontSizeMg, fontWeight: FontWeight.normal),
+      body: SafeArea(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Expanded(
+              child: SingleChildScrollView(
+                child: Column(
+                  children: [
+                    const SizedBox(height: 40),
+                    Center(child: SvgPicture.asset(getAsset(schemeIndex), width: 70, height: 70)),
+                    const SizedBox(height: 30),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 20),
+                      child: Text(
+                        S.of(context).addEmailAddressSecureAccount,
+                        textAlign: TextAlign.center,
+                        style: TextStyle(fontSize: ChatifySizes.fontSizeMg, fontWeight: FontWeight.w400),
+                      ),
                     ),
-                  ),
-                  const SizedBox(height: 14),
-                  _buildItemInfo(icon: BootstrapIcons.shield_check, text: S.of(context).confirmAccountEven, iconColor: dynamicIconColor),
-                  _buildItemInfo(icon: MdiIcons.messageQuestionOutline, text: S.of(context).emailAddressContactProvideSupport, iconColor: dynamicIconColor),
-                  _buildItemInfo(icon: Icons.lock_outline_rounded, text: S.of(context).emailAddressDisplayedUsers, iconColor: dynamicIconColor),
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-                    child: Text(S.of(context).readMore, textAlign: TextAlign.center, style: TextStyle(color: colorsController.getColor(colorsController.selectedColorScheme.value), fontSize: ChatifySizes.fontSizeSm, fontWeight: FontWeight.w400)),
-                  ),
-                ],
+                    const SizedBox(height: 14),
+                    _buildItemInfo(icon: BootstrapIcons.shield_check, text: S.of(context).confirmAccountEven, iconColor: dynamicIconColor),
+                    _buildItemInfo(icon: MdiIcons.messageQuestionOutline, text: S.of(context).emailAddressContactProvideSupport, iconColor: dynamicIconColor),
+                    _buildItemInfo(icon: Icons.lock_outline_rounded, text: S.of(context).emailAddressDisplayedUsers, iconColor: dynamicIconColor),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+                      child: Text(
+                        S.of(context).readMore,
+                        textAlign: TextAlign.center,
+                        style: TextStyle(color: colorsController.getColor(colorsController.selectedColorScheme.value), fontSize: ChatifySizes.fontSizeSm, fontWeight: FontWeight.w400),
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
-          ),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 25, vertical: 10),
-            child: ElevatedButton(
-              onPressed: () {
-                Navigator.push(context, createPageRoute(const AddEmailScreen()));
-              },
-              style: ElevatedButton.styleFrom(
-                foregroundColor: ChatifyColors.white,
-                backgroundColor: colorsController.getColor(colorsController.selectedColorScheme.value),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
-                side: BorderSide.none,
-                padding: const EdgeInsets.symmetric(vertical: 12),
-              ),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Text(S.of(context).addEmailAddress, style: TextStyle(color: ChatifyColors.black, fontSize: ChatifySizes.fontSizeMd, fontWeight: FontWeight.w400)),
-                ],
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 25, vertical: 10),
+              child: ScaleOnTap(
+                scaleFactor: 0.99,
+                onTap: () {
+                  Navigator.push(context, createPageRoute(const AddEmailScreen()));
+                },
+                child: ElevatedButton(
+                  onPressed: () {
+                    Navigator.push(context, createPageRoute(const AddEmailScreen()));
+                  },
+                  style: ElevatedButton.styleFrom(
+                    foregroundColor: ChatifyColors.white,
+                    backgroundColor: colorsController.getColor(colorsController.selectedColorScheme.value),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
+                    side: BorderSide.none,
+                    padding: const EdgeInsets.symmetric(vertical: 12),
+                  ),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Text(S.of(context).addEmailAddress, style: TextStyle(color: ChatifyColors.black, fontSize: ChatifySizes.fontSizeMd, fontWeight: FontWeight.w400)),
+                    ],
+                  ),
+                ),
               ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -124,9 +137,9 @@ class _EmailAddressScreenState extends State<EmailAddressScreen> {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          Container(alignment: Alignment.center, height: 24, child: Icon(icon, size: 24, color: iconColor)),
+          Container(alignment: Alignment.center, height: 24, child: Icon(icon, size: 25, color: iconColor)),
           const SizedBox(width: 20),
-          Expanded(child: Text(text, style: const TextStyle(fontSize: 15, height: 1.3), softWrap: true, overflow: TextOverflow.visible)),
+          Expanded(child: Text(text, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w400, height: 1.3), softWrap: true, overflow: TextOverflow.visible)),
         ],
       ),
     );

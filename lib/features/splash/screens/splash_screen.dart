@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:developer';
 import 'dart:io' show Platform;
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
@@ -80,7 +81,7 @@ class SplashScreenState extends State<SplashScreen> {
         _navigateToSendFileScreen(value.first.path);
       },
       onError: (Object error) {
-        debugPrint('SHARING STREAM ERROR: $error');
+        log('SHARING STREAM ERROR: $error');
       },
     );
 
@@ -91,10 +92,10 @@ class SplashScreenState extends State<SplashScreen> {
 
       if (!mounted) return;
 
-      debugPrint('INITIAL SHARED FILES: ${sharedFiles.length}');
+      log('INITIAL SHARED FILES: ${sharedFiles.length}');
 
       if (sharedFiles.isNotEmpty) {
-        debugPrint('INITIAL SHARED PATH: ${sharedFiles.first.path}');
+        log('INITIAL SHARED PATH: ${sharedFiles.first.path}');
 
         await _navigateToSendFileScreen(sharedFiles.first.path);
         await ReceiveSharingIntent.instance.reset();
@@ -102,7 +103,7 @@ class SplashScreenState extends State<SplashScreen> {
         await _navigateToNextScreen();
       }
     } catch (e, stackTrace) {
-      debugPrint('INITIAL SHARING ERROR: $e');
+      log('INITIAL SHARING ERROR: $e');
       debugPrintStack(stackTrace: stackTrace);
 
       await minimumSplashTime;
@@ -117,20 +118,20 @@ class SplashScreenState extends State<SplashScreen> {
     if (_isNavigating || !mounted) return;
 
     if (path.trim().isEmpty) {
-      debugPrint('SHARED FILE PATH IS EMPTY');
+      log('SHARED FILE PATH IS EMPTY');
       return;
     }
 
     _isNavigating = true;
 
-    debugPrint('OPENING SendFileScreen: $path');
+    log('OPENING SendFileScreen: $path');
 
     try {
       await Get.offAll(() => SendFileScreen(fileToSend: path, linkToSend: ''));
     } catch (e, stackTrace) {
       _isNavigating = false;
 
-      debugPrint('SEND FILE NAVIGATION ERROR: $e');
+      log('SEND FILE NAVIGATION ERROR: $e');
       debugPrintStack(stackTrace: stackTrace);
     }
   }

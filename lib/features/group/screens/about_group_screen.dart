@@ -162,7 +162,7 @@ class AboutGroupScreenState extends State<AboutGroupScreen> {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              _buildGroupInfo(widget.group, context),
+                              _buildGroupInfo(context, widget.group),
                               _buildInfo(),
                               _buildChat(),
                               CustomDivider(indent: 0, endIndent: 0, left: 0, right: 0, top: 0, bottom: 0),
@@ -219,7 +219,7 @@ class AboutGroupScreenState extends State<AboutGroupScreen> {
                     child: Row(
                       children: [
                         const SizedBox(height: 14),
-                        PlaceholderGroupImage(image: widget.group.groupImage, size: 42),
+                        PlaceholderGroupImage(image: widget.group.groupImage, size: 52),
                         const SizedBox(width: 14),
                         Expanded(
                           child: Text(
@@ -352,7 +352,7 @@ class AboutGroupScreenState extends State<AboutGroupScreen> {
     );
   }
 
-  Widget _buildGroupInfo(GroupModel group, BuildContext context) {
+  Widget _buildGroupInfo(BuildContext context, GroupModel group) {
     List<Widget> groupInfoWidgets = [];
 
     groupInfoWidgets.add(SizedBox(height: MediaQuery.of(context).size.height * .01));
@@ -945,4 +945,3 @@ class AboutGroupScreenState extends State<AboutGroupScreen> {
     );
   }
 }
-

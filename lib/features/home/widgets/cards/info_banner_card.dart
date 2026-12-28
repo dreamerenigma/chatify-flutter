@@ -7,7 +7,7 @@ import '../../../../utils/constants/app_sizes.dart';
 import '../../../personalization/widgets/dialogs/light_dialog.dart';
 
 class InfoBannerCard extends StatelessWidget {
-  final String title;
+  final String? title;
   final String subtitle;
   final String? actionText;
   final VoidCallback? onActionTap;
@@ -21,7 +21,7 @@ class InfoBannerCard extends StatelessWidget {
 
   const InfoBannerCard({
     super.key,
-    required this.title,
+    this.title,
     required this.subtitle,
     this.actionText,
     this.onActionTap,
@@ -45,25 +45,32 @@ class InfoBannerCard extends StatelessWidget {
       child: Container(
         padding: EdgeInsets.symmetric(horizontal: 10, vertical: 12),
         decoration: BoxDecoration(color: containerColor, borderRadius: BorderRadius.circular(12)),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
+        child: Stack(
           children: [
-            _buildIcon(currentIconColor),
-            SizedBox(width: 12),
-            Expanded(
-              child: Column(
+            Padding(
+              padding: EdgeInsets.only(right: onClose != null ? 31 : 0),
+              child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(title, style: TextStyle(fontSize: ChatifySizes.fontSizeLg, fontWeight: FontWeight.w400, height: 1.5)),
-                  const SizedBox(height: 2),
-                  _buildMessage(context, primaryColor),
+                  _buildIcon(currentIconColor),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisAlignment: title == null || title!.isEmpty ? MainAxisAlignment.center : MainAxisAlignment.start,
+                      children: [
+                        if (title != null && title!.isNotEmpty)
+                          Text(title!, style: TextStyle(fontSize: ChatifySizes.fontSizeLg, fontWeight: FontWeight.w400, height: 1.5)),
+                        const SizedBox(height: 2),
+                        _buildMessage(context, primaryColor),
+                      ],
+                    ),
+                  ),
                 ],
               ),
             ),
-            if (onClose != null) ...[
-              const SizedBox(width: 8),
-              GestureDetector(onTap: onClose, child: Icon(Icons.close_rounded, size: 22, color: ChatifyColors.darkGrey)),
-            ],
+            if (onClose != null)
+              Positioned(top: 0, right: 0, child: GestureDetector(onTap: onClose, child: Icon(Icons.close_rounded, size: 23, color: ChatifyColors.darkGrey))),
           ],
         ),
       ),
@@ -71,15 +78,15 @@ class InfoBannerCard extends StatelessWidget {
   }
 
   Widget _buildIcon(Color primaryColor) {
-    if (iconAsset != null) {
-      return SvgPicture.asset(iconAsset!, width: iconSize, height: iconSize, colorFilter: ColorFilter.mode(primaryColor, BlendMode.srcIn));
+    final iconWidget = iconAsset != null
+      ? SvgPicture.asset(iconAsset!, width: iconSize, height: iconSize, colorFilter: ColorFilter.mode(primaryColor, BlendMode.srcIn))
+      : icon != null ? Icon(icon, size: iconSize, color: primaryColor) : SizedBox(width: iconSize, height: iconSize);
+
+    if (title == null || title!.isEmpty) {
+      return Padding(padding: const EdgeInsets.only(top: 6), child: iconWidget);
     }
 
-    if (icon != null) {
-      return Icon(icon, size: iconSize, color: primaryColor);
-    }
-
-    return SizedBox(width: iconSize, height: iconSize);
+    return iconWidget;
   }
 
   Widget _buildMessage(BuildContext context, Color primaryColor) {

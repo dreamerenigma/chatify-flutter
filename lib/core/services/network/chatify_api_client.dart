@@ -3,9 +3,10 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:http/http.dart' as http;
 
 class ChatifyApiClient {
-  ChatifyApiClient({required this.baseUrl, http.Client? client}) : _client = client ?? http.Client();
+  ChatifyApiClient({required this.baseUrl, required this.authProvider, http.Client? client}) : _client = client ?? http.Client();
 
   final String baseUrl;
+  final FirebaseAuth Function() authProvider;
   final http.Client _client;
 
   Future<Map<String, dynamic>> get(String path) async {
@@ -25,7 +26,7 @@ class ChatifyApiClient {
   }
 
   Future<Map<String, dynamic>> _request(String method, String path, {Map<String, dynamic>? body}) async {
-    final user = FirebaseAuth.instance.currentUser;
+    final user = authProvider().currentUser;
 
     if (user == null) {
       throw Exception('Пользователь не авторизован.');

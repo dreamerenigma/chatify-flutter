@@ -42,6 +42,8 @@ class MediaWidget extends StatefulWidget {
   final ValueChanged<Duration>? onVideoPositionChanged;
   final VoidCallback? onVideoStarted;
   final List<String> mediaPaths;
+  final double? mediaWidth;
+  final double? mediaHeight;
 
   const MediaWidget({
     super.key,
@@ -56,6 +58,8 @@ class MediaWidget extends StatefulWidget {
     this.localImagePath,
     this.isUploading = false,
     this.isUploadFailed = false,
+    this.mediaWidth,
+    this.mediaHeight,
   });
 
   @override
@@ -221,7 +225,14 @@ class MediaWidgetState extends State<MediaWidget> {
       case MessageType.video:
         final urls = widget.message.msg.split(',').map((e) => e.trim()).toList();
 
-        return VideoPlayerWidget(videoUrls: urls, message: widget.message, onPositionChanged: widget.onVideoPositionChanged, onVideoStarted: widget.onVideoStarted);
+        return VideoPlayerWidget(
+          videoUrls: urls,
+          message: widget.message,
+          onPositionChanged: widget.onVideoPositionChanged,
+          onVideoStarted: widget.onVideoStarted,
+          videoWidth: widget.mediaWidth,
+          videoHeight: widget.mediaHeight,
+        );
       case MessageType.audio:
         if (_isAudioLoading) {
           return SizedBox(width: 300, height: 100, child: Center(child: CircularProgressIndicator(valueColor: AlwaysStoppedAnimation<Color>(colorsController.getColor(colorsController.selectedColorScheme.value)))));
@@ -247,7 +258,8 @@ class MediaWidgetState extends State<MediaWidget> {
 
   Widget _buildImageWidget(BuildContext context) {
     const borderRadius = BorderRadius.all(Radius.circular(14));
-
+    final width = widget.mediaWidth ?? 250;
+    final height = widget.mediaHeight ?? 230;
     final currentPath = widget.message.msg.trim();
     final currentUrl = _resolvedImageUrls[currentPath];
     final resolvedImageUrls = widget.imageUrls.map((path) => _resolvedImageUrls[path.trim()]).whereType<String>().where((url) => url.isNotEmpty).toList();
@@ -277,8 +289,8 @@ class MediaWidgetState extends State<MediaWidget> {
           }
         },
         child: SizedBox(
-          width: 250,
-          height: 230,
+          width: width,
+          height: height,
           child: Stack(
             fit: StackFit.expand,
             alignment: Alignment.center,

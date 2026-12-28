@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!-- Скачано с сайта svg4.ru / Downloaded from svg4.ru -->
+
+<svg
+   width="800"
+   height="800"
+   fill="#000000"
+   viewBox="0 0 37.5 37.5"
+   id="signal-2"
+   data-name="Flat Line"
+   class="icon flat-line"
+   version="1.1"
+   sodipodi:docname="signal.svg"
+   inkscape:version="1.4.4 (dcaf3e7, 2026-05-05)"
+   xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
+   xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:svg="http://www.w3.org/2000/svg">
+  <defs
+     id="defs1" />
+  <sodipodi:namedview
+     id="namedview1"
+     pagecolor="#ffffff"
+     bordercolor="#000000"
+     borderopacity="0.25"
+     inkscape:showpageshadow="2"
+     inkscape:pageopacity="0.0"
+     inkscape:pagecheckerboard="0"
+     inkscape:deskcolor="#d1d1d1"
+     inkscape:zoom="0.27863046"
+     inkscape:cx="-14.355932"
+     inkscape:cy="432.47247"
+     inkscape:window-width="1920"
+     inkscape:window-height="1009"
+     inkscape:window-x="-8"
+     inkscape:window-y="-8"
+     inkscape:window-maximized="1"
+     inkscape:current-layer="signal-2" />
+  <line
+     id="primary-upstroke"
+     x1="18.729605"
+     y1="18.53723"
+     x2="18.888861"
+     y2="18.53723"
+     style="fill:none;stroke:#000000;stroke-width:3.98136;stroke-linecap:round;stroke-linejoin:round" />
+  <path
+     id="primary"
+     d="m 8.6806546,28.665807 a 14.332894,14.332894 0 0 1 0,-20.257157"
+     style="fill:none;stroke:#000000;stroke-width:3.18509;stroke-linecap:round;stroke-linejoin:round" />
+  <path
+     id="primary-2"
+     data-name="primary"
+     d="m 13.171628,12.899623 a 7.9627189,7.9627189 0 0 0 0,11.27521"
+     style="fill:none;stroke:#000000;stroke-width:3.18509;stroke-linecap:round;stroke-linejoin:round" />
+  <path
+     id="primary-3"
+     data-name="primary"
+     d="m 28.937811,28.665807 a 14.332894,14.332894 0 0 0 0,-20.257157"
+     style="fill:none;stroke:#000000;stroke-width:3.18509;stroke-linecap:round;stroke-linejoin:round" />
+  <path
+     id="primary-4"
+     data-name="primary"
+     d="m 24.446837,24.174833 a 7.9627189,7.9627189 0 0 0 0,-11.27521"
+     style="fill:none;stroke:#000000;stroke-width:3.18509;stroke-linecap:round;stroke-linejoin:round" />
+</svg>

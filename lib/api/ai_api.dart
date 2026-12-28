@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:developer';
 import 'package:http/http.dart' as http;
 import '../config/config.dart';
 import '../features/ai/models/ai_conversation_model.dart';
@@ -84,6 +85,11 @@ class AIApi {
   /// -- .
   static Future<List<SystemAIModel>> getAssistants() async {
     final response = await _client.get(_uri('/ai-assistants'));
+
+    log('[AI API] Status: ${response.statusCode}');
+    log('[AI API] URL: ${response.request?.url}');
+    log('[AI API] Body: ${utf8.decode(response.bodyBytes)}');
+
     final data = _decodeResponse(response);
 
     if (data is! List) {

@@ -174,7 +174,7 @@ class _NewsletterCardState extends State<NewsletterCard> {
                               color: colorsController.getColor(colorsController.selectedColorScheme.value),
                               border: Border.all(color: context.isDarkMode ? ChatifyColors.black : ChatifyColors.white, width: 1.5),
                             ),
-                            child: const Icon(Icons.check, color: ChatifyColors.black, size: 16),
+                            child: const Icon(Icons.check_rounded, size: 16, color: ChatifyColors.black),
                           ),
                         ),
                     ],

@@ -18,6 +18,7 @@ class InfoAppCard extends StatefulWidget {
   final InfoAppModel infoApp;
   final SupportAppModel support;
   final ValueChanged<InfoAppModel> onInfoAppSelected;
+  final ValueChanged<int>? onNavigateToTab;
   final bool isSelected;
 
   const InfoAppCard({
@@ -26,6 +27,7 @@ class InfoAppCard extends StatefulWidget {
     required this.support,
     required this.isSelected,
     required this.onInfoAppSelected,
+    this.onNavigateToTab,
   });
 
   @override
@@ -88,7 +90,7 @@ class _InfoAppCardState extends State<InfoAppCard> {
               if (isWindows) {
                 widget.onInfoAppSelected(widget.infoApp);
               } else {
-                Navigator.push(context, createPageRoute(InfoAppChatScreen(infoApp: widget.infoApp)));
+                Navigator.push(context, createPageRoute(InfoAppChatScreen(infoApp: widget.infoApp, onNavigateToTab: widget.onNavigateToTab)));
               }
             },
             child: Padding(
@@ -122,7 +124,7 @@ class _InfoAppCardState extends State<InfoAppCard> {
                           child: SvgPicture.asset(ChatifyVectors.logoApp, width: 28, height: 28, colorFilter: ColorFilter.mode(ChatifyColors.black, BlendMode.srcIn)),
                         ),
                       ),
-                      if (!isWindows && isSelected)
+                      if (!isWindows && widget.isSelected)
                         Positioned(
                           bottom: -3,
                           right: -2,
@@ -134,7 +136,7 @@ class _InfoAppCardState extends State<InfoAppCard> {
                               color: colorsController.getColor(colorsController.selectedColorScheme.value),
                               border: Border.all(color: context.isDarkMode ? ChatifyColors.black : ChatifyColors.white, width: 1.5),
                             ),
-                            child: const Icon(Icons.check, color: ChatifyColors.black, size: 16),
+                            child: const Icon(Icons.check_rounded, size: 16, color: ChatifyColors.black),
                           ),
                         ),
                     ],
@@ -191,4 +193,3 @@ class _InfoAppCardState extends State<InfoAppCard> {
     );
   }
 }
-

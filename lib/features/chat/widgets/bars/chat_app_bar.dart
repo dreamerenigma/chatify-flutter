@@ -517,4 +517,3 @@ class _ChatAppBarState extends State<ChatAppBar> with SingleTickerProviderStateM
     );
   }
 }
-

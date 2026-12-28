@@ -23,6 +23,8 @@ class VideoPlayerWidget extends StatefulWidget {
   final MessageModel message;
   final ValueChanged<Duration>? onPositionChanged;
   final VoidCallback? onVideoStarted;
+  final double? videoWidth;
+  final double? videoHeight;
 
   const VideoPlayerWidget({
     super.key,
@@ -30,6 +32,8 @@ class VideoPlayerWidget extends StatefulWidget {
     required this.message,
     this.onPositionChanged,
     this.onVideoStarted,
+    this.videoWidth,
+    this.videoHeight,
   });
 
   @override
@@ -146,6 +150,8 @@ class _VideoPlayerWidgetState extends State<VideoPlayerWidget> {
 
   @override
   Widget build(BuildContext context) {
+    final width = widget.videoWidth ?? 250;
+    final height = widget.videoHeight ?? 145;
     final player = _player;
     final controller = _controller;
     int index = widget.videoUrls.indexWhere((url) => url.trim() == widget.message.msg.trim());
@@ -160,7 +166,7 @@ class _VideoPlayerWidgetState extends State<VideoPlayerWidget> {
             children: [
               ClipRRect(
                 borderRadius: BorderRadius.circular(12),
-                child: SizedBox(width: 250, height: 145, child: Video(controller: controller, controls: null, fit: BoxFit.cover)),
+                child: SizedBox(width: width, height: height, child: Video(controller: controller, controls: null, fit: BoxFit.cover)),
               ),
               StreamBuilder<bool>(
                 stream: player.stream.playing,
@@ -190,8 +196,8 @@ class _VideoPlayerWidgetState extends State<VideoPlayerWidget> {
           ),
         )
       : Container(
-          width: 250,
-          height: 145,
+          width: width,
+          height: height,
           decoration: BoxDecoration(color: ChatifyColors.black, borderRadius: BorderRadius.circular(12)),
           child: Center(
             child: SizedBox(
@@ -211,4 +217,3 @@ class _VideoPlayerWidgetState extends State<VideoPlayerWidget> {
     );
   }
 }
-

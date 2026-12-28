@@ -12,6 +12,6 @@ class AppLinks {
   static const String supportAI = 'https://faq.chatify.ru/1083092416402722?lang=ru';
   static const String addSocialLink = 'https://faq.chatify.ru/490705150777195';
   static const String advancedChatPrivacy = 'https://faq.chatify.ru/715385484388016';
-  static const String baseUrl = 'https://api.phocherry.ru';
-  static const String yandexDiskServer = 'http://127.0.0.1:3000';
+  static const String baseUrl = 'https://api.chatify.inputstudios.ru/api/v1';
+  static const String yandexDiskServer = 'https://api.chatify.inputstudios.ru';
 }

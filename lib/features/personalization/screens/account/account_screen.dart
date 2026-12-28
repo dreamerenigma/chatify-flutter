@@ -1,6 +1,7 @@
+import 'package:chatify/features/personalization/screens/account/two_step_verification_screen.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:chatify/features/personalization/screens/account/request_account_information_screen.dart';
-import 'package:chatify/features/personalization/screens/account/two_step_verification_screen.dart';
+import 'package:chatify/features/personalization/screens/account/password_screen.dart';
 import 'package:chatify/utils/constants/app_vectors.dart';
 import 'package:fluentui_system_icons/fluentui_system_icons.dart';
 import 'package:material_ui/material_ui.dart';
@@ -116,98 +117,106 @@ class _AccountScreenState extends State<AccountScreen> {
           ),
         ),
       ),
-      body: ScrollConfiguration(
-        behavior: NoGlowScrollBehavior(),
-        child: SingleChildScrollView(
-          child: Column(
-            children: [
-              const SizedBox(height: 4),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  _buildSettingsMenuTile(
-                    icon: Icons.person_add_alt,
-                    title: S.of(context).addAccount,
-                    titleColor: ChatifyColors.grey,
-                    onTap: () => showAddUserBottomSheet(context, widget.user.image, widget.user.name, widget.user.phoneNumber),
-                  ),
-                  CustomDivider(indent: 0, endIndent: 0, left: 0, right: 0, top: 5, bottom: 0),
-                  Padding(
-                    padding: const EdgeInsets.only(left: 20, right: 20, top: 16, bottom: 14),
-                    child: Text('Вход и безопасность', style: TextStyle(color: ChatifyColors.darkGrey, fontSize: ChatifySizes.fontSizeSm, fontWeight: FontWeight.w400)),
-                  ),
-                  _buildSettingsMenuTile(
-                    icon: Icons.key_outlined,
-                    title: S.of(context).accessKeys,
-                    titleColor: ChatifyColors.grey,
-                    onTap: () => Navigator.push(context, createPageRoute(const AccessKeysScreen())),
-                  ),
-                  _buildSettingsMenuTile(
-                    icon: Icons.email_outlined,
-                    title: S.of(context).emailAddress,
-                    titleColor: ChatifyColors.grey,
-                    onTap: () => Navigator.push(context, createPageRoute(EmailAddressScreen())),
-                  ),
-                  _buildSettingsMenuTile(
-                    icon: ChatifyVectors.shieldCheckeredFilled,
-                    title: S.of(context).securityNotices,
-                    titleColor: ChatifyColors.grey,
-                    onTap: () => Navigator.push(context, createPageRoute(const NotificationsSecurityScreen())),
-                  ),
-                  _buildSettingsMenuTile(
-                    icon: ChatifyVectors.pinCode,
-                    title: S.of(context).twoStepVerification,
-                    titleColor: ChatifyColors.grey,
-                    onTap: () => Navigator.push(context, createPageRoute(const TwoStepVerificationScreen())),
-                  ),
-                  _buildSettingsMenuTile(
-                    icon: MonoIcons.document,
-                    title: S.of(context).requestAccountInfo,
-                    titleColor: ChatifyColors.grey,
-                    onTap: () => Navigator.push(context, createPageRoute(const RequestAccountInformationScreen())),
-                  ),
-                  CustomDivider(indent: 0, endIndent: 0, left: 0, right: 0, top: 10, bottom: 0),
-                  Padding(
-                    padding: const EdgeInsets.only(left: 20, right: 20, top: 16, bottom: 14),
-                    child: Text('Ваш аккаунт', style: TextStyle(color: ChatifyColors.darkGrey, fontSize: ChatifySizes.fontSizeSm, fontWeight: FontWeight.w400)),
-                  ),
-                  _buildSettingsMenuTile(
-                    icon: Icons.alternate_email_rounded,
-                    title: S.of(context).username,
-                    titleColor: ChatifyColors.grey,
-                    onTap: () {
-                      final username = widget.user.username.trim();
+      body: SafeArea(
+        child: ScrollConfiguration(
+          behavior: NoGlowScrollBehavior(),
+          child: SingleChildScrollView(
+            child: Column(
+              children: [
+                const SizedBox(height: 4),
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    _buildSettingsMenuTile(
+                      icon: Icons.person_add_alt,
+                      title: S.of(context).addAccount,
+                      titleColor: ChatifyColors.grey,
+                      onTap: () => showAddUserBottomSheet(context, widget.user.image, widget.user.name, widget.user.phoneNumber),
+                    ),
+                    CustomDivider(indent: 0, endIndent: 0, left: 0, right: 0, top: 5, bottom: 0),
+                    Padding(
+                      padding: const EdgeInsets.only(left: 20, right: 20, top: 16, bottom: 14),
+                      child: Text('Вход и безопасность', style: TextStyle(color: ChatifyColors.darkGrey, fontSize: ChatifySizes.fontSizeSm, fontWeight: FontWeight.w400)),
+                    ),
+                    _buildSettingsMenuTile(
+                      icon: ChatifyVectors.passkeys,
+                      title: S.of(context).accessKeys,
+                      titleColor: ChatifyColors.grey,
+                      onTap: () => Navigator.push(context, createPageRoute(const AccessKeysScreen())),
+                    ),
+                    _buildSettingsMenuTile(
+                      icon: ChatifyVectors.pinCode,
+                      title: S.of(context).password,
+                      titleColor: ChatifyColors.grey,
+                      onTap: () => Navigator.push(context, createPageRoute(const PasswordScreen())),
+                    ),
+                    _buildSettingsMenuTile(
+                      icon: Icons.email_outlined,
+                      title: S.of(context).emailAddress,
+                      titleColor: ChatifyColors.grey,
+                      onTap: () => Navigator.push(context, createPageRoute(EmailAddressScreen())),
+                    ),
+                    _buildSettingsMenuTile(
+                      icon: ChatifyVectors.lockCheckOutline,
+                      title: S.of(context).twoStepVerification,
+                      titleColor: ChatifyColors.grey,
+                      onTap: () => Navigator.push(context, createPageRoute(const TwoStepVerificationScreen())),
+                    ),
+                    _buildSettingsMenuTile(
+                      icon: ChatifyVectors.shieldCheckeredFilled,
+                      title: S.of(context).securityNotices,
+                      titleColor: ChatifyColors.grey,
+                      onTap: () => Navigator.push(context, createPageRoute(const NotificationsSecurityScreen())),
+                    ),
+                    CustomDivider(indent: 0, endIndent: 0, left: 0, right: 0, top: 10, bottom: 0),
+                    Padding(
+                      padding: const EdgeInsets.only(left: 20, right: 20, top: 16, bottom: 14),
+                      child: Text('Ваш аккаунт', style: TextStyle(color: ChatifyColors.darkGrey, fontSize: ChatifySizes.fontSizeSm, fontWeight: FontWeight.w400)),
+                    ),
+                    _buildSettingsMenuTile(
+                      icon: Icons.alternate_email_rounded,
+                      title: S.of(context).username,
+                      titleColor: ChatifyColors.grey,
+                      onTap: () {
+                        final username = widget.user.username.trim();
 
-                      if (username.isNotEmpty) {
-                        Navigator.push(context, createPageRoute(UsernameScreen(user: widget.user)));
-                      } else {
-                        Navigator.push(context, createPageRoute(ReserveUsernameScreen(user: widget.user)));
-                      }
-                    },
-                  ),
-                  _buildSettingsMenuTile(
-                    icon: FluentIcons.phone_eraser_20_regular,
-                    title: S.of(context).changeNumber,
-                    titleColor: ChatifyColors.grey,
-                    onTap: () => Navigator.push(context, createPageRoute(EditPhoneScreen(user: widget.user))),
-                  ),
-                  _buildSettingsMenuTile(
-                    icon: MonoIcons.delete,
-                    title: S.of(context).deleteAccount,
-                    titleColor: ChatifyColors.grey,
-                    onTap: () => Navigator.push(context, createPageRoute(DeleteAccountScreen(user: widget.user))),
-                  ),
-                  _buildSettingsMenuTile(
-                    icon: ChatifyVectors.exit,
-                    iconColor: ChatifyColors.danger,
-                    title: S.of(context).logout,
-                    titleColor: ChatifyColors.danger,
-                    onTap: () => Navigator.push(context, createPageRoute(LogoutScreen(user: widget.user))),
-                  ),
-                  const SizedBox(height: 6),
-                ],
-              ),
-            ],
+                        if (username.isNotEmpty) {
+                          Navigator.push(context, createPageRoute(UsernameScreen(user: widget.user)));
+                        } else {
+                          Navigator.push(context, createPageRoute(ReserveUsernameScreen(user: widget.user)));
+                        }
+                      },
+                    ),
+                    _buildSettingsMenuTile(
+                      icon: MonoIcons.document,
+                      title: S.of(context).requestAccountInfo,
+                      titleColor: ChatifyColors.grey,
+                      onTap: () => Navigator.push(context, createPageRoute(const RequestAccountInformationScreen())),
+                    ),
+                    _buildSettingsMenuTile(
+                      icon: FluentIcons.phone_eraser_20_regular,
+                      title: 'Изменить номер телефона',
+                      titleColor: ChatifyColors.grey,
+                      onTap: () => Navigator.push(context, createPageRoute(EditPhoneScreen(user: widget.user))),
+                    ),
+                    _buildSettingsMenuTile(
+                      icon: MonoIcons.delete,
+                      title: S.of(context).deleteAccount,
+                      titleColor: ChatifyColors.grey,
+                      onTap: () => Navigator.push(context, createPageRoute(DeleteAccountScreen(user: widget.user))),
+                    ),
+                    _buildSettingsMenuTile(
+                      icon: ChatifyVectors.exit,
+                      iconColor: ChatifyColors.danger,
+                      title: S.of(context).logout,
+                      titleColor: ChatifyColors.danger,
+                      onTap: () => Navigator.push(context, createPageRoute(LogoutScreen(user: widget.user))),
+                    ),
+                    const SizedBox(height: 6),
+                  ],
+                ),
+              ],
+            ),
           ),
         ),
       ),

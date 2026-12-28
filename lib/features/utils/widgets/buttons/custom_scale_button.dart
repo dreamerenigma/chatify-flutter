@@ -9,6 +9,7 @@ class CustomScaleButton extends StatefulWidget {
   final Widget label;
   final ButtonStyle? style;
   final CustomScaleButtonType type;
+  final bool keepColorWhenDisabled;
 
   const CustomScaleButton({
     super.key,
@@ -17,6 +18,7 @@ class CustomScaleButton extends StatefulWidget {
     required this.label,
     this.style,
     this.type = CustomScaleButtonType.outlined,
+    this.keepColorWhenDisabled = false,
   });
 
   @override
@@ -33,24 +35,28 @@ class _CustomScaleButtonState extends State<CustomScaleButton> {
           CustomScaleButtonType.filled => FilledButton.styleFrom(
             backgroundColor: colorsController.getColor(colorsController.selectedColorScheme.value),
             foregroundColor: ChatifyColors.youngNight.withValues(alpha: 0.1),
+            disabledBackgroundColor: widget.keepColorWhenDisabled ? colorsController.getColor(colorsController.selectedColorScheme.value) : null,
+            disabledForegroundColor: widget.keepColorWhenDisabled ? ChatifyColors.black : null,
             side: BorderSide.none,
           ),
           CustomScaleButtonType.outlined => OutlinedButton.styleFrom(
             backgroundColor: ChatifyColors.transparent,
-            side: BorderSide(color: Theme.of(context).colorScheme.outline),
+            side: BorderSide(color: ChatifyColors.darkerGrey),
           ),
-          CustomScaleButtonType.text => TextButton.styleFrom(backgroundColor: Colors.transparent, side: BorderSide.none),
+          CustomScaleButtonType.text => TextButton.styleFrom(backgroundColor: ChatifyColors.transparent, side: BorderSide.none),
         };
 
     final child = widget.icon != null
-      ? Row(
-          mainAxisSize: MainAxisSize.min,
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            widget.icon!,
-            const SizedBox(width: 8),
-            widget.label,
-          ],
+      ? Center(
+          child: Row(
+              mainAxisSize: MainAxisSize.min,
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                UnconstrainedBox(child: widget.icon!),
+                const SizedBox(width: 8),
+                widget.label,
+              ],
+            ),
         )
       : widget.label;
 

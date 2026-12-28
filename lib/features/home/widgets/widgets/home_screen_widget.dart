@@ -1,4 +1,8 @@
+import 'dart:developer';
+import 'package:chatify/common/widgets/animations/scale_on_tap.dart';
+import 'package:chatify/features/bot/screens/info_app_chat_screen.dart';
 import 'package:chatify/features/home/widgets/panels/side_panel_widget.dart';
+import 'package:chatify/features/personalization/screens/account/access_keys_screen.dart';
 import 'package:chatify/utils/constants/app_vectors.dart';
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
@@ -75,6 +79,9 @@ class HomeScreenWidget extends StatefulWidget {
   final Set<String> selectedNewsletterIds;
   final Set<String> selectedCommunityIds;
   final Set<String> selectedGroupIds;
+  final Set<String> selectedSupportIds;
+  final Set<String> selectedInfoAppIds;
+  final Set<String> selectedBotIds;
   final Set<String> pinnedChats;
   final Set<String> mutedChats;
   final SelectionType selectionType;
@@ -86,6 +93,8 @@ class HomeScreenWidget extends StatefulWidget {
   final ValueChanged<CommunityModel> onCommunitySelected;
   final ValueChanged<BotModel> onBotSelected;
   final ValueChanged<SystemAIModel> onAiAssistantSelected;
+  final ValueChanged<SupportAppModel> onSupportSelected;
+  final ValueChanged<InfoAppModel> onInfoAppSelected;
   final List<MyUserModel> myUsers;
   final Map<String, int> userLastMessageTimes;
   final Map<String, DateTime> lastMessageTimes;
@@ -110,6 +119,9 @@ class HomeScreenWidget extends StatefulWidget {
     required this.selectedNewsletterIds,
     required this.selectedCommunityIds,
     required this.selectedGroupIds,
+    required this.selectedSupportIds,
+    required this.selectedInfoAppIds,
+    required this.selectedBotIds,
     required this.pinnedChats,
     required this.mutedChats,
     required this.selectionType,
@@ -121,6 +133,8 @@ class HomeScreenWidget extends StatefulWidget {
     required this.onCommunitySelected,
     required this.onBotSelected,
     required this.onAiAssistantSelected,
+    required this.onSupportSelected,
+    required this.onInfoAppSelected,
     required this.myUsers,
     required this.userLastMessageTimes,
     required this.lastMessageTimes,
@@ -369,13 +383,11 @@ class _HomeScreenWidgetState extends State<HomeScreenWidget> with TickerProvider
         _isLoadingAiAssistants = false;
       });
 
-      debugPrint(
-        'AI assistants loaded: ${assistants.length}',
-      );
+      log('AI assistants loaded: ${assistants.length}');
     } catch (e, stackTrace) {
       if (!mounted) return;
 
-      debugPrint('Failed to load AI assistants: $e');
+      log('Failed to load AI assistants: $e');
       debugPrintStack(stackTrace: stackTrace);
 
       setState(() {
@@ -440,7 +452,14 @@ class _HomeScreenWidgetState extends State<HomeScreenWidget> with TickerProvider
                                                     actionText: 'Начать опрос',
                                                     padding: EdgeInsetsGeometry.symmetric(horizontal: 8, vertical: 6),
                                                     iconAsset: ChatifyVectors.surveys,
-                                                    onActionTap: () async {},
+                                                    onActionTap: () {
+                                                      if (widget.infosApp.isEmpty) return;
+
+                                                      final infoApp = widget.infosApp.first;
+
+
+                                                      Navigator.push(context, createPageRoute(InfoAppChatScreen(infoApp: infoApp, initialMessageId: 'chatify-survey-2026')));
+                                                    },
                                                     onClose: _dismissSurveysBanner,
                                                   ),
                                                 ),
@@ -498,6 +517,9 @@ class _HomeScreenWidgetState extends State<HomeScreenWidget> with TickerProvider
                                                         selectedNewsletterIds: widget.selectedNewsletterIds,
                                                         selectedCommunityIds: widget.selectedCommunityIds,
                                                         selectedGroupIds: widget.selectedGroupIds,
+                                                        selectedSupportIds: widget.selectedSupportIds,
+                                                        selectedInfoAppIds: widget.selectedInfoAppIds,
+                                                        selectedBotIds: widget.selectedBotIds,
                                                         onCommunitySelected: widget.onCommunitySelected,
                                                         onGroupSelected: widget.onGroupSelected,
                                                         onBotSelected: widget.onBotSelected,
@@ -506,6 +528,9 @@ class _HomeScreenWidgetState extends State<HomeScreenWidget> with TickerProvider
                                                         onAiAssistantSelected: (assistant) {
                                                           widget.onAiAssistantSelected(assistant);
                                                         },
+                                                        onSupportSelected: widget.onSupportSelected,
+                                                        onInfoAppSelected: widget.onInfoAppSelected,
+                                                        onNavigateToTab: widget.onItemTapped,
                                                       ),
                                                       StreamBuilder<int>(
                                                         stream: ChatApi.getArchivedUsersCount(widget.user.id),
@@ -633,7 +658,7 @@ class _HomeScreenWidgetState extends State<HomeScreenWidget> with TickerProvider
                   shrinkWrap: true,
                   padding: const EdgeInsets.symmetric(horizontal: 16),
                   itemCount: availableUsers.length,
-                  separatorBuilder: (_, __) => const SizedBox(width: 16),
+                  separatorBuilder: (_, _) => const SizedBox(width: 16),
                   itemBuilder: (context, index) {
                     final user = availableUsers[index];
 
@@ -724,13 +749,19 @@ class _HomeScreenWidgetState extends State<HomeScreenWidget> with TickerProvider
         selectedUserIds: widget.selectedChats,
         selectedNewsletterIds: widget.selectedNewsletterIds,
         selectedCommunityIds: widget.selectedCommunityIds,
+        selectedSupportIds: widget.selectedSupportIds,
         selectedGroupIds: widget.selectedGroupIds,
+        selectedInfoAppIds: widget.selectedInfoAppIds,
+        selectedBotIds: widget.selectedBotIds,
         onCommunitySelected: widget.onCommunitySelected,
         onGroupSelected: widget.onGroupSelected,
         onBotSelected: widget.onBotSelected,
         aiAssistants: widget.aiAssistants,
         onAiAssistantSelected: widget.onAiAssistantSelected,
+        onSupportSelected: widget.onSupportSelected,
+        onInfoAppSelected: widget.onInfoAppSelected,
         lastMessageTimes: widget.lastMessageTimes,
+        onNavigateToTab: widget.onItemTapped,
       );
     }
 
@@ -1038,24 +1069,32 @@ class _HomeScreenWidgetState extends State<HomeScreenWidget> with TickerProvider
                     scale: 1.0,
                     duration: const Duration(milliseconds: 100),
                     curve: Curves.easeOut,
-                    child: SizedBox(
-                      width: double.infinity,
-                      height: 32,
-                      child: ElevatedButton(
-                        onPressed: () {},
-                        style: ElevatedButton.styleFrom(
-                          splashFactory: NoSplash.splashFactory,
-                          foregroundColor: ChatifyColors.black,
-                          backgroundColor: colorsController.getColor(colorsController.selectedColorScheme.value),
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
-                          padding: const EdgeInsets.symmetric(horizontal: 30),
-                          side: BorderSide.none,
-                          elevation: 2,
-                          shadowColor: ChatifyColors.black.withAlpha((0.3 * 255).toInt()),
-                        ).copyWith(
-                          mouseCursor: WidgetStateProperty.all(SystemMouseCursors.basic),
+                    child: ScaleOnTap(
+                      scaleFactor: 0.99,
+                      onTap: () {
+                        Navigator.of(context).push(createPageRoute(const AccessKeysScreen()));
+                      },
+                      child: SizedBox(
+                        width: double.infinity,
+                        height: 32,
+                        child: ElevatedButton(
+                          onPressed: () {
+                            Navigator.of(context).push(createPageRoute(const AccessKeysScreen()));
+                          },
+                          style: ElevatedButton.styleFrom(
+                            splashFactory: NoSplash.splashFactory,
+                            foregroundColor: ChatifyColors.black.withValues(alpha: 0.15),
+                            backgroundColor: colorsController.getColor(colorsController.selectedColorScheme.value),
+                            shadowColor: ChatifyColors.black.withAlpha((0.3 * 255).toInt()),
+                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
+                            padding: const EdgeInsets.symmetric(horizontal: 30),
+                            side: BorderSide.none,
+                            elevation: 2,
+                          ).copyWith(
+                            mouseCursor: WidgetStateProperty.all(SystemMouseCursors.basic),
+                          ),
+                          child: Text(S.of(context).createAccessKey, style: TextStyle(color: ChatifyColors.black, fontSize: 15, fontWeight: FontWeight.w400)),
                         ),
-                        child: Text(S.of(context).createAccessKey, style: TextStyle(color: ChatifyColors.black, fontSize: 15, fontWeight: FontWeight.w400)),
                       ),
                     ),
                   ),
@@ -1089,4 +1128,3 @@ class _HomeScreenWidgetState extends State<HomeScreenWidget> with TickerProvider
     );
   }
 }
-

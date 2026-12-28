@@ -1,6 +1,5 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:getxify/getxify.dart';
-import 'package:getxify/getxify.dart';
 import '../../../../utils/constants/app_colors.dart';
 import '../../../../utils/constants/app_sizes.dart';
 import '../../../home/widgets/checkboxes/custom_checkbox.dart';

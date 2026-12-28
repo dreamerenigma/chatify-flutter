@@ -3,7 +3,6 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:getxify/getxify.dart';
-import 'package:getxify/getxify.dart';
 import '../../../api/apis.dart';
 import '../../../api/chat_api.dart';
 import '../../../utils/constants/app_colors.dart';

@@ -114,8 +114,7 @@ class MiniAppController extends GetxController {
 
   Future<MiniAppsModel?> fetchById(String id) async {
     try {
-      final doc =
-      await _firestore.collection(AppKeys.collection).doc(id).get();
+      final doc = await _firestore.collection(AppKeys.collection).doc(id).get();
 
       if (!doc.exists || doc.data() == null) return null;
 
@@ -144,4 +143,3 @@ class MiniAppController extends GetxController {
     return result;
   }
 }
-

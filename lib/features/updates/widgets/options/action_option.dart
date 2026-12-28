@@ -11,6 +11,9 @@ class ActionOption extends StatelessWidget {
   final double width;
   final double height;
   final double? labelWidth;
+  final double fontSize;
+  final bool showIconBackground;
+  final Color? iconColor;
 
   const ActionOption({
     super.key,
@@ -21,6 +24,9 @@ class ActionOption extends StatelessWidget {
     this.width = 65,
     this.height = 50,
     this.labelWidth,
+    this.fontSize = 12,
+    this.showIconBackground = false,
+    this.iconColor,
   });
 
   @override
@@ -48,18 +54,25 @@ class ActionOption extends StatelessWidget {
         const SizedBox(height: 12),
         SizedBox(
           width: labelWidth ?? width,
-          child: Text(label, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w400, height: 1.2), textAlign: TextAlign.center),
+          child: Text(label, style: TextStyle(fontSize: fontSize, fontWeight: FontWeight.w400, height: 1.2), textAlign: TextAlign.center),
         ),
       ],
     );
   }
 
   Widget _buildIcon(BuildContext context) {
-    if (svgAsset != null) {
-      return SvgPicture.asset(svgAsset!, width: 26, height: 26, colorFilter: ColorFilter.mode(context.isDarkMode ? ChatifyColors.white : ChatifyColors.black, BlendMode.srcIn));
-    }
+    final effectiveIconColor = iconColor ?? (context.isDarkMode ? ChatifyColors.white : ChatifyColors.black);
+    final iconWidget = svgAsset != null
+      ? SvgPicture.asset(svgAsset!, width: 26, height: 26, colorFilter: ColorFilter.mode(effectiveIconColor, BlendMode.srcIn))
+      : Icon(icon, size: 25, color: effectiveIconColor);
 
-    return Icon(icon, size: 26, color: context.isDarkMode ? ChatifyColors.white : ChatifyColors.black);
+    if (!showIconBackground) return iconWidget;
+
+    return Container(
+      width: 75,
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(color: context.isDarkMode ? ChatifyColors.softNight : ChatifyColors.lightGrey, borderRadius: BorderRadius.circular(35)),
+      child: iconWidget,
+    );
   }
 }
-

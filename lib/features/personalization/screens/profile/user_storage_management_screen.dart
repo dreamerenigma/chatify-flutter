@@ -5,7 +5,6 @@ import 'package:fluentui_system_icons/fluentui_system_icons.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:getxify/getxify.dart';
-import 'package:getxify/getxify.dart';
 import '../../../../api/apis.dart';
 import '../../../../api/chat_api.dart';
 import '../../../../core/enums/chat_media_type.dart';

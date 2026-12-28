@@ -121,7 +121,7 @@ class _SupportCardState extends State<SupportCard> {
                           child: SvgPicture.asset(ChatifyVectors.logoApp, width: 28, height: 28, colorFilter: ColorFilter.mode(ChatifyColors.black, BlendMode.srcIn)),
                         ),
                       ),
-                      if (!isWindows && isSelected)
+                      if (!isWindows && widget.isSelected)
                         Positioned(
                           bottom: -3,
                           right: -2,
@@ -133,7 +133,7 @@ class _SupportCardState extends State<SupportCard> {
                               color: colorsController.getColor(colorsController.selectedColorScheme.value),
                               border: Border.all(color: context.isDarkMode ? ChatifyColors.black : ChatifyColors.white, width: 1.5),
                             ),
-                            child: const Icon(Icons.check, color: ChatifyColors.black, size: 16),
+                            child: const Icon(Icons.check_rounded, size: 16, color: ChatifyColors.black),
                           ),
                         ),
                     ],
@@ -189,4 +189,3 @@ class _SupportCardState extends State<SupportCard> {
     );
   }
 }
-

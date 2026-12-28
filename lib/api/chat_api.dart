@@ -6,7 +6,6 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_storage/firebase_storage.dart';
 import 'package:flutter/foundation.dart';
 import 'package:getxify/getxify.dart';
-import 'package:getxify/getxify.dart';
 import 'package:pdfx/pdfx.dart';
 import '../core/enums/call_status_type.dart';
 import '../core/enums/call_type.dart';
@@ -58,6 +57,8 @@ class ChatApi {
     String? imageUrl,
     String? replyToMessageId,
     String? caption,
+    String? miniAppId,
+    String? miniAppInstanceId,
     int? videoDuration,
     int? audioDuration,
     int? documentPagesCount,
@@ -84,6 +85,8 @@ class ChatApi {
         documentPagesCount: documentPagesCount,
         replyToMessageId: replyToMessageId,
         caption: caption,
+        miniAppId: miniAppId,
+        miniAppInstanceId: miniAppInstanceId,
         deletedBy: [],
         reactions: {},
         deletedAt: null,
@@ -104,7 +107,11 @@ class ChatApi {
       }
 
       final notificationMessage = switch (type) {
-        MessageType.text => msg, MessageType.contact => 'Контакт', MessageType.image => 'Изображение', _ => 'Новое сообщение',
+        MessageType.text => msg,
+        MessageType.contact => 'Контакт',
+        MessageType.image => 'Изображение',
+        MessageType.miniApp => 'Мини-приложение: $msg',
+        _ => 'Новое сообщение',
       };
 
       await APIs.sendPushNotification(chatUser, notificationMessage, imageUrl: imageUrl);
@@ -1123,7 +1130,7 @@ class ChatApi {
   }
 
   /// -- Vote for survey option.
-  static Future<void> voteForOption({required String conversationId, required String messageId, required String option, required bool allowMultipleAnswers}) async {
+  static Future<void> voteForOption({required CollectionReference<Map<String, dynamic>> votesRef, required String option, required bool allowMultipleAnswers}) async {
     final userId = FirebaseAuth.instance.currentUser?.uid;
 
     if (userId == null) {
@@ -1131,14 +1138,13 @@ class ChatApi {
       return;
     }
 
-    final voteRef = FirebaseFirestore.instance.collection('Chats').doc(conversationId).collection('messages').doc(messageId).collection('votes').doc(userId);
+    final voteRef = votesRef.doc(userId);
     final currentVote = await voteRef.get();
 
     List<String> selectedOptions = [];
 
     if (currentVote.exists) {
       final data = currentVote.data();
-
       selectedOptions = List<String>.from(data?['selectedOptions'] ?? []);
     }
 
@@ -1154,7 +1160,6 @@ class ChatApi {
 
     if (selectedOptions.isEmpty) {
       await voteRef.delete();
-
       return;
     }
 

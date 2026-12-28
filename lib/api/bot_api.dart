@@ -1,5 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import '../config/config.dart';
 import '../core/services/network/chatify_api_client.dart';
 import '../features/bot/models/bot_message_model.dart';
 import '../features/bot/models/bot_model.dart';
@@ -9,7 +10,7 @@ class BotApi {
   static FirebaseAuth auth = FirebaseAuth.instance;
 
   /// -- HTTP client for interacting with the Chatify server API.
-  static final ChatifyApiClient client = ChatifyApiClient(baseUrl: const String.fromEnvironment('CHATIFY_API_BASE_URL', defaultValue: 'https://api.phocherry.ru/bot-api'));
+  static final ChatifyApiClient client = ChatifyApiClient(baseUrl: Config.botApiBaseUrl, authProvider: () => auth);
 
   /// -- Accessing cloud Firestore Database.
   static FirebaseFirestore firestore = FirebaseFirestore.instance;
@@ -112,10 +113,7 @@ class BotApi {
   static Stream<List<BotModel>> watchUserBots(String ownerId) {
     return bots.where('ownerId', isEqualTo: ownerId).snapshots().map((snapshot) {
       return snapshot.docs.map((doc) {
-        return BotModel.fromMap({
-          ...doc.data(),
-          'id': doc.id,
-        });
+        return BotModel.fromMap({ ...doc.data(), 'id': doc.id });
       }).toList();
     });
   }

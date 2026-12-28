@@ -39,7 +39,7 @@ void showDeleteAccountDialog(BuildContext context) {
             ),
             child: Text(
               S.of(context).cancel,
-              style: TextStyle(color: colorsController.getColor(colorsController.selectedColorScheme.value), fontSize: ChatifySizes.fontSizeMd),
+              style: TextStyle(color: colorsController.getColor(colorsController.selectedColorScheme.value), fontSize: ChatifySizes.fontSizeMd, fontWeight: FontWeight.w400),
             ),
           ),
           TextButton(
@@ -55,7 +55,7 @@ void showDeleteAccountDialog(BuildContext context) {
             ),
             child: Text(
               S.of(context).delete,
-              style: TextStyle(color: colorsController.getColor(colorsController.selectedColorScheme.value), fontSize: ChatifySizes.fontSizeMd),
+              style: TextStyle(color: colorsController.getColor(colorsController.selectedColorScheme.value), fontSize: ChatifySizes.fontSizeMd, fontWeight: FontWeight.w400),
             ),
           ),
         ],

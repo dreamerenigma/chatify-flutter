@@ -345,65 +345,72 @@ class _UserInfoWidgetState extends State<UserInfoWidget>  with TickerProviderSta
   }
 
   Widget _buildLastSeenAnimation({required String dateText, required String timeText, required TextStyle style}) {
-    final textDirection = Directionality.of(context);
-
-    double measureTextWidth(String text) {
-      final painter = TextPainter(text: TextSpan(text: text, style: style), maxLines: 1, textDirection: textDirection)..layout();
-      final width = painter.width;
-
-      painter.dispose();
-
-      return width;
-    }
-
-    final dateWidth = measureTextWidth(dateText);
-
     return SizedBox(
-      height: 20,
       width: double.infinity,
+      height: 20,
       child: ClipRect(
         child: AnimatedBuilder(
           animation: _lastSeenController,
           builder: (context, child) {
             final progress = _lastSeenController.value;
+            final dateProgress = Curves.easeInOut.transform((progress / 0.85).clamp(0.0, 1.0));
+            final timeProgress = Curves.easeIn.transform(((progress - 0.85) / 0.15).clamp(0.0, 1.0));
 
             return LayoutBuilder(
               builder: (context, constraints) {
-                final timeWidth = measureTextWidth(timeText);
+                final textScaler = MediaQuery.textScalerOf(context);
+
+                final datePainter = TextPainter(
+                  text: TextSpan(text: dateText, style: style),
+                  maxLines: 1,
+                  textDirection: Directionality.of(context),
+                  textScaler: textScaler,
+                )..layout();
+
+                final dateWidth = datePainter.width;datePainter.dispose();
                 final travelDistance = dateWidth + 12;
 
-                return Stack(
-                  clipBehavior: Clip.hardEdge,
-                  alignment: Alignment.centerLeft,
-                  children: [
-                    Transform.translate(
-                      offset: Offset(-travelDistance * progress, 0),
-                      child: SizedBox(
-                        width: dateWidth,
-                        height: 20,
-                        child: Align(alignment: Alignment.centerLeft, child: Text(dateText, style: style, maxLines: 1, softWrap: false, overflow: TextOverflow.visible)),
-                      ),
-                    ),
-                    Positioned(
-                      left: 0,
-                      top: 0,
-                      bottom: 0,
-                      width: constraints.maxWidth,
-                      child: IgnorePointer(
-                        child: Opacity(
-                          opacity: _timeFadeAnimation.value,
-                          child: Align(
-                            alignment: Alignment.centerLeft,
-                            child: SizedBox(
-                              width: timeWidth,
-                              height: 20,
-                              child: Align(alignment: Alignment.centerLeft, child: Text(timeText, style: style, maxLines: 1, softWrap: false, overflow: TextOverflow.visible)),
+                return SizedBox(
+                  width: constraints.maxWidth,
+                  height: 20,
+                  child: Stack(
+                    clipBehavior: Clip.hardEdge,
+                    alignment: Alignment.centerLeft,
+                    children: [
+                      if (dateProgress < 1.0)
+                        Transform.translate(
+                          offset: Offset(-travelDistance * dateProgress, 0),
+                          child: SizedBox(
+                            width: dateWidth,
+                            height: 20,
+                            child: Text(dateText, style: style, maxLines: 1, softWrap: false, overflow: TextOverflow.visible, textScaler: textScaler),
+                          ),
+                        ),
+                      if (progress >= 0.85)
+                        Positioned.fill(
+                          child: IgnorePointer(
+                            child: Opacity(
+                              opacity: timeProgress,
+                              child: Align(
+                                alignment: Alignment.centerLeft,
+                                child: FittedBox(
+                                  fit: BoxFit.scaleDown,
+                                  alignment: Alignment.centerLeft,
+                                  child: Text(
+                                    timeText,
+                                    style: style,
+                                    maxLines: 1,
+                                    softWrap: false,
+                                    overflow: TextOverflow.visible,
+                                    textScaler: textScaler,
+                                  ),
+                                ),
+                              ),
                             ),
                           ),
                         ),
-                      ),
-                    ),
-                  ],
+                    ],
+                  ),
                 );
               },
             );
@@ -413,4 +420,3 @@ class _UserInfoWidgetState extends State<UserInfoWidget>  with TickerProviderSta
     );
   }
 }
-

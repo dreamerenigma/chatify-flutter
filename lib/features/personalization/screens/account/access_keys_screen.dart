@@ -1,5 +1,6 @@
 import 'dart:developer';
 import 'package:bootstrap_icons/bootstrap_icons.dart';
+import 'package:chatify/utils/constants/app_keys.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:getxify/getxify.dart';
@@ -13,13 +14,6 @@ import '../../widgets/dialogs/light_dialog.dart';
 
 class AccessKeysScreen extends StatelessWidget {
   const AccessKeysScreen({super.key});
-
-  static const Map<String, int> _schemeMap = {
-    'blue': 0,
-    'red': 1,
-    'green': 2,
-    'orange': 3,
-  };
 
   String getAsset(int schemeIndex) {
     switch (schemeIndex) {
@@ -37,7 +31,7 @@ class AccessKeysScreen extends StatelessWidget {
   }
 
   int mapSchemeToIndex(String scheme) {
-    return _schemeMap[scheme.toLowerCase().trim()] ?? 0;
+    return AppKeys.schemeMap[scheme.toLowerCase().trim()] ?? 0;
   }
 
   @override
@@ -62,64 +56,62 @@ class AccessKeysScreen extends StatelessWidget {
           ),
         ),
       ),
-      body: Column(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Expanded(
-            child: SingleChildScrollView(
-              child: Column(
-                children: [
-                  const SizedBox(height: 40),
-                  Center(child: SvgPicture.asset(getAsset(schemeIndex), width: 70, height: 70)),
-                  const SizedBox(height: 30),
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 28),
-                    child: Text(
-                      S.of(context).ensureSecureLoginProtectAcc,
-                      textAlign: TextAlign.center,
-                      style: TextStyle(fontSize: ChatifySizes.fontSizeMg, fontWeight: FontWeight.normal),
+      body: SafeArea(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Expanded(
+              child: SingleChildScrollView(
+                child: Column(
+                  children: [
+                    const SizedBox(height: 40),
+                    Center(child: SvgPicture.asset(getAsset(schemeIndex), width: 70, height: 70)),
+                    const SizedBox(height: 30),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 28),
+                      child: Text(S.of(context).ensureSecureLoginProtectAcc, textAlign: TextAlign.center, style: TextStyle(fontSize: ChatifySizes.fontSizeMg, fontWeight: FontWeight.w400)),
                     ),
-                  ),
-                  const SizedBox(height: 14),
-                  _buildItemInfo(icon: BootstrapIcons.shield_check, text: S.of(context).createAccessKeySecureSignInAcc, iconColor: dynamicIconColor, iconSize: 22, iconWidth: 28),
-                  _buildItemInfo(icon: Icons.fingerprint_rounded, text: S.of(context).logInAppFaceFingerprintRecognition, iconColor: dynamicIconColor, iconSize: 24, iconWidth: 28),
-                  _buildItemInfo(icon: Icons.devices_rounded, text: S.of(context).accessKeySecurelyStoredPassManager, iconColor: dynamicIconColor, iconSize: 22, iconWidth: 30),
-                ],
+                    const SizedBox(height: 14),
+                    _buildItemInfo(icon: BootstrapIcons.shield_check, text: S.of(context).createAccessKeySecureSignInAcc, iconColor: dynamicIconColor, iconSize: 22, iconWidth: 28),
+                    _buildItemInfo(icon: Icons.fingerprint_rounded, text: S.of(context).logInAppFaceFingerprintRecognition, iconColor: dynamicIconColor, iconSize: 24, iconWidth: 28),
+                    _buildItemInfo(icon: Icons.devices_rounded, text: S.of(context).accessKeySecurelyStoredPassManager, iconColor: dynamicIconColor, iconSize: 22, iconWidth: 30),
+                  ],
+                ),
               ),
             ),
-          ),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 25, vertical: 10),
-            child: ElevatedButton(
-              onPressed: () async {
-                Dialogs.showCustomDialog(context: context, message: S.of(context).connected, duration: const Duration(seconds: 4));
-                await Future.delayed(const Duration(seconds: 4));
-                final responseJson = await PasskeyService.createPasskey();
-                if (responseJson != null) {
-                  log('${S.of(context).passkeyCreated}: $responseJson');
-                }
-              },
-              style: ElevatedButton.styleFrom(
-                foregroundColor: ChatifyColors.white,
-                backgroundColor: colorsController.getColor(colorsController.selectedColorScheme.value),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
-                side: BorderSide.none,
-                padding: const EdgeInsets.symmetric(vertical: 12),
-              ),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Text(S.of(context).createAccessKey, style: TextStyle(color: ChatifyColors.black, fontSize: ChatifySizes.fontSizeSm, fontWeight: FontWeight.w400)),
-                ],
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 25, vertical: 10),
+              child: ElevatedButton(
+                onPressed: () async {
+                  Dialogs.showCustomDialog(context: context, message: S.of(context).connected, duration: const Duration(seconds: 4));
+                  await Future.delayed(const Duration(seconds: 4));
+                  final responseJson = await PasskeyService.createPasskey();
+                  if (responseJson != null) {
+                    log('${S.of(context).passkeyCreated}: $responseJson');
+                  }
+                },
+                style: ElevatedButton.styleFrom(
+                  foregroundColor: ChatifyColors.white,
+                  backgroundColor: colorsController.getColor(colorsController.selectedColorScheme.value),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
+                  side: BorderSide.none,
+                  padding: const EdgeInsets.symmetric(vertical: 12),
+                ),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Text(S.of(context).createAccessKey, style: TextStyle(color: ChatifyColors.black, fontSize: ChatifySizes.fontSizeSm, fontWeight: FontWeight.w400)),
+                  ],
+                ),
               ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
 
-  Widget _buildItemInfo({required IconData icon, required String text, required Color iconColor, double iconSize = 24, double? iconWidth}) {
+  Widget _buildItemInfo({required IconData icon, required String text, required Color iconColor, double iconSize = 25, double? iconWidth}) {
     return Padding(
       padding: const EdgeInsets.only(left: 25, right: 40, top: 8, bottom: 8),
       child: Row(
@@ -135,4 +127,3 @@ class AccessKeysScreen extends StatelessWidget {
     );
   }
 }
-

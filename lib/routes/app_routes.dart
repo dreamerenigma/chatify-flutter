@@ -39,12 +39,7 @@ class AppRoutes {
     GetPage(name: ChatifyRoutes.audioFiles, page: () => const SendAudioScreen()),
     GetPage(
       name: ChatifyRoutes.files,
-      page: () => FilesScreen(
-        chatTarget: Get.arguments['chatTarget'],
-        setUploading: Get.arguments['setUploading'],
-        replyMessage: Get.arguments['replyMessage'],
-        user: APIs.me,
-      ),
+      page: () => FilesScreen(chatTarget: Get.arguments['chatTarget'], setUploading: Get.arguments['setUploading'], replyMessage: Get.arguments['replyMessage'], user: APIs.me),
     ),
   ];
 }

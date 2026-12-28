@@ -185,7 +185,7 @@ final List<Country> countries = [
   Country('+221', 'SN', 'Сенегал', 'Sénégal', ChatifyVectors.sen),
   Country('+221', 'VC', 'Сент-Винсент и Гренадины', 'St. Vincent & Grenadines', ChatifyVectors.vct),
   Country('+659', 'KN', 'Сент-Китс и Невис', 'St. Kitts &amp; Nevis', ChatifyVectors.kna),
-  Country('+221', 'LC', 'Сент-Люсия', 'Saint Lucia', ChatifyVectors.ica),
+  Country('+221', 'LC', 'Сент-Люсия', 'Saint Lucia', ChatifyVectors.lca),
   Country('+381', 'RS', 'Сербия', 'Србија', ChatifyVectors.srb),
   Country('+248', 'SC', 'Сейшельские острова', 'Sesel', ChatifyVectors.syc),
   Country('+232', 'SL', 'Сьерра-Леоне', 'Sierra Leone', ChatifyVectors.sle),

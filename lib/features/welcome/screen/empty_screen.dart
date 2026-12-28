@@ -19,7 +19,7 @@ class EmptyScreenState extends State<EmptyScreen> {
     super.initState();
     Future.delayed(const Duration(seconds: 1), () {
       if (mounted) {
-        Navigator.pushReplacement(context, createPageRoute(const AddAccountScreen(isFromSplashScreen: false, showBackButton: true)));
+        Navigator.pushReplacement(context, createPageRoute(const AddAccountScreen(isFromSplashScreen: false, showBackButton: true, isAddingAccount: true)));
       }
     });
   }
@@ -99,4 +99,3 @@ class EmptyScreenState extends State<EmptyScreen> {
     );
   }
 }
-

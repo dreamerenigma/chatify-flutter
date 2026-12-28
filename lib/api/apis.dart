@@ -175,8 +175,11 @@ class APIs {
   }
 
   /// -- Checking if user exists or not?
-  static Future<bool> userExists() async {
-    return (await firestore.collection('Users').doc(user.uid).get()).exists;
+  static Future<bool> userExists({String? userId, FirebaseFirestore? targetFirestore}) async {
+    final database = targetFirestore ?? firestore;
+    final currentUserId = userId ?? user.uid;
+
+    return (await database.collection('Users').doc(currentUserId).get()).exists;
   }
 
   /// -- Adding an chat user for our conversation.
@@ -245,30 +248,65 @@ class APIs {
 
   /// -- Getting current user info.
   static Future<void> getSelfInfo() async {
-    final user = FirebaseAuth.instance.currentUser;
+    final currentUser = auth.currentUser;
 
-    if (user == null) {
-      log("No user is logged in");
+    if (currentUser == null) {
+      log('No user is logged in');
       return;
     }
 
     try {
-      final userDoc = await firestore.collection('Users').doc(user.uid).get();
+      final userDoc = await firestore.collection('Users').doc(currentUser.uid).get();
 
       if (userDoc.exists) {
         final data = userDoc.data();
+
         if (data != null) {
           me = UserModel.fromJson(data);
           await getFirebaseMessagingToken();
         } else {
-          log("User data is null in Firestore");
+          log('User data is null in Firestore');
         }
       } else {
-        log("User data not found in Firestore");
+        log('User data not found in Firestore');
       }
     } catch (e) {
-      log("Error getting user info: $e");
+      log('Error getting user info: $e');
     }
+  }
+
+  /// -- Switch active Chatify account.
+  static Future<void> switchFirebaseAccount({required FirebaseAuth targetAuth, required FirebaseFirestore targetFirestore}) async {
+    final targetUser = targetAuth.currentUser;
+
+    if (targetUser == null) {
+      throw Exception('В выбранном аккаунте нет активной Firebase-сессии.');
+    }
+
+    final userDoc = await targetFirestore.collection('Users').doc(targetUser.uid).get();
+
+    if (!userDoc.exists) {
+      throw Exception('Профиль выбранного аккаунта не найден.');
+    }
+
+    final userData = userDoc.data();
+
+    if (userData == null) {
+      throw Exception('Не удалось загрузить профиль аккаунта.');
+    }
+
+    auth = targetAuth;
+    firestore = targetFirestore;
+    storage = FirebaseStorage.instanceFor(app: targetAuth.app);
+    me = UserModel.fromJson(userData);
+
+    log('========== CHATIFY ACCOUNT SWITCHED ==========');
+    log('UID: ${targetUser.uid}');
+    log('EMAIL: ${targetUser.email}');
+    log('FIREBASE APP: ${targetAuth.app.name}');
+    log('==============================================');
+
+    await getFirebaseMessagingToken();
   }
 
   /// Returns the user by ID or null if not found.
@@ -301,7 +339,7 @@ class APIs {
   /// -- Getting current user info.
   static Future<bool> checkIfUserExists(String id) async {
     try {
-      final doc = await FirebaseFirestore.instance.collection('Users').doc(id).get();
+      final doc = await firestore.collection('Users').doc(id).get();
 
       return doc.exists;
     } catch (e) {
@@ -316,7 +354,7 @@ class APIs {
 
     if (normalizedUsername.isEmpty) return false;
 
-    final snapshot = await FirebaseFirestore.instance.collection('Users').where('username', isEqualTo: normalizedUsername).limit(1).get();
+    final snapshot = await firestore.collection('Users').where('username', isEqualTo: normalizedUsername).limit(1).get();
 
     return snapshot.docs.isNotEmpty;
   }
@@ -347,9 +385,12 @@ class APIs {
   }
 
   /// -- Creating new user.
-  static Future<void> createUserInFirestore(BuildContext context) async {
+  static Future<void> createUserInFirestore(BuildContext context, {User? targetUser, FirebaseFirestore? targetFirestore}) async {
+    final currentUser = targetUser ?? user;
+    final database = targetFirestore ?? firestore;
+
     final time = DateTime.now();
-    final parts = user.displayName?.split(' ') ?? [''];
+    final parts = currentUser.displayName?.split(' ') ?? [''];
     final name = parts.isNotEmpty ? parts.first : '';
     final surname = parts.length > 1 ? parts.sublist(1).join(' ') : '';
     final username = parts.length > 1 ? parts.sublist(1).join(' ') : '';
@@ -374,7 +415,7 @@ class APIs {
       role: 'User',
     );
 
-    return await firestore.collection('Users').doc(user.uid).set(chatUser.toJson());
+    return await database.collection('Users').doc(user.uid).set(chatUser.toJson());
   }
 
   /// -- Method to fetch user full names from Firestore.
@@ -384,9 +425,8 @@ class APIs {
     try {
       if (userIds.isEmpty) return userNames;
 
-      final snapshot = await FirebaseFirestore.instance.collection('Users').where(FieldPath.documentId, whereIn: userIds).get();
-
-      final currentUserId = FirebaseAuth.instance.currentUser?.uid;
+      final snapshot = await firestore.collection('Users').where(FieldPath.documentId, whereIn: userIds).get();
+      final currentUserId = auth.currentUser?.uid;
 
       for (var doc in snapshot.docs) {
         final data = doc.data();
@@ -399,7 +439,6 @@ class APIs {
 
         final name = data['name']?.toString().trim() ?? '';
         final surname = data['surname']?.toString().trim() ?? '';
-
         var userName = [name, surname].where((value) => value.isNotEmpty).join(' ');
 
         if (userName.isEmpty) {
@@ -447,7 +486,7 @@ class APIs {
   /// -- Load User Data From Firestore.
   static Future<UserModel?> loadUserDataFromFirestore() async {
     try {
-      final firebaseUser = FirebaseAuth.instance.currentUser;
+      final firebaseUser = auth.currentUser;
 
       if (firebaseUser == null) {
         return null;
@@ -475,7 +514,7 @@ class APIs {
     log('PROFILE UPLOAD [$requestId]: started');
 
     try {
-      final user = FirebaseAuth.instance.currentUser;
+      final user = auth.currentUser;
 
       if (user == null) {
         throw Exception('User is not logged in');
@@ -554,12 +593,16 @@ class APIs {
   }
 
   /// -- Google Sign In (Android, iOS).
-  static Future<UserCredential?> signInWithGoogle() async {
+  static Future<UserCredential?> signInWithGoogle({FirebaseAuth? targetAuth, FirebaseFirestore? targetFirestore}) async {
     try {
       final connected = kIsWeb ? true : await _hasInternetConnection();
+
       if (!connected) {
         throw Exception('Нет подключения к интернету');
       }
+
+      final firebaseAuth = targetAuth ?? auth;
+      final database = targetFirestore ?? firestore;
 
       final GoogleSignIn googleSignIn = GoogleSignIn.instance;
 
@@ -569,11 +612,11 @@ class APIs {
       final GoogleSignInAccount googleUser = await googleSignIn.authenticate();
       final GoogleSignInAuthentication googleAuth = googleUser.authentication;
       final credential = GoogleAuthProvider.credential(idToken: googleAuth.idToken);
-      final userCredential = await APIs.auth.signInWithCredential(credential);
+      final userCredential = await firebaseAuth.signInWithCredential(credential);
 
       final userId = userCredential.user?.uid;
       if (userId != null) {
-        await createInfoChat(userId);
+        await createInfoChat(userId, targetFirestore: database);
       }
 
       return userCredential;
@@ -718,7 +761,7 @@ class APIs {
       }
 
       final userId = currentUser.uid;
-      final doc = FirebaseFirestore.instance.collection('Users').doc(userId).collection('my_statuses').doc();
+      final doc = firestore.collection('Users').doc(userId).collection('my_statuses').doc();
       final now = DateTime.now();
       final status = UserStatusModel(id: doc.id, mediaPath: mediaPath, type: type, createdAt: now, expiresAt: now.add(const Duration(hours: 24)));
 
@@ -734,11 +777,11 @@ class APIs {
   /// -- Get user status.
   static Future<UserStatusModel?> getUserStatus(String userId) async {
     try {
-      final snapshot = await FirebaseFirestore.instance
-          .collection('Users')
-          .doc(userId)
-          .collection('my_statuses')
-          .where('expires_at', isGreaterThan: Timestamp.now()).orderBy('expires_at').limit(1).get();
+      final snapshot = await firestore
+        .collection('Users')
+        .doc(userId)
+        .collection('my_statuses')
+        .where('expires_at', isGreaterThan: Timestamp.now()).orderBy('expires_at').limit(1).get();
 
       if (snapshot.docs.isEmpty) {
         return null;
@@ -754,7 +797,7 @@ class APIs {
   /// -- Upload status image to Yandex Disk through backend.
   static Future<String?> uploadStatusImage(File file) async {
     try {
-      final user = FirebaseAuth.instance.currentUser;
+      final user = auth.currentUser;
 
       if (user == null) {
         throw Exception('User is not logged in');
@@ -796,7 +839,7 @@ class APIs {
     log('BLOCK USER: targetUser = ${user.id}');
 
     final currentUser = APIs.me;
-    final userRef = FirebaseFirestore.instance.collection('Users').doc(currentUser.id);
+    final userRef = firestore.collection('Users').doc(currentUser.id);
     final blockedUserRef = userRef.collection('blocked_users').doc(user.id);
     final blockedUser = BlockedUserModel(userId: user.id, userImage: user.image, phoneNumber: user.phoneNumber);
     final batch = FirebaseFirestore.instance.batch();
@@ -813,7 +856,7 @@ class APIs {
   /// -- Unblock user.
   static Future<void> unBlockUser(UserModel user) async {
     final currentUser = APIs.me;
-    final userRef = FirebaseFirestore.instance.collection('Users').doc(currentUser.id);
+    final userRef = firestore.collection('Users').doc(currentUser.id);
     final blockedUserRef = userRef.collection('blocked_users').doc(user.id);
 
     await blockedUserRef.delete();
@@ -821,7 +864,7 @@ class APIs {
 
   /// -- Check block user.
   static Future<bool> isUserBlocked(String userId) async {
-    final snapshot = await FirebaseFirestore.instance.collection('Users').doc(APIs.me.id).collection('blocked_users').doc(userId).get();
+    final snapshot = await firestore.collection('Users').doc(APIs.me.id).collection('blocked_users').doc(userId).get();
 
     return snapshot.exists;
   }
@@ -891,7 +934,7 @@ class APIs {
   static Future<void> addUserToFavorites(UserModel user) async {
     final currentUser = APIs.me;
 
-    final userRef = FirebaseFirestore.instance.collection('Users').doc(currentUser.id).collection('my_users').doc(user.id);
+    final userRef = firestore.collection('Users').doc(currentUser.id).collection('my_users').doc(user.id);
 
     await userRef.set(
       {
@@ -904,7 +947,7 @@ class APIs {
   /// -- Remove user from favorites.
   static Future<void> removeUserFromFavorites(UserModel user) async {
     final currentUser = APIs.me;
-    final userRef = FirebaseFirestore.instance.collection('Users').doc(currentUser.id).collection('my_users').doc(user.id);
+    final userRef = firestore.collection('Users').doc(currentUser.id).collection('my_users').doc(user.id);
 
     await userRef.set(
       {
@@ -916,7 +959,7 @@ class APIs {
 
   /// -- Check if user is favorite.
   static Future<bool> isUserFavorite(String userId) async {
-    final snapshot = await FirebaseFirestore.instance.collection('Users').doc(APIs.me.id).collection('my_users').doc(userId).get();
+    final snapshot = await firestore.collection('Users').doc(APIs.me.id).collection('my_users').doc(userId).get();
 
     return snapshot.data()?['is_favorite'] == true;
   }
@@ -924,7 +967,7 @@ class APIs {
   /// -- Get favorite users.
   static Future<List<UserModel>> getFavoriteUsers() async {
     try {
-      final snapshot = await FirebaseFirestore.instance.collection('Users').doc(APIs.me.id).collection('my_users').where('is_favorite', isEqualTo: true).get();
+      final snapshot = await firestore.collection('Users').doc(APIs.me.id).collection('my_users').where('is_favorite', isEqualTo: true).get();
       final users = <UserModel>[];
 
       for (final doc in snapshot.docs) {
@@ -996,7 +1039,7 @@ class APIs {
   static Future<bool> createLink(SocialLinkModel link) async {
     try {
       final userId = APIs.user.uid;
-      final userRef = FirebaseFirestore.instance.collection('Users').doc(userId);
+      final userRef = firestore.collection('Users').doc(userId);
 
       await userRef.update({'links': FieldValue.arrayUnion([link.toJson()])});
 
@@ -1009,8 +1052,9 @@ class APIs {
 
   ///******************* Infos App APIs *******************
   /// -- Create new info chat.
-  static Future<void> createInfoChat(String userId) async {
-    final infoChatRef = FirebaseFirestore.instance.collection('InfoChats');
+  static Future<void> createInfoChat(String userId, {FirebaseFirestore? targetFirestore}) async {
+    final database = targetFirestore ?? firestore;
+    final infoChatRef = database.collection('InfoChats');
     final existingChats = await infoChatRef.where('userId', isEqualTo: userId).limit(1).get();
 
     if (existingChats.docs.isNotEmpty) {
@@ -1035,7 +1079,7 @@ class APIs {
   /// -- Method to fetch info from Firestore.
   static Future<List<InfoAppModel>> getInfoChat() async {
     try {
-      final userId = FirebaseAuth.instance.currentUser?.uid;
+      final userId = auth.currentUser?.uid;
 
       if (userId == null) {
         return [];
@@ -1066,4 +1110,3 @@ class APIs {
     }
   }
 }
-

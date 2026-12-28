@@ -38,7 +38,6 @@ class StatusHeaderWidget extends StatefulWidget {
 }
 
 class _StatusHeaderWidgetState extends State<StatusHeaderWidget> {
-
   @override
   Widget build(BuildContext context) {
     final hasStatus = widget.userStatus != null;
@@ -145,7 +144,7 @@ class _StatusHeaderWidgetState extends State<StatusHeaderWidget> {
                     Text(widget.userStatus != null ? 'Статус' : S.of(context).addStatus, style: TextStyle(fontSize: 17, fontWeight: FontWeight.w400)),
                     Text(
                       widget.userStatus != null ? DateUtil.formatStatusTime(widget.userStatus!.createdAt) : S.of(context).addNewStatus,
-                      style: TextStyle(fontSize: 15, color: context.isDarkMode ? ChatifyColors.darkGrey : ChatifyColors.darkerGrey, height: 1.5),
+                      style: TextStyle(color: context.isDarkMode ? ChatifyColors.darkGrey : ChatifyColors.darkerGrey, fontSize: 15, fontWeight: FontWeight.w400, height: 1.5),
                       overflow: TextOverflow.ellipsis,
                       maxLines: 1,
                     ),
@@ -188,4 +187,3 @@ class _StatusHeaderWidgetState extends State<StatusHeaderWidget> {
     );
   }
 }
-

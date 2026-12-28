@@ -1,8 +1,6 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:getxify/getxify.dart';
-import 'package:getxify/getxify.dart';
-import 'package:getxify/getxify.dart';
 import '../../../../core/services/media/media_service.dart';
 import '../../../../utils/constants/app_colors.dart';
 import '../shimmers/shimmer_effect.dart';

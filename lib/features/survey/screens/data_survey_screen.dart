@@ -1,3 +1,5 @@
+import 'package:chatify/features/survey/models/survey_votes_source_model.dart';
+import 'package:chatify/features/utils/widgets/dividers/custom_divider.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:material_ui/material_ui.dart';
 import '../../../utils/constants/app_colors.dart';
@@ -9,7 +11,7 @@ import '../widgets/tiles/voter_tile.dart';
 
 class DataSurveyScreen extends StatelessWidget {
   final UserModel user;
-  final String conversationId;
+  final SurveyVotesSourceModel votesSource;
   final String messageId;
   final SurveyModel survey;
   final String selectedOption;
@@ -17,14 +19,14 @@ class DataSurveyScreen extends StatelessWidget {
   const DataSurveyScreen({
     super.key,
     required this.user,
-    required this.conversationId,
+    required this.votesSource,
     required this.messageId,
     required this.survey,
     required this.selectedOption,
   });
 
   Stream<QuerySnapshot<Map<String, dynamic>>> _votesStream() {
-    return FirebaseFirestore.instance.collection('Chats').doc(conversationId).collection('messages').doc(messageId).collection('votes').snapshots();
+    return votesSource.votes.snapshots();
   }
 
   @override
@@ -120,14 +122,17 @@ class DataSurveyScreen extends StatelessWidget {
                         children: [
                           Text(option, style: TextStyle(fontSize: 17, fontWeight: FontWeight.w400)),
                           const SizedBox(height: 4),
-                          Text('Голоса: ${optionVoters.length}', style: TextStyle(color: ChatifyColors.darkGrey, fontSize: ChatifySizes.fontSizeSm, fontWeight: FontWeight.w400)),
+                          Text(
+                            'Голоса: ${optionVoters.length}',
+                            style: TextStyle(color: ChatifyColors.darkGrey, fontSize: ChatifySizes.fontSizeSm, fontWeight: FontWeight.w400),
+                          ),
                         ],
                       ),
                     ),
                   ],
                 );
               }),
-              Divider(height: 1, thickness: 2, color: ChatifyColors.nightGrey),
+              CustomDivider(indent: 0, endIndent: 0, left: 0, right: 0, top: 0, bottom: 0),
             ],
           );
         },

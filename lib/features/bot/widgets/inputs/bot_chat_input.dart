@@ -227,4 +227,3 @@ class _BotChatInputState extends State<BotChatInput> {
     );
   }
 }
-

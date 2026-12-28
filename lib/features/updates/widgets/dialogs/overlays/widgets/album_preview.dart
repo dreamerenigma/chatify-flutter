@@ -1,3 +1,5 @@
+import 'package:chatify/features/personalization/widgets/dialogs/light_dialog.dart';
+import 'package:getxify/utils/src/extensions/context_extensions.dart';
 import 'package:photo_manager/photo_manager.dart';
 import 'package:photo_manager_image_provider/photo_manager_image_provider.dart';
 import 'package:material_ui/material_ui.dart';
@@ -5,12 +7,10 @@ import '../../../../../../utils/constants/app_colors.dart';
 
 class AlbumPreview extends StatelessWidget {
   final AssetPathEntity album;
-  final bool isDarkMode;
 
   const AlbumPreview({
     super.key,
     required this.album,
-    required this.isDarkMode,
   });
 
   @override
@@ -22,8 +22,14 @@ class AlbumPreview extends StatelessWidget {
           return Container(
             width: 42,
             height: 42,
-            decoration: BoxDecoration(color: isDarkMode ? ChatifyColors.softNight : ChatifyColors.lightGrey, borderRadius: BorderRadius.circular(6)),
-            child: const Center(child: SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))),
+            decoration: BoxDecoration(color: context.isDarkMode ? ChatifyColors.softNight : ChatifyColors.lightGrey, borderRadius: BorderRadius.circular(6)),
+            child: Center(
+              child: SizedBox(
+                width: 16,
+                height: 16,
+                child: CircularProgressIndicator(valueColor: AlwaysStoppedAnimation<Color>(colorsController.getColor(colorsController.selectedColorScheme.value)), strokeWidth: 2),
+              ),
+            ),
           );
         }
 
@@ -33,7 +39,7 @@ class AlbumPreview extends StatelessWidget {
           return Container(
             width: 42,
             height: 42,
-            decoration: BoxDecoration(color: isDarkMode ? ChatifyColors.softNight : ChatifyColors.lightGrey, borderRadius: BorderRadius.circular(6)),
+            decoration: BoxDecoration(color: context.isDarkMode ? ChatifyColors.softNight : ChatifyColors.lightGrey, borderRadius: BorderRadius.circular(6)),
             child: Icon(Icons.photo_outlined, color: ChatifyColors.darkGrey),
           );
         }

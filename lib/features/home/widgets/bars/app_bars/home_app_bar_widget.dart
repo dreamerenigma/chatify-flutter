@@ -1,4 +1,5 @@
 import 'package:chatify/features/community/screens/new_community_screen.dart';
+import 'package:chatify/features/personalization/screens/settings/events_screen.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:getxify/getxify.dart';
@@ -184,7 +185,7 @@ class HomeAppBarWidget extends StatelessWidget implements PreferredSizeWidget {
                     text: 'Новый канал',
                     onTap: () {
                       Navigator.pop(context);
-                      showCreateChannelBottomSheet(context, user);
+                      showCreateChannelBottomSheet(context, user, showLearnMore: false);
                     },
                   ),
                 ),
@@ -224,6 +225,17 @@ class HomeAppBarWidget extends StatelessWidget implements PreferredSizeWidget {
                   value: 8,
                   padding: const EdgeInsets.symmetric(horizontal: 4),
                   child: AppPopupMenuItem(
+                    text: S.of(context).events,
+                    onTap: () {
+                      Navigator.pop(context);
+                      Navigator.push(context, createPageRoute(EventsScreen()));
+                    },
+                  ),
+                ),
+                PopupMenuItem(
+                  value: 9,
+                  padding: const EdgeInsets.symmetric(horizontal: 4),
+                  child: AppPopupMenuItem(
                     text: S.of(context).settings,
                     onTap: () {
                       Navigator.pop(context);
@@ -239,4 +251,3 @@ class HomeAppBarWidget extends StatelessWidget implements PreferredSizeWidget {
     );
   }
 }
-

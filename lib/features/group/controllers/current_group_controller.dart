@@ -14,4 +14,3 @@ class CurrentGroupController extends GetxController {
     _currentGroup.value = null;
   }
 }
-

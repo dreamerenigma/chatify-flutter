@@ -1,3 +1,8 @@
+import 'dart:developer';
+import 'package:chatify/api/chat_api.dart';
+import 'package:chatify/api/mini_apps_session_api.dart';
+import 'package:chatify/core/enums/message_type.dart';
+import 'package:chatify/features/chat/models/user_model.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
@@ -26,6 +31,11 @@ class MiniAppApi {
     await miniAppsCollection.doc(app.id).set({...app.toJson(), 'id': app.id, 'botId': botId}, SetOptions(merge: true));
   }
 
+  /// -- Watch Mini App instance.
+  static Stream<DocumentSnapshot<Map<String, dynamic>>> watchMiniAppInstance(String instanceId) {
+    return firestore.collection('miniAppInstances').doc(instanceId).snapshots();
+  }
+
   /// -- Get a Mini App by its ID.
   static Future<MiniAppsModel?> getMiniAppById(String appId) async {
     final doc = await miniAppsCollection.doc(appId).get();
@@ -46,8 +56,25 @@ class MiniAppApi {
     }).toList();
   }
 
-  /// Delete a Mini App by its ID.
+  /// -- Delete a Mini App by its ID.
   static Future<void> deleteMiniApp(String appId) async {
     await miniAppsCollection.doc(appId).delete();
+  }
+
+  /// -- .
+  static Future<void> sendMiniAppMessage(UserModel chatUser, MiniAppsModel app) async {
+    try {
+      final session = await MiniAppsSessionApi.createSession(visibility: 'private', invitedUid: chatUser.id);
+
+      try {
+        await ChatApi.sendMessage(chatUser, app.name, MessageType.miniApp, miniAppId: app.id, miniAppInstanceId: session.id);
+      } catch (_) {
+        await MiniAppsSessionApi.cancelSession(session.id);
+        rethrow;
+      }
+    } catch (e, stackTrace) {
+      log('SEND MINI APP MESSAGE ERROR: $e', stackTrace: stackTrace);
+      rethrow;
+    }
   }
 }

@@ -1,5 +1,3 @@
-import 'package:chatify/features/group/widgets/cards/group_card.dart';
-import 'package:chatify/features/group/widgets/cards/newsletter_card.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:material_ui/material_ui.dart';
 import '../../../generated/l10n/l10n.dart';

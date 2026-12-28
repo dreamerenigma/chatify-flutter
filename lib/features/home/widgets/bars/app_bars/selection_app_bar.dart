@@ -1,3 +1,4 @@
+import 'package:chatify/utils/constants/app_sizes.dart';
 import 'package:fluentui_system_icons/fluentui_system_icons.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:bootstrap_icons/bootstrap_icons.dart';
@@ -20,6 +21,8 @@ class SelectionAppBar extends StatelessWidget implements PreferredSizeWidget {
   final bool isMuted;
   final bool isNewsletterMode;
   final bool isCommunityMode;
+  final bool isSupportMode;
+  final bool isInfoAppMode;
 
   const SelectionAppBar({
     super.key,
@@ -34,6 +37,8 @@ class SelectionAppBar extends StatelessWidget implements PreferredSizeWidget {
     this.isMuted = false,
     this.isNewsletterMode = false,
     this.isCommunityMode = false,
+    this.isSupportMode = false,
+    this.isInfoAppMode = false,
   });
 
   @override
@@ -45,12 +50,12 @@ class SelectionAppBar extends StatelessWidget implements PreferredSizeWidget {
       automaticallyImplyLeading: false,
       titleSpacing: 0,
       elevation: 0,
-      leading: IconButton(icon: const Icon(Icons.arrow_back), onPressed: () => onClearSelection()),
+      leading: IconButton(icon: const Icon(Icons.arrow_back_rounded, size: 25), onPressed: () => onClearSelection()),
       backgroundColor: context.isDarkMode ? ChatifyColors.blackGrey : ChatifyColors.white,
       title: Row(
         children: [
           const SizedBox(width: 16),
-          Text('$selectedChatsCount'),
+          Text('$selectedChatsCount', style: TextStyle(fontSize: ChatifySizes.fontSizeXl, fontWeight: FontWeight.w400)),
           const Spacer(),
           const SizedBox(width: 21),
           if (!isNewsletterMode && !isCommunityMode) ...[
@@ -82,7 +87,7 @@ class SelectionAppBar extends StatelessWidget implements PreferredSizeWidget {
                 offset: const Offset(-8, 0),
                 menuPadding: EdgeInsets.symmetric(vertical: 4),
                 constraints: const BoxConstraints(minWidth: 0, maxWidth: 295),
-                icon: const Icon(Icons.more_vert),
+                icon: const Icon(Icons.more_vert_rounded, size: 25),
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
                 style: ButtonStyle(
                   backgroundColor: WidgetStateProperty.resolveWith((states) {
@@ -98,7 +103,7 @@ class SelectionAppBar extends StatelessWidget implements PreferredSizeWidget {
                 itemBuilder: (context) => [
                   if (isNewsletterMode) ...[
                     PopupMenuItem(
-                      value: 9,
+                      value: 10,
                       padding: const EdgeInsets.symmetric(horizontal: 4),
                       child: AppPopupMenuItem(
                         text: 'Отключить рассылку',
@@ -108,7 +113,7 @@ class SelectionAppBar extends StatelessWidget implements PreferredSizeWidget {
                       ),
                     ),
                     PopupMenuItem(
-                      value: 10,
+                      value: 11,
                       padding: const EdgeInsets.symmetric(horizontal: 4),
                       child: AppPopupMenuItem(
                         text: 'Данные о рассылке',
@@ -119,7 +124,7 @@ class SelectionAppBar extends StatelessWidget implements PreferredSizeWidget {
                     ),
                   ] else if (isCommunityMode) ...[
                     PopupMenuItem(
-                      value: 11,
+                      value: 12,
                       padding: const EdgeInsets.symmetric(horizontal: 4),
                       child: AppPopupMenuItem(
                         text: 'Покинуть сообщество',
@@ -129,7 +134,7 @@ class SelectionAppBar extends StatelessWidget implements PreferredSizeWidget {
                       ),
                     ),
                     PopupMenuItem(
-                      value: 12,
+                      value: 13,
                       padding: const EdgeInsets.symmetric(horizontal: 4),
                       child: AppPopupMenuItem(
                         text: 'Данные о сообществе',
@@ -149,16 +154,17 @@ class SelectionAppBar extends StatelessWidget implements PreferredSizeWidget {
                         },
                       ),
                     ),
-                    PopupMenuItem(
-                      value: 2,
-                      padding: const EdgeInsets.symmetric(horizontal: 4),
-                      child: AppPopupMenuItem(
-                        text: 'Просмотр контакта',
-                        onTap: () {
-                          Navigator.pop(context);
-                        },
+                    if (!isSupportMode && !isInfoAppMode)
+                      PopupMenuItem(
+                        value: 2,
+                        padding: const EdgeInsets.symmetric(horizontal: 4),
+                        child: AppPopupMenuItem(
+                          text: 'Просмотр контакта',
+                          onTap: () {
+                            Navigator.pop(context);
+                          },
+                        ),
                       ),
-                    ),
                     PopupMenuItem(
                       value: 3,
                       padding: const EdgeInsets.symmetric(horizontal: 4),
@@ -173,7 +179,7 @@ class SelectionAppBar extends StatelessWidget implements PreferredSizeWidget {
                       value: 4,
                       padding: const EdgeInsets.symmetric(horizontal: 4),
                       child: AppPopupMenuItem(
-                        text: 'Закрыть чат',
+                        text: 'Выбрать все',
                         onTap: () {
                           Navigator.pop(context);
                         },
@@ -183,7 +189,7 @@ class SelectionAppBar extends StatelessWidget implements PreferredSizeWidget {
                       value: 5,
                       padding: const EdgeInsets.symmetric(horizontal: 4),
                       child: AppPopupMenuItem(
-                        text: 'Добавить в избранное',
+                        text: 'Закрыть чат',
                         onTap: () {
                           Navigator.pop(context);
                         },
@@ -193,7 +199,7 @@ class SelectionAppBar extends StatelessWidget implements PreferredSizeWidget {
                       value: 6,
                       padding: const EdgeInsets.symmetric(horizontal: 4),
                       child: AppPopupMenuItem(
-                        text: 'Добавить в список',
+                        text: 'Добавить в избранное',
                         onTap: () {
                           Navigator.pop(context);
                         },
@@ -203,7 +209,7 @@ class SelectionAppBar extends StatelessWidget implements PreferredSizeWidget {
                       value: 7,
                       padding: const EdgeInsets.symmetric(horizontal: 4),
                       child: AppPopupMenuItem(
-                        text: 'Очистить чат',
+                        text: 'Добавить в список',
                         onTap: () {
                           Navigator.pop(context);
                         },
@@ -213,12 +219,23 @@ class SelectionAppBar extends StatelessWidget implements PreferredSizeWidget {
                       value: 8,
                       padding: const EdgeInsets.symmetric(horizontal: 4),
                       child: AppPopupMenuItem(
-                        text: 'Заблокировать',
+                        text: 'Очистить чат',
                         onTap: () {
                           Navigator.pop(context);
                         },
                       ),
                     ),
+                    if (!isSupportMode)
+                      PopupMenuItem(
+                        value: 9,
+                        padding: const EdgeInsets.symmetric(horizontal: 4),
+                        child: AppPopupMenuItem(
+                          text: 'Заблокировать',
+                          onTap: () {
+                            Navigator.pop(context);
+                          },
+                        ),
+                      ),
                   ],
                 ],
               ),
@@ -229,4 +246,3 @@ class SelectionAppBar extends StatelessWidget implements PreferredSizeWidget {
     );
   }
 }
-

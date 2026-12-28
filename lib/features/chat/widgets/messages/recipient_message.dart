@@ -4,8 +4,10 @@ import 'dart:io';
 import 'package:android_intent_plus/android_intent.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:chatify/api/apis.dart';
+import 'package:chatify/features/chat/widgets/cards/mini_app_message_card.dart';
 import 'package:chatify/features/chat/widgets/dialogs/edit_new_contact_bottom_sheet_dialog.dart';
 import 'package:chatify/features/chat/widgets/messages/voice_record_message.dart';
+import 'package:chatify/features/survey/models/survey_votes_source_model.dart';
 import 'package:chatify/utils/constants/app_sizes.dart';
 import 'package:chatify/utils/platforms/platform_utils.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -358,6 +360,8 @@ class RecipientMessageState extends State<RecipientMessage> {
         return _buildSurveyMessage();
       case MessageType.event:
         return _buildEventMessage();
+      case MessageType.miniApp:
+        return _buildMiniAppMessage();
       case MessageType.image:
       case MessageType.gif:
       case MessageType.video:
@@ -786,7 +790,14 @@ class RecipientMessageState extends State<RecipientMessage> {
       return const SizedBox.shrink();
     }
 
-    return SurveyMessageCard(message: widget.message, survey: survey, isMe: false, conversationId: widget.conversationId, user: widget.user);
+    return SurveyMessageCard(
+      message: widget.message,
+      survey: survey,
+      isMe: false,
+      conversationId: widget.conversationId,
+      user: widget.user,
+      votesSource: SurveyVotesSourceModel.chat(conversationId: widget.conversationId, messageId: widget.message.id),
+    );
   }
 
   Widget _buildEventMessage() {
@@ -1056,5 +1067,8 @@ class RecipientMessageState extends State<RecipientMessage> {
       ),
     );
   }
-}
 
+  Widget _buildMiniAppMessage() {
+    return MiniAppMessageCard(message: widget.message, isSender: false);
+  }
+}

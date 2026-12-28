@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!-- Скачано с сайта svg4.ru / Downloaded from svg4.ru -->
+
+<svg
+   width="512"
+   height="512"
+   viewBox="0 0 20 20"
+   version="1.1"
+   id="svg3"
+   sodipodi:docname="passkeys.svg"
+   inkscape:version="1.4.4 (dcaf3e7, 2026-05-05)"
+   xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
+   xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:svg="http://www.w3.org/2000/svg">
+  <defs
+     id="defs3" />
+  <sodipodi:namedview
+     id="namedview3"
+     pagecolor="#ffffff"
+     bordercolor="#000000"
+     borderopacity="0.25"
+     inkscape:showpageshadow="2"
+     inkscape:pageopacity="0.0"
+     inkscape:pagecheckerboard="0"
+     inkscape:deskcolor="#d1d1d1"
+     showguides="true"
+     inkscape:zoom="0.55726091"
+     inkscape:cx="-296.09111"
+     inkscape:cy="313.13878"
+     inkscape:window-width="1920"
+     inkscape:window-height="1009"
+     inkscape:window-x="-8"
+     inkscape:window-y="-8"
+     inkscape:window-maximized="1"
+     inkscape:current-layer="svg3" />
+  <path
+     fill-rule="evenodd"
+     d="m 16.393064,13.500298 c -0.2976,0.2125 -0.391,0.6586 -0.1325,0.9171 0.3033,0.3033 0.3033,0.7949 0,1.0982 l -0.1176,0.1176 c -0.3681,0.3682 -0.3681,0.9651 0,1.3333 0.3682,0.3682 0.3682,0.9651 0,1.3333 l -0.7575,0.7576 c -0.1953,0.1953 -0.5119,0.1953 -0.7071,0 l -1.1314,-1.1313 c -0.1875,-0.1876 -0.2928,-0.4419 -0.2928,-0.7071 v -3.4408 c -1.0511,-0.4993 -1.7778,-1.5706 -1.7778,-2.81169 0,-1.7182202 1.3929,-3.1111202 3.1111,-3.1111202 1.7182,0 3.1111,1.3929 3.1111,3.1111202 0,1.04499 -0.5152,1.96969 -1.3055,2.53379 z m -1.8056,-3.8671302 c 0.4909,0 0.8889,0.3979702 0.8889,0.8888902 0,0.49092 -0.398,0.88884 -0.8889,0.88884 -0.4909,0 -0.8889,-0.39792 -0.8889,-0.88884 0,-0.49092 0.398,-0.8888902 0.8889,-0.8888902 z"
+     fill="#5C5F62"
+     id="path1"
+     style="fill:#000000;fill-opacity:1;stroke:none;stroke-width:0.0507812;stroke-dasharray:none;stroke-opacity:1" />
+  <path
+     id="path2"
+     style="baseline-shift:baseline;display:inline;overflow:visible;opacity:1;stroke:#000000;stroke-width:0.209844;stroke-dasharray:none;stroke-opacity:1;enable-background:accumulate;stop-color:#000000;stop-opacity:1"
+     d="m 8.0000305,2.16317 c -1.9194215,0 -3.4863281,1.5669066 -3.4863281,3.4863281 0,1.9194215 1.5669066,3.4863282 3.4863281,3.4863282 1.9194215,0 3.4863285,-1.5669067 3.4863285,-3.4863282 0,-1.9194215 -1.566907,-3.4863281 -3.4863285,-3.4863281 z m 0,0.9726715 c 1.3942785,0 2.5136565,1.1193781 2.5136565,2.5136566 0,1.3942785 -1.119378,2.5136567 -2.5136565,2.5136567 -1.3942785,0 -2.5137329,-1.1193782 -2.5137329,-2.5136567 0,-1.3942785 1.1194544,-2.5136566 2.5137329,-2.5136566 z m 0.2226257,7.2098465 c -5.225633,0 -6.710968,2.840264 -6.710968,4.439468 0,1.568868 1.2655169,2.857437 2.8222657,2.857437 h 6.4796451 c 0.311057,0 0.482392,-0.254602 0.479652,-0.481928 0,-0.214613 -0.187396,-0.494634 -0.480929,-0.494634 H 4.3339539 c -1.0205713,0 -1.8457033,-0.831542 -1.8457032,-1.880875 0,-1.018996 0.8489387,-3.462906 5.7344055,-3.462906 0.8524806,0 1.2806455,0.03861 1.9018368,0.171 0.185874,0.0502 0.419822,-0.18863 0.436958,-0.381146 0.02063,-0.231724 -0.164037,-0.47832 -0.436652,-0.544452 C 9.3846647,10.394431 9.2156621,10.345688 8.2226562,10.345688 Z"
+     sodipodi:nodetypes="ssssssssssssscccssscacs" />
+</svg>

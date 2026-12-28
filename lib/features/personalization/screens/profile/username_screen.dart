@@ -1,4 +1,6 @@
+import 'package:chatify/features/personalization/screens/profile/key_username_screen.dart';
 import 'package:chatify/features/utils/widgets/scrolls/no_glow_scroll_behavior.dart';
+import 'package:chatify/routes/custom_page_route.dart';
 import 'package:flutter/gestures.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -41,18 +43,27 @@ class UsernameScreen extends StatelessWidget {
             ),
             title: Text(S.of(context).username, style: TextStyle(fontSize: ChatifySizes.fontSizeMg, fontWeight: FontWeight.w400)),
             actions: [
-              TextButton(
-                style: TextButton.styleFrom(
-                  backgroundColor: ChatifyColors.transparent,
-                  foregroundColor: colorsController.getColor(colorsController.selectedColorScheme.value),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(25)),
-                  elevation: 0,
-                  padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4)
-                ).copyWith(mouseCursor: WidgetStateProperty.all(SystemMouseCursors.basic)),
-                onPressed: () {
-                  showEditUsernameBottomDialog(context);
-                },
-                child: Text('Изменить', style: TextStyle(color: colorsController.getColor(colorsController.selectedColorScheme.value), fontSize: ChatifySizes.fontSizeMd, fontWeight: FontWeight.w400)),
+              Padding(
+                padding: const EdgeInsets.only(right: 8),
+                child: TextButton(
+                  style: TextButton.styleFrom(
+                    backgroundColor: ChatifyColors.transparent,
+                    foregroundColor: colorsController.getColor(colorsController.selectedColorScheme.value),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(25)),
+                    elevation: 0,
+                    padding: EdgeInsets.symmetric(horizontal: 10),
+                    minimumSize: const Size(60, 40),
+                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                    visualDensity: VisualDensity.compact,
+                  ).copyWith(mouseCursor: WidgetStateProperty.all(SystemMouseCursors.basic)),
+                  onPressed: () {
+                    showEditUsernameBottomDialog(context);
+                  },
+                  child: Text(
+                    'Изменить',
+                    style: TextStyle(color: colorsController.getColor(colorsController.selectedColorScheme.value), fontSize: 15, fontWeight: FontWeight.w400),
+                  ),
+                ),
               ),
             ],
           ),
@@ -87,7 +98,7 @@ class UsernameScreen extends StatelessWidget {
                             children: [
                               TextSpan(
                                 text: 'Подробнее',
-                                style: TextStyle(color: colorsController.getColor(colorsController.selectedColorScheme.value), fontSize: 15, fontWeight: FontWeight.w600, height: 1.3),
+                                style: TextStyle(color: colorsController.getColor(colorsController.selectedColorScheme.value), fontSize: 15, fontWeight: FontWeight.w400, height: 1.3),
                                 recognizer: TapGestureRecognizer()..onTap = () {},
                               ),
                             ],
@@ -97,25 +108,42 @@ class UsernameScreen extends StatelessWidget {
                       ],
                     ),
                   ),
-                  CustomDivider(indent: 0, endIndent: 0, left: 0, right: 0, top: 30, bottom: 0),
+                  CustomDivider(indent: 0, endIndent: 0, left: 0, right: 0, top: 30, bottom: 5),
                   Material(
                     color: ChatifyColors.transparent,
                     child: InkWell(
-                      onTap: () {},
+                      onTap: () {
+                        Navigator.push(context, createPageRoute(KeyUsernameScreen()));
+                      },
                       splashFactory: NoSplash.splashFactory,
                       splashColor: context.isDarkMode ? ChatifyColors.darkerGrey.withAlpha((0.15 * 255).toInt()) : ChatifyColors.grey,
                       highlightColor: context.isDarkMode ? ChatifyColors.darkerGrey.withAlpha((0.15 * 255).toInt()) : ChatifyColors.grey,
                       hoverColor: context.isDarkMode ? ChatifyColors.darkerGrey.withAlpha((0.15 * 255).toInt()) : ChatifyColors.grey,
                       child: Padding(
-                        padding: const EdgeInsets.only(left: 20, right: 20, top: 20, bottom: 20),
-                        child: Column(
+                        padding: const EdgeInsets.symmetric(horizontal: 20),
+                        child: Row(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Padding(
-                              padding: const EdgeInsets.only(right: 20),
-                              child: Text('Связаться со мной по имени пользователя', style: TextStyle(color: context.isDarkMode ? ChatifyColors.white : ChatifyColors.black, fontSize: ChatifySizes.fontSizeMd, fontWeight: FontWeight.w400)),
+                              padding: const EdgeInsets.only(top: 12),
+                              child: SvgPicture.asset(ChatifyVectors.key, width: 25, height: 25, colorFilter: ColorFilter.mode(ChatifyColors.darkGrey, BlendMode.srcIn)),
                             ),
-                            Text('Все', style: TextStyle(color: ChatifyColors.darkGrey, fontSize: 15, fontWeight: FontWeight.w400, height: 1.3)),
+                            const SizedBox(width: 20),
+                            Expanded(
+                              child: Padding(
+                                padding: const EdgeInsets.only(right: 20, top: 12, bottom: 12),
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Padding(
+                                      padding: const EdgeInsets.only(right: 20),
+                                      child: Text('Ключ имени пользователя', style: TextStyle(color: context.isDarkMode ? ChatifyColors.white : ChatifyColors.black, fontSize: ChatifySizes.fontSizeMd, fontWeight: FontWeight.w400)),
+                                    ),
+                                    Text('Кто может связаться со мной по имени пользователя', style: TextStyle(color: ChatifyColors.darkGrey, fontSize: 15, fontWeight: FontWeight.w400, height: 1.5)),
+                                  ],
+                                ),
+                              ),
+                            ),
                           ],
                         ),
                       ),
@@ -130,4 +158,3 @@ class UsernameScreen extends StatelessWidget {
     );
   }
 }
-

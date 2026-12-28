@@ -149,7 +149,7 @@ class _EnterNameScreenState extends State<EnterNameScreen> {
                     side: BorderSide.none,
                     padding: const EdgeInsets.symmetric(horizontal: 25, vertical: 12),
                   ),
-                  child: Text(S.of(context).save, style: TextStyle( color: ChatifyColors.black, fontSize: ChatifySizes.fontSizeMd, fontWeight: FontWeight.w400)),
+                  child: Text(S.of(context).save, style: TextStyle(color: ChatifyColors.black, fontSize: ChatifySizes.fontSizeMd, fontWeight: FontWeight.w400)),
                 ),
               ),
             ),
@@ -159,4 +159,3 @@ class _EnterNameScreenState extends State<EnterNameScreen> {
     );
   }
 }
-

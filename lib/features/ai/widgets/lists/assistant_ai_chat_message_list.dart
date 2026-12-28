@@ -1,6 +1,5 @@
 import 'package:chatify/features/utils/widgets/scrolls/no_glow_scroll_behavior.dart';
 import 'package:material_ui/material_ui.dart';
-
 import '../../../../utils/constants/app_colors.dart';
 import '../../../personalization/widgets/dialogs/light_dialog.dart';
 import '../../../utils/widgets/cards/info_card.dart';
@@ -24,20 +23,17 @@ class AssistantAIChatMessageList extends StatefulWidget {
   });
 
   @override
-  State<AssistantAIChatMessageList> createState() =>
-      _AssistantAIChatMessageListState();
+  State<AssistantAIChatMessageList> createState() => _AssistantAIChatMessageListState();
 }
 
-class _AssistantAIChatMessageListState
-    extends State<AssistantAIChatMessageList> {
+class _AssistantAIChatMessageListState extends State<AssistantAIChatMessageList> {
   final ScrollController _scrollController = ScrollController();
 
   @override
   void didUpdateWidget(covariant AssistantAIChatMessageList oldWidget) {
     super.didUpdateWidget(oldWidget);
 
-    if (widget.messages.length != oldWidget.messages.length ||
-        widget.isSending != oldWidget.isSending) {
+    if (widget.messages.length != oldWidget.messages.length || widget.isSending != oldWidget.isSending) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         _scrollToBottom();
       });
@@ -46,12 +42,7 @@ class _AssistantAIChatMessageListState
 
   void _scrollToBottom() {
     if (!_scrollController.hasClients) return;
-
-    _scrollController.animateTo(
-      _scrollController.position.maxScrollExtent,
-      duration: const Duration(milliseconds: 350),
-      curve: Curves.easeOut,
-    );
+    _scrollController.animateTo(_scrollController.position.maxScrollExtent, duration: const Duration(milliseconds: 350), curve: Curves.easeOut);
   }
 
   @override
@@ -89,15 +80,14 @@ class _AssistantAIChatMessageListState
 
   @override
   Widget build(BuildContext context) {
-    if (widget.messages.isEmpty && !widget.isSending) {
+    if (widget.isLoading && widget.messages.isEmpty) {
       return Center(
-        child: SingleChildScrollView(
-          child: AssistantAIContent(
-            onCategorySelected:
-            widget.isLoading ? null : widget.onCategorySelected,
-          ),
-        ),
+        child: CircularProgressIndicator(valueColor: AlwaysStoppedAnimation<Color>(colorsController.getColor(colorsController.selectedColorScheme.value)), strokeWidth: 3),
       );
+    }
+
+    if (widget.messages.isEmpty && !widget.isSending) {
+      return Center(child: SingleChildScrollView(child: AssistantAIContent(onCategorySelected: widget.onCategorySelected)));
     }
 
     return ScrollConfiguration(
@@ -113,11 +103,7 @@ class _AssistantAIChatMessageListState
               'Сообщения могут быть сгенерированы ИИ и могут оказаться неточными или неуместными.',
               textColor: ChatifyColors.darkGrey,
               moreText: '',
-              margin: const EdgeInsets.only(
-                left: 35,
-                right: 35,
-                top: 14,
-              ),
+              margin: const EdgeInsets.only(left: 35, right: 35, top: 14),
               onTap: () {},
             );
           }
@@ -130,14 +116,7 @@ class _AssistantAIChatMessageListState
 
           return const Padding(
             padding: EdgeInsets.all(16),
-            child: Align(
-              alignment: Alignment.centerLeft,
-              child: SizedBox(
-                width: 20,
-                height: 20,
-                child: CircularProgressIndicator(strokeWidth: 2),
-              ),
-            ),
+            child: Align(alignment: Alignment.centerLeft, child: SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))),
           );
         },
       ),

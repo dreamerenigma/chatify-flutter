@@ -1,6 +1,8 @@
 import 'dart:async';
 import 'dart:developer';
 import 'dart:io';
+import 'package:chatify/core/services/firebase/firebase_token_service.dart';
+import 'package:chatify/core/services/mini_app/mini_app_api_service.dart';
 import 'package:chatify/features/bot/models/support_model.dart';
 import 'package:chatify/features/newsletter/models/newsletter_model.dart';
 import 'package:chatify/features/updates/widgets/images/camera_screen.dart';
@@ -87,7 +89,11 @@ class HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   final Set<String> selectedNewsletterIds = {};
   final Set<String> selectedCommunityIds = {};
   final Set<String> selectedGroupIds = {};
+  final Set<String> selectedSupportIds = {};
+  final Set<String> selectedInfoAppIds = {};
+  final Set<String> selectedBotIds = {};
   final Map<String, int> userLastMessageTimes = {};
+  final tokenService = FirebaseTokenService();
   late bool isHomeScreen;
   bool isSearching = false;
   bool isToolbarVisible = true;
@@ -176,6 +182,9 @@ class HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     _fetchBotChats();
     _listenToMyUsers();
     _loadAiConversationTimes();
+    _loadAiAssistants();
+    testFirebaseToken();
+    testMiniAppsApi();
   }
 
   @override
@@ -193,9 +202,10 @@ class HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    final bool? newGroupCreated = ModalRoute.of(context)?.settings.arguments as bool?;
+    final arguments = ModalRoute.of(context)?.settings.arguments;
+    final newGroupCreated = arguments is bool ? arguments : false;
 
-    if (newGroupCreated == true) {
+    if (newGroupCreated) {
       _fetchGroups();
     }
     _fetchCommunities();
@@ -221,6 +231,41 @@ class HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       case AppLifecycleState.hidden:
         APIs.updateActiveStatus(false);
         break;
+    }
+  }
+
+  Future<void> testMiniAppsApi() async {
+    log('========== MINI APPS API TEST ==========');
+
+    try {
+      log('[1] Starting API service...');
+
+      final service = MiniAppApiService();
+
+      log('[2] Calling getMiniApps()...');
+
+      final result = await service.getMiniApps().timeout(const Duration(seconds: 20));
+
+      log('[3] API response received');
+      log('Success: ${result['success']}');
+      log('Count: ${result['count']}');
+      log('Apps: ${result['apps']}');
+    } catch (e, stackTrace) {
+      log('[ERROR] $e');
+      log('$stackTrace');
+    }
+
+    log('========== MINI APPS API TEST END ==========');
+  }
+
+  Future<void> testFirebaseToken() async {
+    try {
+      final token = await FirebaseTokenService().getIdToken();
+
+      log('Firebase ID Token received: ${token.isNotEmpty}');
+      log('Token length: ${token.length}');
+    } catch (e) {
+      log('Token error: $e');
     }
   }
 
@@ -382,24 +427,11 @@ class HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   }
 
   Future<void> _loadAiConversationTimes() async {
-    log('');
-    log('========== AI CONVERSATIONS DEBUG ==========');
-    log('[AI TIME] Начало загрузки диалогов');
-
     try {
       final conversations = await AIApi.getConversations();
-      log('[AI TIME] Получено диалогов: ${conversations.length}');
       final times = <String, DateTime>{};
 
       for (final conversation in conversations) {
-        log('------------------------------------------');
-        log('[AI TIME] Conversation ID: ${conversation.id}');
-        log('[AI TIME] Assistant ID: ${conversation.assistantId}');
-        log('[AI TIME] Updated At: ${conversation.updatedAt}');
-        log('[AI TIME] Created At: ${conversation.createdAt}');
-        log('[AI TIME] Messages Count: ${conversation.messagesCount}');
-        log('[AI TIME] Archived: ${conversation.isArchived}');
-
         if (conversation.isArchived || conversation.assistantId.isEmpty || conversation.messagesCount == 0) {
           log('[AI TIME] ПРОПУЩЕН');
           continue;
@@ -412,8 +444,6 @@ class HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
         }
       }
 
-      log('========== RESULT MAP ==========');
-
       times.forEach((assistantId, dateTime) {
         log('[AI TIME] $assistantId => $dateTime');
       });
@@ -424,13 +454,38 @@ class HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
         lastMessageTimes = times;
       });
 
-      log('[AI TIME] Карта обновлена через setState');
     } catch (e, stackTrace) {
       log('[AI TIME] ОШИБКА: $e');
       debugPrintStack(stackTrace: stackTrace);
     }
+  }
 
-    log('========== END AI DEBUG ==========');
+  Future<void> _loadAiAssistants() async {
+    try {
+      final assistants = await AIApi.getAssistants();
+      log('[AI ASSISTANTS] API returned: ${assistants.length}');
+
+      for (final assistant in assistants) {
+        log('[AI ASSISTANTS] Raw model: ''${assistant.id} | ${assistant.name} | ''isEnabled: ${assistant.isEnabled} | ''sortOrder: ${assistant.sortOrder}');
+      }
+
+      final availableAssistants = assistants.where((assistant) => assistant.isEnabled).toList()..sort((a, b) => a.sortOrder.compareTo(b.sortOrder));
+
+      if (!mounted) return;
+
+      setState(() {
+        aiAssistants = availableAssistants;
+      });
+
+      log('[AI ASSISTANTS] Loaded: ${availableAssistants.length}');
+
+      for (final assistant in availableAssistants) {
+        log('[AI ASSISTANTS] ${assistant.id} | ${assistant.name} | ${assistant.modelId}');
+      }
+    } catch (e, stackTrace) {
+      log('[AI ASSISTANTS] Loading error: $e');
+      debugPrintStack(stackTrace: stackTrace);
+    }
   }
 
   void _listenToMyUsers() {
@@ -523,6 +578,9 @@ class HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       selectedNewsletterIds.clear();
       selectedCommunityIds.clear();
       selectedGroupIds.clear();
+      selectedBotIds.clear();
+      selectedSupportIds.clear();
+      selectedInfoAppIds.clear();
       selectionType = SelectionType.none;
     });
   }
@@ -626,6 +684,72 @@ class HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       }
 
       if (selectedGroupIds.isEmpty) {
+        selectionType = SelectionType.none;
+      }
+    });
+  }
+
+  void onSupportSelection(SupportAppModel support) {
+    setState(() {
+      if (selectionType == SelectionType.none) {
+        selectionType = SelectionType.supports;
+      }
+
+      if (selectionType != SelectionType.supports) {
+        return;
+      }
+
+      if (selectedSupportIds.contains(support.id)) {
+        selectedSupportIds.remove(support.id);
+      } else {
+        selectedSupportIds.add(support.id);
+      }
+
+      if (selectedSupportIds.isEmpty) {
+        selectionType = SelectionType.none;
+      }
+    });
+  }
+
+  void onInfoAppSelection(InfoAppModel infoApp) {
+    setState(() {
+      if (selectionType == SelectionType.none) {
+        selectionType = SelectionType.infosApp;
+      }
+
+      if (selectionType != SelectionType.infosApp) {
+        return;
+      }
+
+      if (selectedInfoAppIds.contains(infoApp.id)) {
+        selectedInfoAppIds.remove(infoApp.id);
+      } else {
+        selectedInfoAppIds.add(infoApp.id);
+      }
+
+      if (selectedInfoAppIds.isEmpty) {
+        selectionType = SelectionType.none;
+      }
+    });
+  }
+
+  void onBotSelection(BotModel bot) {
+    setState(() {
+      if (selectionType == SelectionType.none) {
+        selectionType = SelectionType.bots;
+      }
+
+      if (selectionType != SelectionType.bots) {
+        return;
+      }
+
+      if (selectedBotIds.contains(bot.id)) {
+        selectedBotIds.remove(bot.id);
+      } else {
+        selectedBotIds.add(bot.id);
+      }
+
+      if (selectedBotIds.isEmpty) {
         selectionType = SelectionType.none;
       }
     });
@@ -858,6 +982,37 @@ class HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                   onArchive: () {},
                   isCommunityMode: true,
                 )
+            : selectionType == SelectionType.bots
+              ? SelectionAppBar(
+                  selectedChatsCount: selectedBotIds.length,
+                  onClearSelection: clearSelection,
+                  onDelete: () {},
+                  onMute: () {},
+                  onArchive: () {},
+                  isNewsletterMode: false,
+                )
+            : selectionType == SelectionType.supports
+              ? SelectionAppBar(
+                  selectedChatsCount: selectedSupportIds.length,
+                  onClearSelection: clearSelection,
+                  onPin: () {},
+                  onDelete: () {},
+                  onMute: () {},
+                  onArchive: () {},
+                  isNewsletterMode: false,
+                  isSupportMode: true,
+                )
+            : selectionType == SelectionType.infosApp
+              ? SelectionAppBar(
+                  selectedChatsCount: selectedInfoAppIds.length,
+                  onClearSelection: clearSelection,
+                  onPin: () {},
+                  onDelete: () {},
+                  onMute: () {},
+                  onArchive: () {},
+                  isNewsletterMode: false,
+                  isInfoAppMode: true,
+                )
             : selectionType == SelectionType.chats
               ? SelectionAppBar(
                   selectedChatsCount: selectedChats.length,
@@ -984,18 +1139,23 @@ class HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
               onGroupSelected: onGroupSelection,
               onNewsletterSelected: onNewsletterSelection,
               onCommunitySelected: onCommunitySelection,
+              onBotSelected: onBotSelection,
+              onAiAssistantSelected: _onAiAssistantSelected,
+              onSupportSelected: onSupportSelection,
+              onInfoAppSelected: onInfoAppSelection,
               user: widget.user,
               selectionType: selectionType,
               selectedNewsletterIds: selectedNewsletterIds,
               selectedCommunityIds: selectedCommunityIds,
               selectedGroupIds: selectedGroupIds,
+              selectedSupportIds: selectedSupportIds,
+              selectedInfoAppIds: selectedInfoAppIds,
+              selectedBotIds: selectedBotIds,
               pinnedChats: pinnedChats,
               mutedChats: mutedChats,
               myUsers: myUsers,
               userLastMessageTimes: userLastMessageTimes,
               aiAssistants: aiAssistants,
-              onBotSelected: (BotModel value) {},
-              onAiAssistantSelected: _onAiAssistantSelected,
               lastMessageTimes: lastMessageTimes,
             ),
         bottomNavigationBar: defaultTargetPlatform != TargetPlatform.windows && !isGlobalSearchActive

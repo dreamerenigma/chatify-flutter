@@ -1,7 +1,4 @@
 import 'package:getxify/getxify.dart';
-import 'package:getxify/getxify.dart';
-import 'package:getxify/getxify.dart';
-import 'package:getxify/getxify.dart';
 import 'package:get_storage/get_storage.dart';
 import '../../../core/enums/chat_list_type.dart';
 import '../models/list_item_data.dart';
@@ -80,4 +77,3 @@ class ChatListsController extends GetxController {
     _saveOrder();
   }
 }
-

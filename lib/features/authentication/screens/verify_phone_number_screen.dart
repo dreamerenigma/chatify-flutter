@@ -12,7 +12,7 @@ import '../../personalization/widgets/dialogs/light_dialog.dart';
 import '../../welcome/screen/problem_detected_screen.dart';
 import '../widgets/dialogs/verify_code_sheet_dialog.dart';
 import '../widgets/fields/opt_field.dart';
-import 'enter_phone_number.dart';
+import 'enter_phone_number_screen.dart';
 import '../../home/screens/home_screen.dart';
 
 class VerifyPhoneNumberScreen extends StatefulWidget {

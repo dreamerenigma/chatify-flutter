@@ -21,7 +21,6 @@ void showSupportChatBottomSheetDialog(BuildContext context) {
           children: [
             const SizedBox(height: 14),
             Container(width: 36, height: 4, decoration: BoxDecoration(color: ChatifyColors.steelGrey, borderRadius: BorderRadius.circular(2))),
-            const SizedBox(height: 14),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 8),
               child: Align(

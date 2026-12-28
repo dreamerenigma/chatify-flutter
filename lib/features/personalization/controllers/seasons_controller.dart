@@ -22,11 +22,6 @@ class SeasonsController extends GetxController {
     super.onInit();
     selectedSeason.value = box.read('selectedSeason') ?? 'default';
     _updateSeasonEffects(selectedSeason.value);
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (Get.isRegistered<SeasonsController>()) {
-        applySeason(selectedSeason.value);
-      }
-    });
   }
 
   String getSeasonDescription() {

@@ -1,9 +1,6 @@
 import 'package:chatify/utils/constants/app_sizes.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:getxify/getxify.dart';
-import 'package:getxify/getxify.dart';
-import 'package:getxify/getxify.dart';
-import 'package:getxify/getxify.dart';
 import '../../../../utils/constants/app_colors.dart';
 import '../../controllers/audio_player_controller.dart';
 import '../../models/audio_track_model.dart';

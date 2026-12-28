@@ -1,3 +1,4 @@
+import 'package:chatify/features/bot/models/info_app_card_model.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import '../../../api/apis.dart';
 import '../../../core/enums/ai_generation_status_type.dart';
@@ -40,10 +41,13 @@ class MessageModel {
   late final List<String> mediaPaths;
   late final String? conversationId;
   late final String? assistantId;
+  late final String? miniAppId;
+  late final String? miniAppInstanceId;
   late final MessageSenderRoleType? senderRole;
   late final AiGenerationStatusType? generationStatus;
   late final String? aiModel;
   late final Map<String, dynamic>? aiMetadata;
+  late final InfoAppCardModel? infoCard;
 
   MessageModel({
     required this.id,
@@ -75,10 +79,13 @@ class MessageModel {
     this.mediaPaths = const [],
     this.conversationId,
     this.assistantId,
+    this.miniAppId,
+    this.miniAppInstanceId,
     this.senderRole,
     this.generationStatus,
     this.aiModel,
     this.aiMetadata,
+    this.infoCard,
   });
 
   MessageModel.fromJson(Map<String, dynamic> json, {required this.id}) {
@@ -92,6 +99,8 @@ class MessageModel {
     fromId = json['fromId'].toString();
     conversationId = json['conversationId']?.toString();
     assistantId = json['assistantId']?.toString();
+    miniAppId = json['miniAppId']?.toString();
+    miniAppInstanceId = json['miniAppInstanceId']?.toString();
     senderRole = MessageSenderRoleType.values.where((role) => role.name == json['senderRole']).firstOrNull;
     generationStatus = AiGenerationStatusType.values.where((status) => status.name == json['generationStatus']).firstOrNull;
     aiModel = json['aiModel']?.toString();
@@ -139,6 +148,9 @@ class MessageModel {
         break;
       case 'call':
         type = MessageType.call;
+        break;
+      case 'miniApp':
+        type = MessageType.miniApp;
         break;
       default:
         type = MessageType.text;
@@ -237,6 +249,14 @@ class MessageModel {
       location = null;
     }
 
+    final infoCardJson = json['infoCard'];
+
+    if (infoCardJson is Map) {
+      infoCard = InfoAppCardModel.fromJson(Map<String, dynamic>.from(infoCardJson));
+    } else {
+      infoCard = null;
+    }
+
     final callTypeValue = json['callType'];
 
     if (callTypeValue == 'audio') {
@@ -317,6 +337,9 @@ class MessageModel {
     if (location != null) {
       data['location'] = location!.toJson();
     }
+    if (infoCard != null) {
+      data['infoCard'] = infoCard!.toJson();
+    }
 
     if (uploadStatus != null) {
       data['uploadStatus'] = uploadStatus;
@@ -336,6 +359,14 @@ class MessageModel {
 
     if (assistantId != null) {
       data['assistantId'] = assistantId;
+    }
+
+    if (miniAppId != null) {
+      data['miniAppId'] = miniAppId;
+    }
+
+    if (miniAppInstanceId != null) {
+      data['miniAppInstanceId'] = miniAppInstanceId;
     }
 
     if (senderRole != null) {

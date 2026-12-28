@@ -448,4 +448,3 @@ class _NewsletterSettingsScreenState extends State<NewsletterSettingsScreen> {
     );
   }
 }
-

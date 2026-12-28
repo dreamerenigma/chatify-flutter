@@ -1,9 +1,11 @@
 import 'dart:developer';
 import 'dart:io';
 import 'package:audioplayers/audioplayers.dart';
-import 'package:chatify/features/authentication/screens/enter_phone_number.dart';
+import 'package:chatify/core/services/authentication/account_manager.dart';
+import 'package:chatify/features/authentication/screens/enter_phone_number_screen.dart';
 import 'package:chatify/features/home/screens/home_screen.dart';
 import 'package:chatify/routes/custom_page_route.dart';
+import 'package:firebase_core/firebase_core.dart';
 import 'package:fluentui_system_icons/fluentui_system_icons.dart';
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
@@ -21,7 +23,12 @@ import '../../../utils/popups/dialogs.dart';
 import 'enter_email_screen.dart';
 
 class LoginScreen extends StatefulWidget {
-  const LoginScreen({super.key});
+  final bool isAddingAccount;
+
+  const LoginScreen({
+    super.key,
+    this.isAddingAccount = false,
+  });
 
   @override
   State<LoginScreen> createState() => LoginScreenState();
@@ -56,6 +63,75 @@ class LoginScreenState extends State<LoginScreen> {
       await audioPlayer.play(AssetSource(ChatifySounds.clickButton));
     } catch (e) {
       log('${S.of(context).errorPlayingSound}:\n$e');
+    }
+  }
+
+  Future<void> handleGoogleSignIn() async {
+    if (widget.isAddingAccount) {
+      await handleAddAccount();
+      return;
+    }
+
+    handleGoogleBtnClick();
+  }
+
+  Future<void> handleAddAccount() async {
+    FirebaseApp? secondaryApp;
+    bool accountSaved = false;
+
+    Dialogs.showProgressBar(context);
+
+    try {
+      secondaryApp = await AccountManager.instance.createSecondaryApp();
+
+      final secondaryAuth = AccountManager.instance.getAuth(secondaryApp);
+      final secondaryFirestore = AccountManager.instance.getFirestore(secondaryApp);
+      final userCredential = await APIs.signInWithGoogle(targetAuth: secondaryAuth, targetFirestore: secondaryFirestore);
+
+      final secondaryUser = userCredential?.user;
+
+      if (secondaryUser == null) {
+        throw Exception('Не удалось получить пользователя Google.');
+      }
+
+      final exists = await APIs.userExists(userId: secondaryUser.uid, targetFirestore: secondaryFirestore);
+
+      if (!exists) {
+        await APIs.createUserInFirestore(context, targetUser: secondaryUser, targetFirestore: secondaryFirestore);
+      }
+
+      await AccountManager.instance.saveAccount(app: secondaryApp, user: secondaryUser);
+
+      accountSaved = true;
+
+      log('Additional account successfully added: ''${secondaryUser.uid}');
+
+      if (!mounted) return;
+
+      Navigator.of(context).pop();
+      Navigator.of(context).pop(true);
+    } catch (e, stackTrace) {
+      log('Error adding Chatify account: $e', stackTrace: stackTrace);
+
+      if (!accountSaved && secondaryApp != null) {
+        try {
+          await secondaryApp.delete();
+        } catch (deleteError) {
+          log('Error deleting secondary FirebaseApp: $deleteError');
+        }
+      }
+
+      if (!mounted) return;
+
+      Navigator.of(context).pop();
+
+      final isOffline = kIsWeb ? e.toString().contains('network') || e.toString().contains('Failed to fetch') : e is SocketException;
+
+      if (isOffline) {
+        Dialogs.showSnackbar(context, S.of(context).checkInternet);
+      } else {
+        Dialogs.showSnackbar(context, 'Не удалось добавить аккаунт. Попробуйте ещё раз.');
+      }
     }
   }
 
@@ -160,7 +236,7 @@ class LoginScreenState extends State<LoginScreen> {
                           alignment: Alignment.center,
                           child: Padding(
                             padding: EdgeInsets.only(top: isMobile ? 0 : 8),
-                            child: Text(S.of(context).welcome, textAlign: TextAlign.center, style: TextStyle(fontSize: ChatifySizes.fontSizeLg)),
+                            child: Text(S.of(context).welcome, textAlign: TextAlign.center, style: TextStyle(fontSize: ChatifySizes.fontSizeLg, fontWeight: FontWeight.w400)),
                           ),
                         ),
                       ],
@@ -205,6 +281,12 @@ class LoginScreenState extends State<LoginScreen> {
                               ),
                               onPressed: () async {
                                 await playClickButton(audioPlayer);
+
+                                if (widget.isAddingAccount) {
+                                  await handleGoogleSignIn();
+                                  return;
+                                }
+
                                 if (isWindows) {
                                   await APIs.signInWithGoogleForWindows(context);
                                 } else {
@@ -216,7 +298,7 @@ class LoginScreenState extends State<LoginScreen> {
                                 text: TextSpan(
                                   style: const TextStyle(color: ChatifyColors.white, fontSize: 16),
                                   children: [
-                                    TextSpan(text: S.of(context).loginWith),
+                                    TextSpan(text: S.of(context).loginWith, style: TextStyle(fontWeight: FontWeight.w400)),
                                     const TextSpan(text: 'Google', style: TextStyle(fontWeight: FontWeight.w500)),
                                   ],
                                 ),
@@ -289,7 +371,7 @@ class LoginScreenState extends State<LoginScreen> {
                                   text: TextSpan(
                                     style: const TextStyle(color: ChatifyColors.white, fontSize: 16),
                                     children: [
-                                      TextSpan(text: S.of(context).loginWith),
+                                      TextSpan(text: S.of(context).loginWith, style: TextStyle(fontWeight: FontWeight.w400)),
                                       TextSpan(text: S.of(context).email, style: TextStyle(fontWeight: FontWeight.w500)),
                                     ],
                                   ),
@@ -303,11 +385,11 @@ class LoginScreenState extends State<LoginScreen> {
                     SizedBox(
                       width: isWebOrWindows ? mq.width <= 500 ? mq.width * 0.5 : mq.width > 750 && mq.width <= 900 ? mq.width * 0.45 : mq.width > 900 ? mq.width * 0.3 : mq.width * 0.4 : double.infinity,
                       child: Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 12),
+                        padding: const EdgeInsets.symmetric(horizontal: 16),
                         child: Text(
                           S.of(context).confirmTerms,
                           textAlign: TextAlign.center,
-                          style: TextStyle(color: context.isDarkMode ? ChatifyColors.white : ChatifyColors.black, fontSize: ChatifySizes.fontSizeSm),
+                          style: TextStyle(color: context.isDarkMode ? ChatifyColors.white : ChatifyColors.black, fontSize: ChatifySizes.fontSizeSm, fontWeight: FontWeight.w400),
                         ),
                       ),
                     ),
@@ -321,4 +403,3 @@ class LoginScreenState extends State<LoginScreen> {
     );
   }
 }
-

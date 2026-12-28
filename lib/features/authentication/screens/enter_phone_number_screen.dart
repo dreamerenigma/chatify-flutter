@@ -1,5 +1,6 @@
 import 'dart:developer';
 import 'dart:io';
+import 'package:chatify/common/widgets/animations/scale_on_tap.dart';
 import 'package:flutter/gestures.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
@@ -43,8 +44,8 @@ class EnterPhoneNumberScreenState extends State<EnterPhoneNumberScreen> {
 
   void updateCountryName(String countryCode) {
     final cleanedCountryCode = countryCode.replaceAll('+', '');
-
     final countryName = getCountryNameByCode(cleanedCountryCode);
+
     setState(() {
       selectedCountryName = countryName ?? S.of(context).selectCountry;
     });
@@ -129,19 +130,27 @@ class EnterPhoneNumberScreenState extends State<EnterPhoneNumberScreen> {
                                   padding: const EdgeInsets.only(left: 25, right: 25, top: 16, bottom: 8),
                                   child: Align(
                                     alignment: Alignment.center,
-                                    child: SizedBox(
-                                      width: Platform.isWindows ? DeviceUtils.getScreenWidth(context) * 0.8 : double.infinity,
-                                      child: ElevatedButton(
-                                        onPressed: () {
-                                          validateAndProceed();
-                                        },
-                                        style: ElevatedButton.styleFrom(
-                                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
-                                          padding: const EdgeInsets.symmetric(vertical: 20),
-                                          backgroundColor: colorsController.getColor(colorsController.selectedColorScheme.value),
-                                          side: BorderSide.none,
+                                    child: ScaleOnTap(
+                                      scaleFactor: 0.99,
+                                      onTap: () {
+                                        validateAndProceed();
+                                      },
+                                      child: SizedBox(
+                                        width: Platform.isWindows ? DeviceUtils.getScreenWidth(context) * 0.8 : double.infinity,
+                                        child: ElevatedButton(
+                                          onPressed: () {
+                                            validateAndProceed();
+                                          },
+                                          style: ElevatedButton.styleFrom(
+                                            splashFactory: NoSplash.splashFactory,
+                                            foregroundColor: ChatifyColors.black.withValues(alpha: 0.15),
+                                            backgroundColor: colorsController.getColor(colorsController.selectedColorScheme.value),
+                                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
+                                            padding: const EdgeInsets.symmetric(vertical: 20),
+                                            side: BorderSide.none,
+                                          ),
+                                          child: Text(S.of(context).next, style: TextStyle(fontSize: ChatifySizes.fontSizeMd, fontWeight: FontWeight.w400)),
                                         ),
-                                        child: Text(S.of(context).next, style: TextStyle(fontSize: ChatifySizes.fontSizeMd, fontWeight: FontWeight.w400)),
                                       ),
                                     ),
                                   ),
@@ -161,19 +170,30 @@ class EnterPhoneNumberScreenState extends State<EnterPhoneNumberScreen> {
                           padding: const EdgeInsets.only(left: 25, right: 25, bottom: 8),
                           child: Align(
                             alignment: Alignment.center,
-                            child: SizedBox(
-                              width: double.infinity,
-                              child: ElevatedButton(
-                                onPressed: () {
-                                  validateAndProceed();
-                                },
-                                style: ElevatedButton.styleFrom(
-                                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
-                                  padding: const EdgeInsets.symmetric(vertical: 12),
-                                  backgroundColor: colorsController.getColor(colorsController.selectedColorScheme.value),
-                                  side: BorderSide.none,
+                            child: ScaleOnTap(
+                              scaleFactor: 0.99,
+                              onTap: () {
+                                validateAndProceed();
+                              },
+                              child: SizedBox(
+                                width: double.infinity,
+                                child: ElevatedButton(
+                                  onPressed: () {
+                                    validateAndProceed();
+                                  },
+                                  style: ElevatedButton.styleFrom(
+                                    splashFactory: NoSplash.splashFactory,
+                                    foregroundColor: ChatifyColors.black.withValues(alpha: 0.15),
+                                    backgroundColor: colorsController.getColor(colorsController.selectedColorScheme.value),
+                                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
+                                    padding: const EdgeInsets.symmetric(vertical: 12),
+                                    side: BorderSide.none,
+                                  ),
+                                  child: Text(
+                                    S.of(context).next,
+                                    style: TextStyle(color: ChatifyColors.black, fontSize: ChatifySizes.fontSizeMd, fontWeight: FontWeight.w400)
+                                  ),
                                 ),
-                                child: Text(S.of(context).next, style: TextStyle(color: ChatifyColors.black, fontSize: ChatifySizes.fontSizeMd, fontWeight: FontWeight.w400)),
                               ),
                             ),
                           ),
@@ -200,11 +220,7 @@ class EnterPhoneNumberScreenState extends State<EnterPhoneNumberScreen> {
                 children: [
                   TextSpan(
                     text: S.of(context).verifyYourPhoneNum,
-                    style: TextStyle(
-                      color: context.isDarkMode ? ChatifyColors.white : ChatifyColors.black,
-                      fontSize: Platform.isWindows ? ChatifySizes.fontSizeMd : 15,
-                      height: 1.5,
-                    ),
+                    style: TextStyle(color: context.isDarkMode ? ChatifyColors.white : ChatifyColors.black, fontSize: Platform.isWindows ? ChatifySizes.fontSizeMd : 15, height: 1.5),
                   ),
                   TextSpan(
                     text: S.of(context).whatMyNumber,
@@ -273,10 +289,15 @@ class EnterPhoneNumberScreenState extends State<EnterPhoneNumberScreen> {
                     border: UnderlineInputBorder(borderSide: BorderSide(color: colorsController.getColor(colorsController.selectedColorScheme.value))),
                     enabledBorder: UnderlineInputBorder(borderSide: BorderSide(color: colorsController.getColor(colorsController.selectedColorScheme.value))),
                     focusedBorder: UnderlineInputBorder(borderSide: BorderSide(color: colorsController.getColor(colorsController.selectedColorScheme.value))),
-                    suffixIcon: IconButton(
-                      icon: Icon(Icons.arrow_drop_down_sharp, color: colorsController.getColor(colorsController.selectedColorScheme.value)),
-                      onPressed: () {},
+                    suffixIcon: Transform.translate(
+                      offset: const Offset(14, 6),
+                      child: IconButton(
+                        icon: Icon(Icons.arrow_drop_down_sharp, size: 25, color: colorsController.getColor(colorsController.selectedColorScheme.value)),
+                        onPressed: () {},
+                      ),
                     ),
+                    contentPadding: const EdgeInsets.only(left: 30, top: 20, bottom: 4),
+                    suffixIconConstraints: const BoxConstraints(minHeight: 40, minWidth: 40),
                   ),
                 ),
               ),
@@ -314,7 +335,7 @@ class EnterPhoneNumberScreenState extends State<EnterPhoneNumberScreen> {
                   ),
                 ),
               ),
-              const SizedBox(width: 10),
+              const SizedBox(width: 16),
               TextSelectionTheme(
                 data: TextSelectionThemeData(
                   cursorColor: colorsController.getColor(colorsController.selectedColorScheme.value),
@@ -329,15 +350,15 @@ class EnterPhoneNumberScreenState extends State<EnterPhoneNumberScreen> {
                     validator: (val) => val != null && val.isNotEmpty ? null : S.of(context).requiredField,
                     inputFormatters: [PhoneNumberInputFormatter(), LengthLimitingTextInputFormatter(16)],
                     keyboardType: TextInputType.phone,
-                    style: TextStyle(fontSize: ChatifySizes.fontSizeMd),
+                    style: TextStyle(fontSize: ChatifySizes.fontSizeMd, fontWeight: FontWeight.w400),
                     decoration: InputDecoration(
                       isDense: true,
                       hintText: S.of(context).phoneNumber,
                       hintStyle: TextStyle(color: ChatifyColors.darkGrey, fontSize: ChatifySizes.fontSizeMd, fontWeight: FontWeight.w400),
-                      border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide(color: ChatifyColors.darkGrey, width: 1.5)),
-                      enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide(color: ChatifyColors.darkGrey, width: 1.5)),
-                      focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide(color: colorsController.getColor(colorsController.selectedColorScheme.value), width: 1.5)),
-                      contentPadding: const EdgeInsets.symmetric(horizontal: 6, vertical: 16),
+                      border: UnderlineInputBorder(borderSide: BorderSide(color: ChatifyColors.darkGrey, width: 1)),
+                      enabledBorder: UnderlineInputBorder(borderSide: BorderSide(color: colorsController.getColor(colorsController.selectedColorScheme.value), width: 1.5)),
+                      focusedBorder: UnderlineInputBorder(borderSide: BorderSide(color: colorsController.getColor(colorsController.selectedColorScheme.value), width: 1.5)),
+                      contentPadding: const EdgeInsets.symmetric(vertical: 8),
                     ),
                   ),
                 ),
@@ -349,4 +370,3 @@ class EnterPhoneNumberScreenState extends State<EnterPhoneNumberScreen> {
     );
   }
 }
-
