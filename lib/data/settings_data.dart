@@ -1,3 +1,4 @@
+import 'package:chatify/features/personalization/screens/settings/events_screen.dart';
 import 'package:chatify/utils/constants/app_colors.dart';
 import 'package:material_ui/material_ui.dart';
 import '../api/apis.dart';
@@ -80,6 +81,18 @@ Map<String, Widget Function(BuildContext context, Color iconColor)> getSettingsO
       contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
       margin: const EdgeInsets.symmetric(horizontal: 0, vertical: 4),
       onTap: () => Navigator.push(context, createPageRoute(ChatsScreen(user: APIs.me))),
+    ),
+    'Events': (context, iconColor) => SettingsMenuTile(
+      icon: Icons.calendar_month_outlined,
+      title: S.of(context).events,
+      subTitle: 'Просмотр мероприятий и управлении ими',
+      iconColor: iconColor,
+      iconSize: 24,
+      backgroundColor: ChatifyColors.transparent,
+      noRoundedCorners: true,
+      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+      margin: const EdgeInsets.symmetric(horizontal: 0, vertical: 4),
+      onTap: () => Navigator.push(context, createPageRoute(EventsScreen(user: APIs.me))),
     ),
     'Notifications': (context, iconColor) => SettingsMenuTile(
       icon: Icons.notifications_none_rounded,

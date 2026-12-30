@@ -89,7 +89,7 @@ class DisappearingMessagesScreen extends StatelessWidget {
                   text: 'Настройте автоматическое исчезновение сообщений. Участники чата увидят, что вы включили эту функцию. ',
                   style: TextStyle(color: ChatifyColors.darkGrey, fontSize: ChatifySizes.fontSizeSm, fontWeight: FontWeight.w400, height: 1.3),
                 ),
-                TextSpan(text: 'Подробнее', style: TextStyle(color: ChatifyColors.lightBlueLink, fontSize: ChatifySizes.fontSizeSm, fontWeight: FontWeight.w600)),
+                TextSpan(text: 'Подробнее', style: TextStyle(color: ChatifyColors.lightBlueLink, fontSize: ChatifySizes.fontSizeSm, fontWeight: FontWeight.w500)),
               ],
             ),
             textAlign: TextAlign.center,
@@ -123,10 +123,10 @@ class DisappearingMessagesScreen extends StatelessWidget {
             hoverColor: context.isDarkMode ? ChatifyColors.darkerGrey.withAlpha((0.15 * 255).toInt()) : ChatifyColors.grey,
             onTap: onTap,
             child: Padding(
-              padding: const EdgeInsets.only(left: 8, right: 30, top: 14, bottom: 14),
+              padding: const EdgeInsets.only(left: 8, right: 40, top: 14, bottom: 14),
               child: Row(
                 children: [
-                  Container(width: 44, height: 44, alignment: Alignment.center, child: Icon(icon, size: 24, color: ChatifyColors.green)),
+                  Container(width: 44, height: 44, alignment: Alignment.center, child: Icon(icon, size: 25, color: ChatifyColors.green)),
                   const SizedBox(width: 14),
                   Expanded(
                     child: Column(
@@ -134,12 +134,7 @@ class DisappearingMessagesScreen extends StatelessWidget {
                       children: [
                         Text(itemTitle, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: ChatifySizes.fontSizeMd, fontWeight: FontWeight.w400)),
                         const SizedBox(height: 3),
-                        Text(
-                          itemDescription,
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(color: ChatifyColors.darkGrey, fontSize: ChatifySizes.fontSizeSm, fontWeight: FontWeight.w400),
-                        ),
+                        Text(itemDescription, style: TextStyle(color: ChatifyColors.darkGrey, fontSize: ChatifySizes.fontSizeSm, fontWeight: FontWeight.w400)),
                       ],
                     ),
                   ),
@@ -152,4 +147,3 @@ class DisappearingMessagesScreen extends StatelessWidget {
     );
   }
 }
-

@@ -33,6 +33,7 @@ class InfosAppList extends StatelessWidget {
       shrinkWrap: true,
       physics: const NeverScrollableScrollPhysics(),
       itemCount: infosApp.length,
+      padding: EdgeInsets.zero,
       separatorBuilder: (context, index) => const SizedBox(height: 6),
       itemBuilder: (context, index) {
         final infoApp = infosApp[index];

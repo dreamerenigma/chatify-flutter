@@ -429,31 +429,10 @@ class HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   Future<void> _loadAiConversationTimes() async {
     try {
       final conversations = await AIApi.getConversations();
-      final times = <String, DateTime>{};
-
-      for (final conversation in conversations) {
-        if (conversation.isArchived || conversation.assistantId.isEmpty || conversation.messagesCount == 0) {
-          log('[AI TIME] ПРОПУЩЕН');
-          continue;
-        }
-
-        final previousTime = times[conversation.assistantId];
-
-        if (previousTime == null || conversation.updatedAt.isAfter(previousTime)) {
-          times[conversation.assistantId] = conversation.updatedAt;
-        }
-      }
-
-      times.forEach((assistantId, dateTime) {
-        log('[AI TIME] $assistantId => $dateTime');
-      });
 
       if (!mounted) return;
 
-      setState(() {
-        lastMessageTimes = times;
-      });
-
+      _updateLastMessageTimes(conversations);
     } catch (e, stackTrace) {
       log('[AI TIME] ОШИБКА: $e');
       debugPrintStack(stackTrace: stackTrace);
@@ -1170,6 +1149,8 @@ class HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
 
     switch (selectedIndex) {
       case 0:
+        final hasAiAssistants = aiAssistants.isNotEmpty;
+
         return HomeFloatingActionButton(
           isEmpty: isEmpty,
           showAiButton: ChatifySettings.showChatifyAIButton.value,
@@ -1180,6 +1161,7 @@ class HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
           onAiPressed: () {
             _onAiPressed();
           },
+          hasAiAssistants: hasAiAssistants,
         );
       case 1:
         return StatusFAB(user: widget.user);

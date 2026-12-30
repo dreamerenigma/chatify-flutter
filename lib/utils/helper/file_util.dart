@@ -2,8 +2,8 @@ import 'dart:io';
 import 'dart:math' as math;
 import 'dart:developer';
 import 'package:file_picker/file_picker.dart';
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/foundation.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:path_provider/path_provider.dart';
 import '../../features/personalization/widgets/dialogs/edit_image_dialog.dart';
 
@@ -90,5 +90,21 @@ class FileUtil {
       return '$userProfile\\Pictures';
     }
     return r'C:\';
+  }
+
+  static String formatStorageSize(int bytes) {
+    if (bytes >= 1024 * 1024 * 1024) {
+      return '${(bytes / (1024 * 1024 * 1024)).toStringAsFixed(1)} ГБ';
+    }
+
+    if (bytes >= 1024 * 1024) {
+      return '${(bytes / (1024 * 1024)).toStringAsFixed(1)} МБ';
+    }
+
+    if (bytes >= 1024) {
+      return '${(bytes / 1024).toStringAsFixed(1)} КБ';
+    }
+
+    return '$bytes Б';
   }
 }

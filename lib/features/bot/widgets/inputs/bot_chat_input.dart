@@ -135,8 +135,7 @@ class _BotChatInputState extends State<BotChatInput> {
                                 controller: textController,
                                 focusNode: widget.focusNode,
                                 autofocus: false,
-                                keyboardType:
-                                TextInputType.multiline,
+                                keyboardType: TextInputType.multiline,
                                 maxLines: null,
                                 cursorColor: colorsController.getColor(colorsController.selectedColorScheme.value),
                                 decoration: InputDecoration(

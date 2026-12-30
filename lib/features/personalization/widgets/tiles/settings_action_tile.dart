@@ -6,14 +6,14 @@ import '../../../../utils/constants/app_sizes.dart';
 class SettingsActionTile extends StatelessWidget {
   final Widget icon;
   final String title;
-  final String description;
+  final String? description;
   final VoidCallback onTap;
 
   const SettingsActionTile({
     super.key,
     required this.icon,
     required this.title,
-    required this.description,
+    this.description,
     required this.onTap,
   });
 
@@ -28,7 +28,7 @@ class SettingsActionTile extends StatelessWidget {
         hoverColor: context.isDarkMode ? ChatifyColors.darkGrey.withAlpha((0.15 * 255).toInt()) : ChatifyColors.grey.withAlpha((0.4 * 255).toInt()),
         onTap: onTap,
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
           child: Row(
             children: [
               icon,
@@ -37,9 +37,11 @@ class SettingsActionTile extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(title, style: TextStyle(fontSize: ChatifySizes.fontSizeMd)),
-                    const SizedBox(height: 4),
-                    Text(description, style: TextStyle(color: ChatifyColors.darkGrey, fontSize: ChatifySizes.fontSizeSm, fontWeight: FontWeight.w400)),
+                    Text(title, style: TextStyle(fontSize: ChatifySizes.fontSizeMd, fontWeight: FontWeight.w400)),
+                    if (description != null && description!.isNotEmpty) ...[
+                      const SizedBox(height: 4),
+                      Text(description!, style: TextStyle(color: ChatifyColors.darkGrey, fontSize: ChatifySizes.fontSizeSm, fontWeight: FontWeight.w400)),
+                    ],
                   ],
                 ),
               ),

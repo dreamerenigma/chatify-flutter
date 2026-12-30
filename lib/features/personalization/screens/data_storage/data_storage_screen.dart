@@ -1,4 +1,6 @@
+import 'package:chatify/features/personalization/screens/chats/chat_backup_screen.dart';
 import 'package:chatify/features/personalization/screens/data_storage/proxy_server_screen.dart';
+import 'package:chatify/features/personalization/screens/data_storage/statistics_screen.dart';
 import 'package:chatify/features/personalization/screens/data_storage/storage_management_screen.dart';
 import 'package:chatify/utils/constants/app_vectors.dart';
 import 'package:material_ui/material_ui.dart';
@@ -26,8 +28,14 @@ class DataStorageScreen extends StatefulWidget {
 class _DataStorageScreenState extends State<DataStorageScreen> {
   final GetStorage storage = GetStorage();
   bool isDataSavings = false;
+  bool isStorageLoading = true;
   String selectedQuality = 'standard';
   Set<String> selectedAutoLoadedMedia = {'Фото'};
+  int usedStorageBytes = 0;
+
+  static const int totalStorageBytes = 5 * 1024 * 1024 * 1024;
+
+  bool get hasUsedStorage => usedStorageBytes > 0;
 
   @override
   void initState() {
@@ -82,7 +90,7 @@ class _DataStorageScreenState extends State<DataStorageScreen> {
             thickness: 4,
             thumbVisibility: false,
             child: Padding(
-              padding: const EdgeInsets.only(top: 8),
+              padding: const EdgeInsets.only(top: 5),
               child: ListView(
                 children: [
                   Material(
@@ -96,7 +104,7 @@ class _DataStorageScreenState extends State<DataStorageScreen> {
                         Navigator.push(context, createPageRoute(const StorageManagementScreen()));
                       },
                       child: Padding(
-                        padding: const EdgeInsets.all(20.0),
+                        padding: const EdgeInsets.all(20),
                         child: Row(
                           children: [
                             Icon(Icons.folder_outlined, color: colorsController.getColor(colorsController.selectedColorScheme.value)),
@@ -105,7 +113,10 @@ class _DataStorageScreenState extends State<DataStorageScreen> {
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  Text('Управление хранилищем', style: TextStyle(fontSize: ChatifySizes.fontSizeMd)),
+                                  Text(
+                                    hasUsedStorage? 'Освободить место в хранилище' : 'Управление хранилищем',
+                                    style: TextStyle(fontSize: ChatifySizes.fontSizeMd, fontWeight: FontWeight.w400),
+                                  ),
                                   Text('1,5 ГБ', style: TextStyle(fontSize: ChatifySizes.fontSizeSm, color: ChatifyColors.darkGrey, fontWeight: FontWeight.w400)),
                                 ],
                               ),
@@ -115,7 +126,7 @@ class _DataStorageScreenState extends State<DataStorageScreen> {
                       ),
                     ),
                   ),
-                  CustomDivider(indent: 0, endIndent: 0, left: 0, right: 0, top: 8, bottom: 8),
+                  CustomDivider(indent: 0, endIndent: 0, left: 0, right: 0, top: 5, bottom: 5),
                   Material(
                     color: ChatifyColors.transparent,
                     child: InkWell(
@@ -124,20 +135,42 @@ class _DataStorageScreenState extends State<DataStorageScreen> {
                       highlightColor: context.isDarkMode ? ChatifyColors.darkGrey.withAlpha((0.15 * 255).toInt()) : ChatifyColors.grey.withAlpha((0.4 * 255).toInt()),
                       hoverColor: context.isDarkMode ? ChatifyColors.darkGrey.withAlpha((0.15 * 255).toInt()) : ChatifyColors.grey.withAlpha((0.4 * 255).toInt()),
                       onTap: () {
-                        Navigator.push(context, createPageRoute(const StorageManagementScreen()));
+                        Navigator.push(context, createPageRoute(const ChatBackupScreen()));
+                      },
+                      child: Padding(
+                        padding: const EdgeInsets.all(20),
+                        child: Row(
+                          children: [
+                            SvgPicture.asset(ChatifyVectors.upload, width: 25, height: 25, colorFilter: ColorFilter.mode(colorsController.getColor(colorsController.selectedColorScheme.value), BlendMode.srcIn)),
+                            const SizedBox(width: 20),
+                            Expanded(child: Text(S.of(context).chatsBackup, style: TextStyle(fontSize: ChatifySizes.fontSizeMd, fontWeight: FontWeight.w400))),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                  CustomDivider(indent: 0, endIndent: 0, left: 0, right: 0, top: 5, bottom: 5),
+                  Material(
+                    color: ChatifyColors.transparent,
+                    child: InkWell(
+                      splashFactory: NoSplash.splashFactory,
+                      splashColor: context.isDarkMode ? ChatifyColors.darkGrey.withAlpha((0.15 * 255).toInt()) : ChatifyColors.darkerGrey.withAlpha((0.4 * 255).toInt()),
+                      highlightColor: context.isDarkMode ? ChatifyColors.darkGrey.withAlpha((0.15 * 255).toInt()) : ChatifyColors.grey.withAlpha((0.4 * 255).toInt()),
+                      hoverColor: context.isDarkMode ? ChatifyColors.darkGrey.withAlpha((0.15 * 255).toInt()) : ChatifyColors.grey.withAlpha((0.4 * 255).toInt()),
+                      onTap: () {
+                        Navigator.push(context, createPageRoute(const StatisticsScreen()));
                       },
                       child: Padding(
                         padding: const EdgeInsets.all(20.0),
                         child: Row(
                           children: [
-                            SvgPicture.asset(ChatifyVectors.networkThreeReference, width: 24, height: 24, colorFilter: ColorFilter.mode(colorsController.getColor(colorsController.selectedColorScheme.value), BlendMode.srcIn)),
+                            SvgPicture.asset(ChatifyVectors.networkThreeReference, width: 25, height: 25, colorFilter: ColorFilter.mode(colorsController.getColor(colorsController.selectedColorScheme.value), BlendMode.srcIn)),
                             const SizedBox(width: 20),
                             Expanded(
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  Text('Статистика', style: TextStyle(fontSize: ChatifySizes.fontSizeMd)),
-                                  const SizedBox(height: 4),
+                                  Text('Статистика', style: TextStyle(fontSize: ChatifySizes.fontSizeMd, fontWeight: FontWeight.w400)),
                                   Text('Отправлено: 24,2 МБ   •   Получено: 685 МБ', style: TextStyle(color: ChatifyColors.darkGrey, fontSize: ChatifySizes.fontSizeSm, fontWeight: FontWeight.w400)),
                                 ],
                               ),
@@ -230,7 +263,7 @@ class _DataStorageScreenState extends State<DataStorageScreen> {
                         padding: const EdgeInsets.all(20),
                         child: Row(
                           children: [
-                            SvgPicture.asset(ChatifyVectors.hdSettings, colorFilter: ColorFilter.mode(colorsController.getColor(colorsController.selectedColorScheme.value), BlendMode.srcIn)),
+                            SvgPicture.asset(ChatifyVectors.hdSettings, width: 25, height: 25, colorFilter: ColorFilter.mode(colorsController.getColor(colorsController.selectedColorScheme.value), BlendMode.srcIn)),
                             const SizedBox(width: 20),
                             Expanded(
                               child: Column(
@@ -410,4 +443,3 @@ class _DataStorageScreenState extends State<DataStorageScreen> {
     );
   }
 }
-

@@ -33,6 +33,7 @@ class CommunityWidgets extends StatefulWidget {
   final bool hideAdsDate;
   final bool showGeneralCloseIcon;
   final String? generalSubtitle;
+  final bool showAllSection;
 
   const CommunityWidgets({
     super.key,
@@ -46,6 +47,7 @@ class CommunityWidgets extends StatefulWidget {
     this.hideAdsDate = false,
     this.showGeneralCloseIcon = false,
     this.generalSubtitle,
+    this.showAllSection = true,
   });
 
   @override
@@ -128,6 +130,29 @@ class _CommunityWidgetsState extends State<CommunityWidgets> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text('Ваши группы', style: TextStyle(fontSize: ChatifySizes.fontSizeMd, fontWeight: FontWeight.w400)),
+                const SizedBox(height: 4),
+                RichText(
+                  text: TextSpan(
+                    style: TextStyle(fontSize: ChatifySizes.fontSizeSm, fontWeight: FontWeight.w400, color: ChatifyColors.darkGrey),
+                    children: [
+                      const TextSpan(text: 'Отображаются вместе в списке чатов. '),
+                      TextSpan(
+                        text: 'Изменить',
+                        style: TextStyle(color: colorsController.getColor(colorsController.selectedColorScheme.value), fontWeight: FontWeight.w500),
+                        recognizer: TapGestureRecognizer()..onTap = () {},
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
           AnimatedSwitcher(
             duration: const Duration(milliseconds: 300),
             reverseDuration: const Duration(milliseconds: 250),
@@ -204,7 +229,7 @@ class _CommunityWidgetsState extends State<CommunityWidgets> {
                       width: 42,
                       height: 42,
                       decoration: BoxDecoration(color: ChatifyColors.buttonDisabled, borderRadius: BorderRadius.circular(30)),
-                      child: Center(child: SvgPicture.asset(ChatifyVectors.communityMessage, width: 24, height: 24)),
+                      child: Center(child: SvgPicture.asset(ChatifyVectors.communityMessage, width: 25, height: 25)),
                     ),
                     const SizedBox(width: 16),
                     _buildGeneral(context),
@@ -213,15 +238,16 @@ class _CommunityWidgetsState extends State<CommunityWidgets> {
               ),
             ),
           ),
-          if (isWindows)
-            ShowAllButton(
-              text: 'Показать все',
-              onTap: () {
-                Navigator.push(context, createPageRoute(CommunityInfoScreen(community: widget.community, isValidDate: widget.isValidDate, fileToSend: '')));
-              },
-            )
-          else
-            _buildAll(context),
+          if (widget.showAllSection)
+            if (isWindows)
+              ShowAllButton(
+                text: 'Показать все',
+                onTap: () {
+                  Navigator.push(context, createPageRoute(CommunityInfoScreen(community: widget.community, isValidDate: widget.isValidDate, fileToSend: '')));
+                },
+              )
+            else
+              _buildAll(context),
         ],
       ),
     );

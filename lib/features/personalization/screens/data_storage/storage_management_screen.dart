@@ -1,5 +1,8 @@
 import 'dart:developer';
+import 'package:chatify/core/services/storage/storage_usage_service.dart';
+import 'package:chatify/features/personalization/widgets/dialogs/clear_app_data_dialog.dart';
 import 'package:chatify/features/utils/widgets/scrolls/no_glow_scroll_behavior.dart';
+import 'package:chatify/utils/helper/file_util.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:getxify/getxify.dart';
@@ -10,7 +13,6 @@ import '../../../../utils/constants/app_sizes.dart';
 import '../../../../utils/constants/app_vectors.dart';
 import '../../../chat/models/user_model.dart';
 import '../../../utils/widgets/dividers/custom_divider.dart';
-import '../../widgets/dialogs/light_dialog.dart';
 import '../../widgets/items/storage_chat_item.dart';
 import '../../widgets/tiles/settings_action_tile.dart';
 import 'disappearing_messages_screen.dart';
@@ -26,11 +28,14 @@ class StorageManagementScreen extends StatefulWidget {
 class _StorageManagementScreenState extends State<StorageManagementScreen> {
   List<UserModel> chatUsers = [];
   bool isLoading = true;
+  bool isStorageLoading = true;
+  int usedStorageBytes = 0;
 
   @override
   void initState() {
     super.initState();
     _loadChats();
+    _loadStorageUsage();
   }
 
   Future<void> _loadChats() async {
@@ -69,8 +74,28 @@ class _StorageManagementScreenState extends State<StorageManagementScreen> {
     }
   }
 
+  Future<void> _loadStorageUsage() async {
+    try {
+      final bytes = await StorageUsageService.calculateUsedBytes();
+
+      if (!mounted) return;
+
+      setState(() {
+        usedStorageBytes = bytes;
+        isStorageLoading = false;
+      });
+    } catch (e) {
+      if (!mounted) return;
+
+      setState(() {
+        isStorageLoading = false;
+      });
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
+    final usedStorage = FileUtil.formatStorageSize(usedStorageBytes);
     const double usedProgress = 0.9;
 
     return Scaffold(
@@ -109,14 +134,44 @@ class _StorageManagementScreenState extends State<StorageManagementScreen> {
               const SizedBox(height: 12),
               _buildStorageItem(context: context, color: ChatifyColors.yellow, title: 'Другие приложения', size: '51 ГБ'),
               const SizedBox(height: 20),
-              CustomDivider(indent: 0, endIndent: 0, left: 0, right: 0, top: 10, bottom: 10),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: RichText(
+                  text: TextSpan(
+                    style: TextStyle(color: ChatifyColors.darkGrey, fontSize: ChatifySizes.fontSizeSm, fontWeight: FontWeight.w400),
+                    children: [
+                      TextSpan(
+                        text: 'Удаление медиафайлов позволяет осободить место в памяти устройства тут же. Облачное хранилище обновится после следующего резервного копирования. ',
+                        style: TextStyle(color: ChatifyColors.darkGrey, fontSize: ChatifySizes.fontSizeSm, fontWeight: FontWeight.w400, height: 1.3),
+                      ),
+                      WidgetSpan(
+                        alignment: PlaceholderAlignment.baseline,
+                        baseline: TextBaseline.alphabetic,
+                        child: GestureDetector(
+                          onTap: () {},
+                          child: Text(
+                            'Подробнее',
+                            style: TextStyle(color: ChatifyColors.lightBlueLink, fontSize: ChatifySizes.fontSizeSm, fontWeight: FontWeight.w400, height: 1.3, decoration: TextDecoration.none),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              CustomDivider(indent: 0, endIndent: 0, left: 0, right: 0, top: 20, bottom: 10),
               _buildChatsHeader(context),
               const SizedBox(height: 10),
               _buildChatsList(context),
               const SizedBox(height: 10),
               CustomDivider(indent: 0, endIndent: 0, left: 0, right: 0, top: 5, bottom: 10),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: Text('Инструменты для экономии места', style: TextStyle(color: ChatifyColors.darkGrey, fontSize: ChatifySizes.fontSizeSm, fontWeight: FontWeight.w400)),
+              ),
+              const SizedBox(height: 10),
               SettingsActionTile(
-                icon: SvgPicture.asset(ChatifyVectors.timerOutline, width: 24, height: 24, colorFilter: ColorFilter.mode(colorsController.getColor(colorsController.selectedColorScheme.value), BlendMode.srcIn)),
+                icon: SvgPicture.asset(ChatifyVectors.timerOutline, width: 23, height: 23, colorFilter: ColorFilter.mode(ChatifyColors.darkGrey, BlendMode.srcIn)),
                 title: 'Включить исчезающие сообщения',
                 description: 'Дополнительная конфиденциальность ваших чатов и больше свободного места в хранилище.',
                 onTap: () {
@@ -124,11 +179,18 @@ class _StorageManagementScreenState extends State<StorageManagementScreen> {
                 },
               ),
               SettingsActionTile(
-                icon: Icon(Icons.settings_outlined, size: 24, color: colorsController.getColor(colorsController.selectedColorScheme.value)),
+                icon: SvgPicture.asset(ChatifyVectors.settingsOutline, width: 23, height: 23, colorFilter: ColorFilter.mode(ChatifyColors.darkGrey, BlendMode.srcIn)),
                 title: 'Управление скачанными файлами',
                 description: 'Сэкономьте место в хранилище, удалив скачанные приложением файлы, которыми вы не пользуетесь.',
                 onTap: () {
                   Navigator.push(context, createPageRoute(const ManageDownloadFilesScreen()));
+                },
+              ),
+              SettingsActionTile(
+                icon: SvgPicture.asset(ChatifyVectors.delete, width: 23, height: 23, colorFilter: ColorFilter.mode(ChatifyColors.darkGrey, BlendMode.srcIn)),
+                title: 'Очистить все данные приложения',
+                onTap: () {
+                  showClearAppDataDialog(context);
                 },
               ),
             ],
@@ -189,7 +251,7 @@ class _StorageManagementScreenState extends State<StorageManagementScreen> {
       child: Container(
         height: 13,
         width: double.infinity,
-        decoration: BoxDecoration(color: Colors.transparent, borderRadius: BorderRadius.circular(8), border: Border.all(color: ChatifyColors.darkGrey, width: 1)),
+        decoration: BoxDecoration(color: ChatifyColors.transparent, borderRadius: BorderRadius.circular(8), border: Border.all(color: ChatifyColors.darkGrey, width: 1)),
         child: ClipRRect(
           borderRadius: BorderRadius.circular(8),
           child: Align(alignment: Alignment.centerLeft, child: FractionallySizedBox(widthFactor: progress, child: Container(color: ChatifyColors.yellow))),
@@ -221,7 +283,7 @@ class _StorageManagementScreenState extends State<StorageManagementScreen> {
 
   Widget _buildChatsHeader(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 20),
+      padding: const EdgeInsets.symmetric(horizontal: 16),
       child: Row(
         children: [
           Text('Чаты', style: TextStyle(color: ChatifyColors.darkGrey, fontSize: ChatifySizes.fontSizeSm, fontWeight: FontWeight.w400)),
@@ -229,11 +291,15 @@ class _StorageManagementScreenState extends State<StorageManagementScreen> {
           Material(
             color: ChatifyColors.transparent,
             child: InkWell(
-              onTap: () {},
+              splashFactory: NoSplash.splashFactory,
               borderRadius: BorderRadius.circular(30),
+              splashColor: context.isDarkMode ? ChatifyColors.darkerGrey.withAlpha((0.15 * 255).toInt()) : ChatifyColors.grey,
+              highlightColor: context.isDarkMode ? ChatifyColors.darkerGrey.withAlpha((0.15 * 255).toInt()) : ChatifyColors.grey,
+              hoverColor: context.isDarkMode ? ChatifyColors.darkerGrey.withAlpha((0.15 * 255).toInt()) : ChatifyColors.grey,
+              onTap: () {},
               child: Container(
-                width: 30,
-                height: 30,
+                width: 32,
+                height: 32,
                 decoration: BoxDecoration(shape: BoxShape.circle, color: context.isDarkMode ? ChatifyColors.mildNight : ChatifyColors.grey),
                 child: const Icon(Icons.search_rounded, size: 19),
               ),
@@ -276,4 +342,3 @@ class _StorageManagementScreenState extends State<StorageManagementScreen> {
     );
   }
 }
-

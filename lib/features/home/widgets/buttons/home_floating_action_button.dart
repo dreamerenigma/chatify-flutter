@@ -12,6 +12,7 @@ class HomeFloatingActionButton extends StatelessWidget {
   final bool isEmpty;
   final Color backgroundColor;
   final bool showAiButton;
+  final bool hasAiAssistants;
 
   const HomeFloatingActionButton({
     super.key,
@@ -20,6 +21,7 @@ class HomeFloatingActionButton extends StatelessWidget {
     required this.isEmpty,
     required this.backgroundColor,
     required this.showAiButton,
+    required this.hasAiAssistants,
   });
 
   @override
@@ -34,7 +36,7 @@ class HomeFloatingActionButton extends StatelessWidget {
           Positioned(
             bottom: 5,
             right: 0,
-            child: isEmpty
+            child: isEmpty && !hasAiAssistants
               ? FloatingActionButton.extended(
                   heroTag: 'home',
                   onPressed: onPressed,
@@ -99,4 +101,3 @@ class HomeFloatingActionButton extends StatelessWidget {
     );
   }
 }
-

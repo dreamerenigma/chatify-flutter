@@ -1,4 +1,8 @@
 import 'dart:developer';
+import 'dart:io';
+import 'package:audio_waveforms/audio_waveforms.dart';
+import 'package:chatify/api/chat_api.dart';
+import 'package:chatify/core/enums/message_type.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:getxify/getxify.dart';
@@ -32,6 +36,7 @@ class _VoiceRecordMessageState extends State<VoiceRecordMessage> {
   final List<double> _amplitudes = [];
   bool _isPlaying = false;
   bool isLoadingProfileImage = false;
+  bool _isWaveformLoading = false;
   String? _profileImageUrl;
   double _progress = 0.0;
   double _playbackSpeed = 1.0;
@@ -49,11 +54,14 @@ class _VoiceRecordMessageState extends State<VoiceRecordMessage> {
   }
 
   Duration get _displayDuration {
-    if (_currentPosition == Duration.zero) {
-      return _messageDuration;
-    }
+    return _isPlaying || _currentPosition > Duration.zero ? _currentPosition : _messageDuration;
+  }
 
-    return _currentPosition;
+  /// -- Получаем ID диалога.
+  String _getConversationId() {
+    final otherUserId = widget.message.fromId == APIs.user.uid ? widget.message.toId : widget.message.fromId;
+
+    return ChatApi.getConversationId(otherUserId);
   }
 
   @override
@@ -103,12 +111,142 @@ class _VoiceRecordMessageState extends State<VoiceRecordMessage> {
       }
     });
     _loadProfileImage();
+    _restoreWaveform();
   }
 
   @override
   void dispose() {
     _audioPlayer.dispose();
     super.dispose();
+  }
+
+  /// -- Скачиваем голосовое сообщение во временный файл.
+  Future<File> _downloadVoiceFile(String url) async {
+    final client = HttpClient();
+
+    try {
+      final request = await client.getUrl(Uri.parse(url));
+      final response = await request.close();
+
+      if (response.statusCode != HttpStatus.ok) {
+        throw HttpException(
+          'Voice download failed: ${response.statusCode}',
+        );
+      }
+
+      final directory = await Directory.systemTemp.createTemp('chatify_voice_');
+
+      final file = File('${directory.path}/voice.m4a');
+
+      await response.pipe(file.openWrite());
+
+      if (!await file.exists() || await file.length() == 0) {
+        throw Exception('Downloaded voice file is empty');
+      }
+
+      return file;
+    } finally {
+      client.close();
+    }
+  }
+
+  /// -- Извлекаем waveform из аудиофайла.
+  Future<List<double>> _extractWaveform(String localPath) async {
+    final controller = WaveformExtractionController();
+
+    try {
+      final amplitudes = await controller.extractWaveformData(path: localPath, noOfSamples: 40);
+
+      return amplitudes.map((value) => value.clamp(0.0, 1.0).toDouble()).toList();
+    } catch (e, stackTrace) {
+      log('WAVEFORM EXTRACTION ERROR: $e', stackTrace: stackTrace);
+      return const [];
+    }
+  }
+
+  /// -- Восстанавливаем waveform для старого голосового сообщения.
+  Future<void> _restoreWaveform() async {
+    if (_isWaveformLoading || widget.message.type != MessageType.voice || widget.message.waveform.isNotEmpty) {
+      return;
+    }
+
+    _isWaveformLoading = true;
+
+    File? temporaryFile;
+
+    try {
+      final conversationId = _getConversationId();
+
+      final messageRef = APIs.firestore.collection('Chats').doc(conversationId).collection('messages').doc(widget.message.id);
+      final snapshot = await messageRef.get();
+
+      if (!snapshot.exists) return;
+
+      final existingWaveform = snapshot.data()?['waveform'];
+
+      if (existingWaveform is List && existingWaveform.isNotEmpty) {
+        if (!mounted) return;
+
+        setState(() {
+          _amplitudes..clear()..addAll(existingWaveform.whereType<num>().map((value) => value.toDouble()));
+        });
+
+        return;
+      }
+
+      final url = await APIs.mediaService.getUrl(widget.message.msg);
+
+      if (url == null || url.isEmpty) {
+        throw Exception('Failed to get voice download URL');
+      }
+
+      temporaryFile = await _downloadVoiceFile(url);
+
+      final waveform = await _extractWaveform(temporaryFile.path);
+
+      if (waveform.isEmpty) {
+        log('Waveform restoration skipped: empty result');
+        return;
+      }
+
+      await APIs.firestore.runTransaction((transaction) async {
+        final currentSnapshot = await transaction.get(messageRef);
+
+        if (!currentSnapshot.exists) return;
+
+        final currentWaveform = currentSnapshot.data()?['waveform'];
+
+        if (currentWaveform is List && currentWaveform.isNotEmpty) {
+          return;
+        }
+
+        transaction.update(messageRef, { 'waveform': waveform });
+      });
+
+      if (!mounted) return;
+
+      setState(() {
+        _amplitudes..clear()..addAll(waveform);
+      });
+
+      log('Waveform successfully restored: ${widget.message.id}');
+    } catch (e, stackTrace) {
+      log('WAVEFORM RESTORATION ERROR: $e', stackTrace: stackTrace);
+    } finally {
+      if (temporaryFile != null) {
+        try {
+          final directory = temporaryFile.parent;
+
+          if (await directory.exists()) {
+            await directory.delete(recursive: true);
+          }
+        } catch (e) {
+          log('TEMP VOICE FILE CLEANUP ERROR: $e');
+        }
+      }
+
+      _isWaveformLoading = false;
+    }
   }
 
   Future<void> _togglePlayback() async {
@@ -325,11 +463,10 @@ class _VoiceRecordMessageState extends State<VoiceRecordMessage> {
             color: context.isDarkMode ? ChatifyColors.darkGrey.withValues(alpha: 0.5) : ChatifyColors.grey,
             activeColor: ChatifyColors.darkGrey,
             markerColor: ChatifyColors.lightBlueLink,
-            amplitudes: widget.message.waveform,
+            amplitudes: _amplitudes.isNotEmpty ? _amplitudes : widget.message.waveform,
           ),
         ),
       ),
     );
   }
 }
-

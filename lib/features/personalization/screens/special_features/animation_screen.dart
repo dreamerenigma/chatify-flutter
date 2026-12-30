@@ -96,10 +96,10 @@ class _AnimationScreenState extends State<AnimationScreen> {
           _buildSwitchTile(
             icon: SvgPicture.asset(ChatifyVectors.messageOutline, colorFilter: ColorFilter.mode(context.isDarkMode ? ChatifyColors.white : ChatifyColors.black, BlendMode.srcIn)),
             text: S.of(context).messages,
-            switchValue: isEmojiEnabled,
+            switchValue: isMessageEnabled,
             onChanged: (val) {
-              setState(() => isEmojiEnabled = val);
-              storageBox.write(AppKeys.emoji, val);
+              setState(() => isMessageEnabled = val);
+              storageBox.write(AppKeys.message, val);
             },
           ),
           const SizedBox(height: 18),

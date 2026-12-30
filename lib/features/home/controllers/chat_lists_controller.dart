@@ -9,7 +9,7 @@ class ChatListsController extends GetxController {
   static const String _listsOrderKey = 'chat_lists_order';
 
   final RxList<ListItemData> lists = <ListItemData>[
-    ListItemData(title: 'Непрочитанное', subtitle: 'Предустановка', canDelete: true, type: ChatListType.unread),
+    ListItemData(title: 'Непрочитанное', subtitle: 'Предустановка', canDelete: true, type: ChatListType.unread, count: 1),
     ListItemData(title: 'Избранное', canDelete: false, type: ChatListType.favorite),
     ListItemData(title: 'Группы', subtitle: 'Предустановка', canDelete: true, type: ChatListType.groups),
   ].obs;

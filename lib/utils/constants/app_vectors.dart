@@ -45,6 +45,7 @@ class ChatifyVectors {
   /// -- Vectors
   static const String status = "assets/vectors/status.svg";
   static const String statusFilled = "assets/vectors/status_filled.svg";
+  static const String statusOutline = "assets/vectors/status_outline.svg";
   static const String archive = "assets/vectors/archive.svg";
   static const String profile = "assets/vectors/profile.svg";
   static const String profileRectangle = "assets/vectors/profile_rectangle.svg";
@@ -200,6 +201,7 @@ class ChatifyVectors {
   static const String ai = "assets/vectors/ai.svg";
   static const String aiOutline = "assets/vectors/ai_outline.svg";
   static const String question = "assets/vectors/question.svg";
+  static const String questionFilled = "assets/vectors/question_filled.svg";
   static const String questionSupport = "assets/vectors/question_support.svg";
   static const String addFavoriteRed = "assets/vectors/add_favorite_red.svg";
   static const String addFavoriteGreen = "assets/vectors/add_favorite_green.svg";
@@ -369,6 +371,13 @@ class ChatifyVectors {
   static const String downloads = "assets/vectors/downloads.svg";
   static const String signal = "assets/vectors/signal.svg";
   static const String copy = "assets/vectors/copy.svg";
+  static const String folderMedia = "assets/vectors/folder_media.svg";
+  static const String cloudBackup = "assets/vectors/cloud_backup.svg";
+  static const String eventRed = "assets/vectors/event_red.svg";
+  static const String eventGreen = "assets/vectors/event_green.svg";
+  static const String eventBlue = "assets/vectors/event_blue.svg";
+  static const String eventOrange = "assets/vectors/event_orange.svg";
+  static const String cup = "assets/vectors/cup.svg";
 
   /// -- Flags Country
   static const String abw = '${pathFlags}abw$format';

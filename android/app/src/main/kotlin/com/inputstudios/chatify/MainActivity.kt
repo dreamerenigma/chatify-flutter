@@ -19,6 +19,7 @@ import android.graphics.Canvas
 import android.content.pm.ResolveInfo
 import java.io.ByteArrayOutputStream
 import java.util.concurrent.Executors
+import android.net.Uri
 
 class MainActivity : FlutterFragmentActivity() {
 
@@ -29,6 +30,8 @@ class MainActivity : FlutterFragmentActivity() {
         private const val REQUEST_AUDIO_PERMISSION = 1001
         private const val INSTALLED_APPS_CHANNEL = "chatify/installed_apps"
         private const val REQUEST_EXTERNAL_APP = 2001
+
+        private const val BROWSER_PICKER_CHANNEL = "chatify/browser_picker"
     }
 
     private val executor = Executors.newSingleThreadExecutor()
@@ -47,6 +50,7 @@ class MainActivity : FlutterFragmentActivity() {
         setupShortcutChannel(flutterEngine)
         setupAudioChannel(flutterEngine)
         setupInstalledAppsChannel(flutterEngine)
+        setupBrowserPickerChannel(flutterEngine)
     }
 
     // --------------------------------------------------
@@ -69,9 +73,7 @@ class MainActivity : FlutterFragmentActivity() {
     // --------------------------------------------------
     // Chat shortcuts
     // --------------------------------------------------
-    private fun setupShortcutChannel(
-        flutterEngine: FlutterEngine
-    ) {
+    private fun setupShortcutChannel(flutterEngine: FlutterEngine) {
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, SHORTCUT_CHANNEL).setMethodCallHandler { call, result ->
 
             if (call.method != "pinChatShortcut") {
@@ -274,6 +276,45 @@ class MainActivity : FlutterFragmentActivity() {
 
     private fun packageNameOfApp(): String {
         return applicationContext.packageName
+    }
+
+    // --------------------------------------------------
+    // Browser picker
+    // --------------------------------------------------
+    private fun setupBrowserPickerChannel(flutterEngine: FlutterEngine) {
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "chatify/browser_picker").setMethodCallHandler { call, result ->
+            when (call.method) {
+                "showBrowserPicker" -> showBrowserPicker(result)
+                else -> result.notImplemented()
+            }
+        }
+    }
+
+    private fun showBrowserPicker(result: MethodChannel.Result) {
+        try {
+            val intent = Intent(Intent.ACTION_VIEW, Uri.parse("https://www.google.com")).apply {
+                addCategory(Intent.CATEGORY_BROWSABLE)
+            }
+
+            val activities = queryIntentActivitiesCompat(intent)
+
+            android.util.Log.d("BrowserPicker", "Found handlers: ${activities.map { it.activityInfo.packageName }}")
+
+            if (activities.isEmpty()) {
+                result.error("NO_BROWSERS", "Не найдено приложений для открытия HTTPS-ссылок", null)
+                return
+            }
+
+            val chooser = Intent.createChooser(intent, "Выберите браузер")
+
+            startActivity(chooser)
+            result.success(true)
+
+        } catch (e: Exception) {
+            android.util.Log.e("BrowserPicker", "Failed to show picker", e)
+
+            result.error("BROWSER_PICKER_ERROR", e.message ?: "Не удалось открыть список браузеров", null)
+        }
     }
 
     private fun queryIntentActivitiesCompat(intent: Intent): List<ResolveInfo> {

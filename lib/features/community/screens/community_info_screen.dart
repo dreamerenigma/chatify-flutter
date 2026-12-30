@@ -158,9 +158,17 @@ class _CommunityInfoScreenState extends State<CommunityInfoScreen> {
               right: false,
               child: Stack(
                 children: [
-                  CommunityWidgets(isValidDate: (date) => true, showAllButton: false, isInteractive: true, showGroupsSection: true, community: widget.community, user: APIs.me),
-                  Align(alignment: Alignment.center, child: _buildTextCommunity()),
-                  _buttonAddGroup(context),
+                  CommunityWidgets(
+                    isValidDate: (date) => true,
+                    showAllButton: false,
+                    isInteractive: true,
+                    showGroupsSection: true,
+                    showAllSection: false,
+                    community: widget.community,
+                    user: APIs.me,
+                  ),
+                  Align(alignment: const Alignment(0, 0.4), child: _buildTextCommunity()),
+                  _buildButtonAddGroup(context),
                 ],
               ),
             ),
@@ -181,7 +189,7 @@ class _CommunityInfoScreenState extends State<CommunityInfoScreen> {
     );
   }
 
-  Widget _buttonAddGroup(BuildContext context) {
+  Widget _buildButtonAddGroup(BuildContext context) {
     return Positioned(
       bottom: 16,
       left: 0,
@@ -190,4 +198,3 @@ class _CommunityInfoScreenState extends State<CommunityInfoScreen> {
     );
   }
 }
-

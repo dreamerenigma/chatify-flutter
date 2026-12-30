@@ -2,6 +2,7 @@ import 'dart:developer';
 import 'dart:math' hide log;
 import 'package:bootstrap_icons/bootstrap_icons.dart';
 import 'package:camera/camera.dart';
+import 'package:chatify/features/personalization/widgets/clippers/qr_scanner_clipper.dart';
 import 'package:chatify/features/utils/widgets/scrolls/no_glow_scroll_behavior.dart';
 import 'package:chatify/routes/custom_page_route.dart';
 import 'package:material_ui/material_ui.dart';
@@ -38,6 +39,13 @@ class _QrCodeScreenState extends State<QrCodeScreen> with SingleTickerProviderSt
   bool _isFlashOn = false;
   bool isLoadingProfileImage = false;
   String? _profileImageUrl;
+
+  String _generateUniqueId({int length = 16}) {
+    const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+    Random random = Random();
+
+    return List.generate(length, (index) => chars[random.nextInt(chars.length)]).join();
+  }
 
   @override
   void initState() {
@@ -226,12 +234,7 @@ class _QrCodeScreenState extends State<QrCodeScreen> with SingleTickerProviderSt
                         children: [
                           ClipRRect(
                             borderRadius: BorderRadius.circular(12),
-                            child: ChatifyQrCode(
-                              data: shareLink,
-                              size: 180,
-                              backgroundColor: ChatifyColors.white,
-                              foregroundColor: ChatifyColors.black,
-                            ),
+                            child: ChatifyQrCode(data: shareLink, size: 180, backgroundColor: ChatifyColors.white, foregroundColor: ChatifyColors.black),
                           ),
                           SvgPicture.asset(ChatifyVectors.logo, height: 35),
                         ],
@@ -267,7 +270,11 @@ class _QrCodeScreenState extends State<QrCodeScreen> with SingleTickerProviderSt
             ),
           ),
           const SizedBox(height: 24),
-          Text(S.of(context).yourQrCodePrivateContacts, textAlign: TextAlign.center, style: TextStyle(color: ChatifyColors.darkGrey, fontSize: 14)),
+          Text(
+            S.of(context).yourQrCodePrivateContacts,
+            textAlign: TextAlign.center,
+            style: TextStyle(color: ChatifyColors.darkGrey, fontSize: ChatifySizes.fontSizeSm, fontWeight: FontWeight.w400),
+          ),
         ],
       ),
     );
@@ -340,19 +347,13 @@ class _QrCodeScreenState extends State<QrCodeScreen> with SingleTickerProviderSt
 
     return Stack(
       children: [
-        Positioned.fill(
-          child: CameraPreview(_cameraController!),
-        ),
-        Positioned.fill(
-          child: ClipPath(clipper: QRScannerClipper(), child: Container(color: ChatifyColors.black.withAlpha((0.5 * 255).toInt()))),
-        ),
+        Positioned.fill(child: CameraPreview(_cameraController!)),
+        Positioned.fill(child: ClipPath(clipper: QRScannerClipper(), child: Container(color: ChatifyColors.black.withAlpha((0.5 * 255).toInt())))),
         Positioned(
           top: MediaQuery.of(context).size.height * 0.6,
           left: 0,
           right: 0,
-          child: Center(
-            child: Text(S.of(context).scanAppQrCode,style: TextStyle(color: ChatifyColors.white, fontSize: 13, fontWeight: FontWeight.w400)),
-          ),
+          child: Center(child: Text(S.of(context).scanAppQrCode,style: TextStyle(color: ChatifyColors.white, fontSize: 13, fontWeight: FontWeight.w400))),
         ),
         Positioned(
           left: 16,
@@ -376,29 +377,3 @@ class _QrCodeScreenState extends State<QrCodeScreen> with SingleTickerProviderSt
     );
   }
 }
-
-String _generateUniqueId({int length = 16}) {
-  const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
-  Random random = Random();
-
-  return List.generate(length, (index) => chars[random.nextInt(chars.length)]).join();
-}
-
-class QRScannerClipper extends CustomClipper<Path> {
-  @override
-  Path getClip(Size size) {
-    double cutoutSize = 250.0;
-    double cornerRadius = 24.0;
-
-    double left = (size.width - cutoutSize) / 2;
-    double top = (size.height - cutoutSize) / 2;
-
-    Path path = Path()..addRRect(RRect.fromRectAndRadius(Rect.fromLTWH(left, top, cutoutSize, cutoutSize), Radius.circular(cornerRadius)));
-
-    return Path.combine(PathOperation.difference, Path()..addRect(Rect.fromLTWH(0, 0, size.width, size.height)), path);
-  }
-
-  @override
-  bool shouldReclip(covariant CustomClipper<Path> oldClipper) => false;
-}
-

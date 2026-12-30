@@ -96,9 +96,7 @@ class YandexDiskService implements MediaService {
       log('UPLOAD: size = $fileLength bytes');
       log('UPLOAD: host = ${uri.host}');
 
-      final request = await client.openUrl('PUT', uri).timeout(
-        const Duration(seconds: 30),
-      );
+      final request = await client.openUrl('PUT', uri).timeout(const Duration(seconds: 30));
 
       request.headers.set(HttpHeaders.contentTypeHeader, contentType);
       request.contentLength = fileLength;

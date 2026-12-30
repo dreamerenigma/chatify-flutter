@@ -133,7 +133,7 @@ class _CustomScrollbarState extends State<CustomScrollbar> {
     );
   }
 
-  Widget _buildArrow({required IconData icon, required VoidCallback onTap,required void Function(TapDownDetails) onTapDown}) {
+  Widget _buildArrow({required IconData icon, required VoidCallback onTap, required void Function(TapDownDetails) onTapDown}) {
     return AnimatedOpacity(
       opacity: _isHovered ? 1.0 : 0.0,
       duration: const Duration(milliseconds: 200),

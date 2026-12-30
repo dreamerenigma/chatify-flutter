@@ -486,7 +486,7 @@ class ChatSettingsScreenState extends State<ChatsScreen> {
                         child: Row(
                           children: [
                             Obx(() {
-                              return Icon(Icons.cloud_upload_outlined, color: colorsController.getColor(colorsController.selectedColorScheme.value));
+                              return SvgPicture.asset(ChatifyVectors.upload, width: 25, height: 25, colorFilter: ColorFilter.mode(colorsController.getColor(colorsController.selectedColorScheme.value), BlendMode.srcIn));
                             }),
                             const SizedBox(width: 16),
                             Text(S.of(context).chatsBackup, style: const TextStyle(fontSize: 16)),

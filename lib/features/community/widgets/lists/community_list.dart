@@ -36,6 +36,7 @@ class CommunityList extends StatelessWidget {
       child: ListView.builder(
         itemCount: communities.length,
         shrinkWrap: true,
+        padding: EdgeInsets.zero,
         physics: const NeverScrollableScrollPhysics(),
         itemBuilder: (context, index) {
           final community = communities[index];

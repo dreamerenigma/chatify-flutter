@@ -3,10 +3,15 @@ import 'dart:developer';
 import 'dart:io';
 import 'package:audioplayers/audioplayers.dart';
 import 'package:chatify/core/services/android/installed_apps_service.dart';
+import 'package:chatify/domain/targets/channel_chat_target.dart';
+import 'package:chatify/features/channel/models/channel_model.dart';
+import 'package:chatify/features/channel/screens/create_question_screen.dart';
+import 'package:chatify/features/channel/screens/create_quiz_screen.dart';
 import 'package:chatify/features/chat/screens/services_screen.dart';
 import 'package:chatify/features/updates/models/installed_app_model.dart';
 import 'package:chatify/features/updates/widgets/dialogs/overlays/apps_overlay.dart';
 import 'package:chatify/features/utils/widgets/scrolls/no_glow_scroll_behavior.dart';
+import 'package:chatify/utils/constants/app_keys.dart';
 import 'package:chatify/utils/constants/app_vectors.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:material_ui/material_ui.dart';
@@ -16,7 +21,6 @@ import 'package:getxify/getxify.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:photo_manager/photo_manager.dart';
 import 'package:photo_manager_image_provider/photo_manager_image_provider.dart';
-import '../../../../api/chat_api.dart';
 import '../../../../domain/targets/chat_target.dart';
 import '../../../../generated/l10n/l10n.dart';
 import '../../../../routes/custom_page_route.dart';
@@ -40,7 +44,8 @@ import '../input/buttons/send_button.dart';
 void showEditBottomSheetDialog(
   BuildContext context, {
   required ChatTarget chatTarget,
-  required UserModel user,
+  UserModel? user,
+  ChannelModel? channel,
   required bool isUploading,
   required ValueChanged<bool> setUploading,
   bool showActionPanel = true,
@@ -66,6 +71,7 @@ void showEditBottomSheetDialog(
       return EditMediaBottomSheet(
         chatTarget: chatTarget,
         user: user,
+        channel: channel,
         isUploading: isUploading,
         setUploading: setUploading,
         closeAlbumsOverlay: closeAlbumsOverlay,
@@ -80,7 +86,8 @@ void showEditBottomSheetDialog(
 
 class EditMediaBottomSheet extends StatefulWidget {
   final ChatTarget chatTarget;
-  final UserModel user;
+  final UserModel? user;
+  final ChannelModel? channel;
   final bool isUploading;
   final ValueChanged<bool> setUploading;
   final bool showActionPanel;
@@ -90,7 +97,8 @@ class EditMediaBottomSheet extends StatefulWidget {
   const EditMediaBottomSheet({
     super.key,
     required this.chatTarget,
-    required this.user,
+    this.user,
+    this.channel,
     required this.isUploading,
     required this.setUploading,
     required this.closeAlbumsOverlay,
@@ -120,8 +128,6 @@ class EditMediaBottomSheetState extends State<EditMediaBottomSheet> {
   bool _isHdEnabled = false;
   int _page = 0;
   MessageModel? replyMessage;
-
-  static const int _pageSize = 100;
 
   String _getLocalizedAlbumName(AssetPathEntity album) {
     final name = album.name.trim().toLowerCase();
@@ -214,7 +220,6 @@ class EditMediaBottomSheetState extends State<EditMediaBottomSheet> {
 
     final assets = List<AssetEntity>.from(_selectedAssets);
     final caption = _captionController.text.trim();
-    final user = widget.user;
 
     setState(() {
       _isSendingMedia = true;
@@ -222,7 +227,7 @@ class EditMediaBottomSheetState extends State<EditMediaBottomSheet> {
 
     Navigator.of(context).pop();
 
-    unawaited(_uploadSelectedMedia(assets: assets, user: user, caption: caption));
+    unawaited(_uploadSelectedMedia(assets: assets, caption: caption));
   }
 
   Future<void> sendGif(File file) async {
@@ -264,14 +269,14 @@ class EditMediaBottomSheetState extends State<EditMediaBottomSheet> {
     if (_currentAlbum == null) return;
 
     try {
-      final assets = await _currentAlbum!.getAssetListPaged(page: _page, size: _pageSize);
+      final assets = await _currentAlbum!.getAssetListPaged(page: _page, size: AppKeys.pageSize);
 
       if (!mounted) return;
 
       setState(() {
         _assets.addAll(assets);
 
-        if (assets.length < _pageSize) {
+        if (assets.length < AppKeys.pageSize) {
           _hasMore = false;
         }
 
@@ -301,7 +306,7 @@ class EditMediaBottomSheetState extends State<EditMediaBottomSheet> {
     await _loadPage();
   }
 
-  Future<void> _uploadSelectedMedia({required List<AssetEntity> assets, required UserModel user, required String caption}) async {
+  Future<void> _uploadSelectedMedia({required List<AssetEntity> assets, required String caption}) async {
     final imageFiles = <File>[];
 
     try {
@@ -317,7 +322,7 @@ class EditMediaBottomSheetState extends State<EditMediaBottomSheet> {
           if (asset.type == AssetType.image) {
             imageFiles.add(file);
           } else if (asset.type == AssetType.video) {
-            await ChatApi.sendChatVideo(user, file, fileName: asset.title, fileSize: '${await file.length()}', videoDuration: asset.duration);
+            await widget.chatTarget.sendVideo(file, fileName: asset.title, fileSize: '${await file.length()}', videoDuration: asset.duration, replyToMessageId: replyMessage?.id);
           }
         } catch (e, st) {
           log('UPLOAD MEDIA ERROR: $e');
@@ -326,7 +331,7 @@ class EditMediaBottomSheetState extends State<EditMediaBottomSheet> {
       }
 
       if (imageFiles.isNotEmpty) {
-        await ChatApi.sendChatImages(user, imageFiles, caption: caption.isNotEmpty ? caption : null);
+        await widget.chatTarget.sendImages(imageFiles, caption: caption.isNotEmpty ? caption : null, replyToMessageId: replyMessage?.id);
       }
     } catch (e, st) {
       log('UPLOAD MEDIA ERROR: $e');
@@ -341,13 +346,17 @@ class EditMediaBottomSheetState extends State<EditMediaBottomSheet> {
   }
 
   Future<void> _openImageEditor(AssetEntity asset) async {
+    final user = widget.user;
+
+    if (user == null) return;
+
     final file = await asset.file;
 
     if (file == null || !mounted) {
       return;
     }
 
-    Navigator.push(context, createPageRoute(AddDetailImageScreen(imageFile: file, user: widget.user)));
+    Navigator.push(context, createPageRoute(AddDetailImageScreen(imageFile: file, user: user)));
   }
 
   Future<void> _openSystemGallery() async {
@@ -408,13 +417,13 @@ class EditMediaBottomSheetState extends State<EditMediaBottomSheet> {
         _isLoading = true;
       });
 
-      final assets = await defaultAlbum.getAssetListPaged(page: 0, size: _pageSize);
+      final assets = await defaultAlbum.getAssetListPaged(page: 0, size: AppKeys.pageSize);
 
       if (!mounted) return;
 
       setState(() {
         _assets.addAll(assets);
-        _hasMore = assets.length == _pageSize;
+        _hasMore = assets.length == AppKeys.pageSize;
         _isLoading = false;
       });
 
@@ -450,13 +459,13 @@ class EditMediaBottomSheetState extends State<EditMediaBottomSheet> {
     widget.closeAlbumsOverlay();
 
     try {
-      final assets = await album.getAssetListPaged(page: 0, size: _pageSize);
+      final assets = await album.getAssetListPaged(page: 0, size: AppKeys.pageSize);
 
       if (!mounted) return;
 
       setState(() {
         _assets.addAll(assets);
-        _hasMore = assets.length == _pageSize;
+        _hasMore = assets.length == AppKeys.pageSize;
         _isLoading = false;
         _isLoadingMore = false;
       });
@@ -769,24 +778,32 @@ class EditMediaBottomSheetState extends State<EditMediaBottomSheet> {
               Navigator.push(context, createPageRoute(CameraScreen(chatTarget: widget.chatTarget)));
             },
           ),
-          _buildIconButton(
-            context,
-            icon: SvgPicture.asset(ChatifyVectors.documents, width: 25, height: 25, colorFilter: ColorFilter.mode(ChatifyColors.purple, BlendMode.srcIn)),
-            label: 'Документ',
-            onTap: () async {
-              Navigator.pop(context);
-              Navigator.push(context, createPageRoute(FilesScreen(chatTarget: widget.chatTarget, setUploading: widget.setUploading, replyMessage: replyMessage, user: widget.user)));
-            },
-          ),
-          _buildIconButton(
-            context,
-            icon: Icon(Icons.location_on, color: ChatifyColors.blueGreen, size: 25),
-            label: 'Геопозиция',
-            onTap: () {
-              Navigator.pop(context);
-              Navigator.of(context).push(createPageRoute(SendGeolocationScreen(user: widget.user)));
-            },
-          ),
+          if (widget.user != null) ...[
+            _buildIconButton(
+              context,
+              icon: SvgPicture.asset(ChatifyVectors.documents, width: 25, height: 25, colorFilter: ColorFilter.mode(ChatifyColors.purple, BlendMode.srcIn)),
+              label: 'Документ',
+              onTap: () async {
+                final user = widget.user;
+                if (user == null) return;
+
+                Navigator.pop(context);
+                Navigator.push(context, createPageRoute(FilesScreen(chatTarget: widget.chatTarget, setUploading: widget.setUploading, replyMessage: replyMessage, user: user)));
+              },
+            ),
+            _buildIconButton(
+              context,
+              icon: Icon(Icons.location_on, color: ChatifyColors.blueGreen, size: 25),
+              label: 'Геопозиция',
+              onTap: () {
+                final user = widget.user;
+                if (user == null) return;
+
+                Navigator.pop(context);
+                Navigator.of(context).push(createPageRoute(SendGeolocationScreen(user: user)));
+              },
+            ),
+          ],
           _buildIconButton(
             context,
             icon: Icon(Icons.headphones, color: ChatifyColors.orange, size: 25),
@@ -810,40 +827,77 @@ class EditMediaBottomSheetState extends State<EditMediaBottomSheet> {
           ),
           _buildIconButton(
             context,
-            icon: Icon(Icons.person, color: ChatifyColors.lightBlue, size: 25),
-            label: S.of(context).contact,
-            onTap: () {
-              Navigator.pop(context);
-              Navigator.push(context, createPageRoute(ContactsSendingScreen(selectedUsers: [], user: widget.user)));
-            },
-          ),
-          _buildIconButton(
-            context,
             icon: SvgPicture.asset(ChatifyVectors.list, width: 25, height: 25, colorFilter: ColorFilter.mode(ChatifyColors.green, BlendMode.srcIn)),
             label: S.of(context).survey,
             onTap: () {
+              final user = widget.user;
+              if (user == null) return;
+
               Navigator.pop(context);
-              Navigator.push(context, createPageRoute(CreateSurveyScreen(user: widget.user)));
+              Navigator.push(context, createPageRoute(CreateSurveyScreen(user: user)));
             },
           ),
-          _buildIconButton(
-            context,
-            icon: SvgPicture.asset(ChatifyVectors.calendarEvent, width: 25, height: 25, colorFilter: ColorFilter.mode(ChatifyColors.violet, BlendMode.srcIn)),
-            label: S.of(context).events,
-            onTap: () {
-              Navigator.pop(context);
-              Navigator.push(context, createPageRoute(CreateEventScreen(user: widget.user)));
-            },
-          ),
-          _buildIconButton(
-            context,
-            icon: SvgPicture.asset(ChatifyVectors.appsFilled, width: 25, height: 25, colorFilter: ColorFilter.mode(ChatifyColors.amber, BlendMode.srcIn)),
-            label: 'Сервисы',
-            onTap: () {
-              Navigator.pop(context);
-              Navigator.push(context, createPageRoute(ServicesScreen()));
-            },
-          ),
+          if (widget.chatTarget is ChannelChatTarget) ...[
+            _buildIconButton(
+              context,
+              icon: SvgPicture.asset(ChatifyVectors.cup, width: 25, height: 25, colorFilter: ColorFilter.mode(ChatifyColors.violet, BlendMode.srcIn)),
+              label: 'Квиз',
+              onTap: () {
+                final user = widget.user;
+                if (user == null) return;
+
+                Navigator.pop(context);
+                Navigator.push(context, createPageRoute(CreateQuizScreen(user: user)));
+              },
+            ),
+            _buildIconButton(
+              context,
+              icon: SvgPicture.asset(ChatifyVectors.questionFilled, width: 25, height: 25, colorFilter: ColorFilter.mode(ChatifyColors.blueGreen, BlendMode.srcIn)),
+              label: 'Вопрос',
+              onTap: () {
+                final user = widget.user;
+                if (user == null) return;
+
+                Navigator.pop(context);
+                Navigator.push(context, createPageRoute(CreateQuestionScreen(user: user)));
+              },
+            ),
+          ],
+          if (widget.user != null) ...[
+            _buildIconButton(
+              context,
+              icon: Icon(Icons.person, color: ChatifyColors.lightBlue, size: 25),
+              label: S.of(context).contact,
+              onTap: () {
+                final user = widget.user;
+                if (user == null) return;
+
+                Navigator.pop(context);
+                Navigator.push(context, createPageRoute(ContactsSendingScreen(selectedUsers: [], user: user)));
+              },
+            ),
+            _buildIconButton(
+              context,
+              icon: SvgPicture.asset(ChatifyVectors.calendarEvent, width: 25, height: 25, colorFilter: ColorFilter.mode(ChatifyColors.violet, BlendMode.srcIn)),
+              label: S.of(context).events,
+              onTap: () {
+                final user = widget.user;
+                if (user == null) return;
+
+                Navigator.pop(context);
+                Navigator.push(context, createPageRoute(CreateEventScreen(user: user)));
+              },
+            ),
+            _buildIconButton(
+              context,
+              icon: SvgPicture.asset(ChatifyVectors.appsFilled, width: 25, height: 25, colorFilter: ColorFilter.mode(ChatifyColors.amber, BlendMode.srcIn)),
+              label: 'Сервисы',
+              onTap: () {
+                Navigator.pop(context);
+                Navigator.push(context, createPageRoute(ServicesScreen()));
+              },
+            ),
+          ],
         ],
       ),
     );
@@ -914,9 +968,10 @@ class EditMediaBottomSheetState extends State<EditMediaBottomSheet> {
                     minLines: 1,
                     maxLines: 5,
                     textInputAction: TextInputAction.newline,
+                    textCapitalization: TextCapitalization.sentences,
                     style: TextStyle(color: context.isDarkMode ? ChatifyColors.white : ChatifyColors.black, fontSize: ChatifySizes.fontSizeMd, fontWeight: FontWeight.w400),
                     decoration: InputDecoration(
-                      hintText: 'Добавить подпись...',
+                      hintText: S.of(context).addSignature,
                       hintStyle: TextStyle(color: ChatifyColors.darkGrey, fontSize: ChatifySizes.fontSizeMd, fontWeight: FontWeight.w400),
                       border: InputBorder.none,
                       focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(45), borderSide: BorderSide.none),

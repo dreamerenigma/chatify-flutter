@@ -521,6 +521,7 @@ class ChatApi {
     }
   }
 
+  /// -- Send chat images.
   static Future<void> sendChatImages(UserModel chatUser, List<File> files, {String? caption, String? replyToMessageId}) async {
     if (files.isEmpty) return;
 

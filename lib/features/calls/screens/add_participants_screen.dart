@@ -126,7 +126,7 @@ class AddParticipantsScreenState extends State<AddParticipantsScreen> {
                       focusNode: searchFocusNode,
                       cursorColor: colorsController.getColor(colorsController.selectedColorScheme.value),
                       controller: searchController,
-                      style: TextStyle(fontSize: ChatifySizes.fontSizeMd, letterSpacing: 0.5),
+                      style: TextStyle(fontSize: ChatifySizes.fontSizeMd, fontWeight: FontWeight.w400, letterSpacing: 0.5),
                       decoration: InputDecoration(
                         hintText: S.of(context).settingsSearch,
                         hintStyle:

@@ -3,6 +3,7 @@ import 'package:android_intent_plus/android_intent.dart';
 import 'package:android_intent_plus/flag.dart';
 import 'package:bootstrap_icons/bootstrap_icons.dart';
 import 'package:chatify/features/calls/screens/new_contact_screen.dart';
+import 'package:chatify/features/channel/widgets/dialogs/items/channel_info_item.dart';
 import 'package:chatify/features/group/screens/new_group_screen.dart';
 import 'package:chatify/features/personalization/screens/help/help_center_screen.dart';
 import 'package:chatify/features/personalization/screens/qr_code/qr_code_screen.dart';
@@ -475,11 +476,55 @@ class _HomeSelectUserScreenState extends State<HomeSelectUserScreen> {
                         },
                       ),
                       AppActionMenuItem(
-                        icon: _buildIconContainer(svgAsset: ChatifyVectors.channel, iconSize: 25, color: colorsController.getColor(colorsController.selectedColorScheme.value)),
+                        icon: _buildIconContainer(
+                          svgAsset: ChatifyVectors.channel,
+                          iconSize: 25,
+                          color: colorsController.getColor(
+                            colorsController.selectedColorScheme.value,
+                          ),
+                        ),
                         title: 'Новый канал',
                         onTap: () {
                           Navigator.pop(context);
-                          showCreateChannelBottomSheet(context, widget.user);
+
+                          showCreateChannelBottomSheet(
+                            context,
+                            widget.user,
+                            infoItems: [
+                              ChannelInfoItem(
+                                icon: Icons.public_outlined,
+                                title: 'Любой пользователь может найти ваш канал',
+                                description:
+                                'Каналы находятся в общем доступе, поэтому любой пользователь может их найти и просмотреть историю действий за последние 30 дней.',
+                              ),
+                              ChannelInfoItem(
+                                svgAsset: ChatifyVectors.eyeOff,
+                                title: 'Люди видят ваш канал, а не вас',
+                                description:
+                                'Подписчики не видят ваши номера телефона, картинку профиля и имя, но эта информация видна другим админам.',
+                              ),
+                              ChannelInfoItem(
+                                icon: Icons.shield_outlined,
+                                title: 'Вы несёте ответственность за свой канал',
+                                description: '',
+                                richDescription: TextSpan(
+                                  text: 'Ваш канал должен отвечать нашим',
+                                  style: TextStyle(color: ChatifyColors.darkGrey, fontSize: 15, height: 1.4),
+                                  children: [
+                                    WidgetSpan(
+                                      child: GestureDetector(
+                                        onTap: () {},
+                                        child: const Text(' правилам ', style: TextStyle(color: ChatifyColors.lightBlueLink,fontSize: 15)),
+                                      ),
+                                    ),
+                                    const TextSpan(
+                                      text: 'и будет проверяться на соответствие им.',
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ],
+                          );
                         },
                       ),
                       AppActionMenuItem(

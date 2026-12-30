@@ -235,7 +235,7 @@ class MediaWidgetState extends State<MediaWidget> {
         );
       case MessageType.audio:
         if (_isAudioLoading) {
-          return SizedBox(width: 300, height: 100, child: Center(child: CircularProgressIndicator(valueColor: AlwaysStoppedAnimation<Color>(colorsController.getColor(colorsController.selectedColorScheme.value)))));
+          return SizedBox(width: 300, height: 100, child: Center(child: CircularProgressIndicator(valueColor: AlwaysStoppedAnimation<Color>(colorsController.getColor(colorsController.selectedColorScheme.value)), strokeWidth: 3)));
         }
 
         if (_resolvedAudioUrl == null || _resolvedAudioUrl!.isEmpty) {

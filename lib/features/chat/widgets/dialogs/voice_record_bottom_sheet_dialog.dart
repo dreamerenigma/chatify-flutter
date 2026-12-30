@@ -84,6 +84,7 @@ class _VoiceRecordBottomSheetContentState extends State<VoiceRecordBottomSheetCo
   Duration _pausedDuration = Duration.zero;
   Duration _playbackPosition = Duration.zero;
   Duration _playbackDuration = Duration.zero;
+  StreamSubscription<double>? _amplitudeSubscription;
 
   static const Duration _maxRecordDuration = Duration(minutes: 20);
 
@@ -124,6 +125,7 @@ class _VoiceRecordBottomSheetContentState extends State<VoiceRecordBottomSheetCo
 
   @override
   void dispose() {
+    _amplitudeSubscription?.cancel();
     _recordTimer?.cancel();
     _waveController.dispose();
     _audioPlayer.dispose();
@@ -131,8 +133,13 @@ class _VoiceRecordBottomSheetContentState extends State<VoiceRecordBottomSheetCo
   }
 
   void updateVoiceLevel(double value) {
+    if (!mounted || _isPaused) return;
+
     value = value.clamp(0.0, 1.0);
-    _smoothedLevel += (value - _smoothedLevel) * 0.18;
+
+    setState(() {
+      _smoothedLevel += (value - _smoothedLevel) * 0.25;
+    });
   }
 
   void _startRecordTimer() {
@@ -159,6 +166,24 @@ class _VoiceRecordBottomSheetContentState extends State<VoiceRecordBottomSheetCo
         });
       },
     );
+  }
+
+  void _startListeningToVoiceLevel() {
+    _amplitudeSubscription?.cancel();
+
+    _amplitudeSubscription = _recorderService.amplitudeStream().listen((value) {
+      if (!mounted || _isPaused) return;
+
+      updateVoiceLevel(value);
+    },
+    onError: (error, stackTrace) {
+      log('VOICE AMPLITUDE ERROR: $error', stackTrace: stackTrace);
+    });
+  }
+
+  Future<void> _stopListeningToVoiceLevel() async {
+    await _amplitudeSubscription?.cancel();
+    _amplitudeSubscription = null;
   }
 
   Future<void> _onTrackChanged(double value) async {
@@ -202,6 +227,8 @@ class _VoiceRecordBottomSheetContentState extends State<VoiceRecordBottomSheetCo
       _startRecordTimer();
 
       log('Record timer started');
+
+      _startListeningToVoiceLevel();
     } catch (e, stack) {
       log('START RECORDING ERROR: $e', stackTrace: stack);
 
@@ -227,8 +254,9 @@ class _VoiceRecordBottomSheetContentState extends State<VoiceRecordBottomSheetCo
       log('isRecording BEFORE pause: $beforeRecording');
       log('Current recorded path: $_recordedFilePath');
       log('Current record duration: $_recordDuration');
-
       log('Calling AudioRecorder.pause()...');
+
+      await _stopListeningToVoiceLevel();
 
       await _recorderService.pause();
 
@@ -280,6 +308,8 @@ class _VoiceRecordBottomSheetContentState extends State<VoiceRecordBottomSheetCo
 
       await _recorderService.resume();
 
+      _startListeningToVoiceLevel();
+
       log('AudioRecorder.resume() completed');
 
       final afterRecording = await _recorderService.isRecording();
@@ -316,6 +346,8 @@ class _VoiceRecordBottomSheetContentState extends State<VoiceRecordBottomSheetCo
 
       log('Record timer cancelled');
 
+      await _stopListeningToVoiceLevel();
+
       _waveController.stop();
 
       final isRecording = await _recorderService.isRecording();
@@ -345,10 +377,7 @@ class _VoiceRecordBottomSheetContentState extends State<VoiceRecordBottomSheetCo
 
       Navigator.pop(context);
     } catch (e, stack) {
-      log(
-        'FINISH RECORDING ERROR: $e',
-        stackTrace: stack,
-      );
+      log('FINISH RECORDING ERROR: $e', stackTrace: stack);
     }
 
     log('======================================');
@@ -359,6 +388,8 @@ class _VoiceRecordBottomSheetContentState extends State<VoiceRecordBottomSheetCo
     _recordTimer = null;
 
     _waveController.stop();
+
+    await _stopListeningToVoiceLevel();
 
     if (await _recorderService.isRecording()) {
       await _recorderService.stop();
@@ -420,6 +451,8 @@ class _VoiceRecordBottomSheetContentState extends State<VoiceRecordBottomSheetCo
 
       _recordTimer?.cancel();
       _recordTimer = null;
+
+      await _stopListeningToVoiceLevel();
 
       _waveController.stop();
 
@@ -487,7 +520,7 @@ class _VoiceRecordBottomSheetContentState extends State<VoiceRecordBottomSheetCo
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            VoiceRecordTrack(
+            VoiceRecordTrackWidget(
               isPaused: _isPaused,
               isPlaying: _isPlaying,
               isTimerActive: _isTimerActive,
@@ -525,4 +558,3 @@ class _VoiceRecordBottomSheetContentState extends State<VoiceRecordBottomSheetCo
     );
   }
 }
-

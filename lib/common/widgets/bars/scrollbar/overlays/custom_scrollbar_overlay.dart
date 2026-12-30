@@ -31,11 +31,7 @@ class CustomScrollbarOverlay extends StatelessWidget {
             child: Container(),
           ),
         ),
-        IconButton(
-          icon: const Icon(Icons.arrow_drop_down_rounded),
-          color: ChatifyColors.darkGrey,
-          onPressed: onScrollDown,
-        ),
+        IconButton(icon: const Icon(Icons.arrow_drop_down_rounded, size: 25), color: ChatifyColors.darkGrey, onPressed: onScrollDown),
       ],
     );
   }

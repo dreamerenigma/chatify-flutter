@@ -1,6 +1,7 @@
 import 'dart:developer';
 import 'dart:io';
 import 'package:audioplayers/audioplayers.dart';
+import 'package:chatify/features/channel/models/channel_model.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_svg/svg.dart';
 import '../../../../../utils/constants/app_colors.dart';
@@ -11,14 +12,16 @@ import '../../dialogs/edit_image_bottom_sheet_dialog.dart';
 
 class ChatInputAttachments extends StatefulWidget {
   final ChatTarget chatTarget;
-  final UserModel user;
+  final UserModel? user;
+  final ChannelModel? channel;
   final bool isUploading;
   final ValueChanged<bool> setUploading;
 
   const ChatInputAttachments({
     super.key,
     required this.chatTarget,
-    required this.user,
+    this.user,
+    this.channel,
     required this.isUploading,
     required this.setUploading,
   });
@@ -54,7 +57,7 @@ class _ChatInputAttachmentsState extends State<ChatInputAttachments> {
         showEditBottomSheetDialog(
           context,
           chatTarget: widget.chatTarget,
-          user:widget. user,
+          user: widget.user,
           isUploading: widget.isUploading,
           setUploading: widget.setUploading,
         );

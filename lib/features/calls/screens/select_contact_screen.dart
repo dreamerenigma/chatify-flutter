@@ -212,7 +212,7 @@ class SelectContactScreenState extends State<SelectContactScreen> {
               focusNode: _searchFocusNode,
               cursorColor: colorsController.getColor(colorsController.selectedColorScheme.value),
               controller: _searchController,
-              style: TextStyle(fontSize: ChatifySizes.fontSizeMd, letterSpacing: 0.5),
+              style: TextStyle(fontSize: ChatifySizes.fontSizeMd, fontWeight: FontWeight.w400, letterSpacing: 0.5),
               decoration: InputDecoration(
                 hintText: S.of(context).searchContacts,
                 hintStyle: TextStyle(fontSize: ChatifySizes.fontSizeMd),

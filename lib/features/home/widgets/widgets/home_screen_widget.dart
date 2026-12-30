@@ -164,6 +164,7 @@ class _HomeScreenWidgetState extends State<HomeScreenWidget> with TickerProvider
   bool _isLoadingAiAssistants = false;
   String? _aiAssistantsError;
   List<SystemAIModel> _aiAssistants = [];
+  Worker? _listsWorker;
 
   String capitalize(String text) {
     if (text.isEmpty) return text;
@@ -215,6 +216,16 @@ class _HomeScreenWidgetState extends State<HomeScreenWidget> with TickerProvider
     _tabController = TabController(length: listsController.lists.length + 2, vsync: this);
     _tabController.index = 0;
     _tabController.addListener(_onTabChanged);
+    _listsWorker = ever(
+      listsController.lists,
+          (_) {
+        if (!mounted) return;
+
+        setState(() {
+          _updateTabController();
+        });
+      },
+    );
     _loadAccessKeyVisibility();
     _loadSurveysBannerState();
     _loadStorageManagerBannerState();
@@ -224,6 +235,7 @@ class _HomeScreenWidgetState extends State<HomeScreenWidget> with TickerProvider
 
   @override
   void dispose() {
+    _scrollController.removeListener(_handleScroll);
     _tabController.removeListener(_onTabChanged);
     _tabController.dispose();
     super.dispose();
@@ -235,6 +247,20 @@ class _HomeScreenWidgetState extends State<HomeScreenWidget> with TickerProvider
     if (oldWidget.aiAssistants != widget.aiAssistants && _aiAssistants.isEmpty) {
       _aiAssistants = widget.aiAssistants;
     }
+  }
+
+  void _updateTabController() {
+    final newLength = listsController.lists.length + 2;
+
+    if (_tabController.length == newLength) return;
+
+    final previousIndex = _tabController.index;
+
+    _tabController.removeListener(_onTabChanged);
+    _tabController.dispose();
+    _tabController = TabController(length: newLength, vsync: this, initialIndex: previousIndex.clamp(0, newLength - 1));
+
+    _tabController.addListener(_onTabChanged);
   }
 
   void _loadAccessKeyVisibility() {
@@ -252,6 +278,7 @@ class _HomeScreenWidgetState extends State<HomeScreenWidget> with TickerProvider
   }
 
   void _onTabChanged() {
+    if (!mounted || _tabController.indexIsChanging) return;
     setState(() {});
   }
 
@@ -402,6 +429,8 @@ class _HomeScreenWidgetState extends State<HomeScreenWidget> with TickerProvider
     final hasChats = widget.users.isNotEmpty;
     final bool isEmpty = widget.users.isEmpty && widget.groups.isEmpty && widget.communities.isEmpty;
     final userController = Get.find<UserController>();
+    final hasAiAssistants = widget.aiAssistants.isNotEmpty;
+    final shouldShowEmptyContent = isEmpty && !hasAiAssistants;
     double screenWidth = MediaQuery.of(context).size.width;
     adjustSidePanelSize(screenWidth);
 
@@ -431,147 +460,139 @@ class _HomeScreenWidgetState extends State<HomeScreenWidget> with TickerProvider
                           children: <Widget>[
                             ScrollbarTheme(
                               data: ScrollbarThemeData(thumbColor: WidgetStateProperty.all(ChatifyColors.darkerGrey)),
-                              child: IndexedStack(
-                                index: widget.selectedIndex,
-                                children: <Widget>[
-                                  Column(
-                                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                                    children: [
-                                      Expanded(
-                                        child: NestedScrollView(
-                                          controller: _scrollController,
-                                          headerSliverBuilder: (context, innerBoxIsScrolled) {
-                                            return [
-                                              SliverToBoxAdapter(child: SizedBox(height: 6)),
-                                              SliverToBoxAdapter(child: _buildAccessKey()),
-                                              if (showSurveysBanner)
-                                                SliverToBoxAdapter(
-                                                  child: InfoBannerCard(
-                                                    title: 'Chatify Surveys',
-                                                    subtitle: 'Вы бы могли уделить несколько минут короткому опросу? ',
-                                                    actionText: 'Начать опрос',
-                                                    padding: EdgeInsetsGeometry.symmetric(horizontal: 8, vertical: 6),
-                                                    iconAsset: ChatifyVectors.surveys,
-                                                    onActionTap: () {
-                                                      if (widget.infosApp.isEmpty) return;
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: [
+                                  Expanded(
+                                    child: NestedScrollView(
+                                      controller: _scrollController,
+                                      headerSliverBuilder: (context, innerBoxIsScrolled) {
+                                        return [
+                                          SliverToBoxAdapter(child: SizedBox(height: 6)),
+                                          SliverToBoxAdapter(child: _buildAccessKey()),
+                                          if (showSurveysBanner)
+                                            SliverToBoxAdapter(
+                                              child: InfoBannerCard(
+                                                title: 'Chatify Surveys',
+                                                subtitle: 'Вы бы могли уделить несколько минут короткому опросу? ',
+                                                actionText: 'Начать опрос',
+                                                padding: EdgeInsetsGeometry.symmetric(horizontal: 8, vertical: 6),
+                                                iconAsset: ChatifyVectors.surveys,
+                                                onActionTap: () {
+                                                  if (widget.infosApp.isEmpty) return;
 
-                                                      final infoApp = widget.infosApp.first;
+                                                  final infoApp = widget.infosApp.first;
 
 
-                                                      Navigator.push(context, createPageRoute(InfoAppChatScreen(infoApp: infoApp, initialMessageId: 'chatify-survey-2026')));
-                                                    },
-                                                    onClose: _dismissSurveysBanner,
-                                                  ),
-                                                ),
-                                              if (showStorageWarningBanner)
-                                                SliverToBoxAdapter(
-                                                  child: InfoBannerCard(
-                                                    title: 'Хранилище устройства почти заполнено',
-                                                    subtitle: 'Освободите место в хранилище, чтобы продолжить пользоваться Chatify. ',
-                                                    actionText: 'Управление хранилищем',
-                                                    padding: EdgeInsetsGeometry.only(left: 8, right: 8, top: 2, bottom: 6),
-                                                    backgroundColor: const Color(0xFF332C21),
-                                                    iconColor: const Color(0xFFF3D285),
-                                                    icon: Icons.warning_amber_outlined,
-                                                    onActionTap: () async {
-                                                      Navigator.push(context, createPageRoute(StorageManagementScreen()));
-                                                    },
-                                                    onClose: _dismissStorageManagerBanner,
-                                                  ),
-                                                ),
-                                              if (hasChats)
-                                                SliverToBoxAdapter(child: _buildCategoryMessages()),
-                                            ];
-                                          },
-                                          body: Obx(() => TabBarView(
-                                            controller: _tabController,
-                                            physics: const NeverScrollableScrollPhysics(),
-                                            children: [
-                                              ScrollConfiguration(
-                                                behavior: NoGlowScrollBehavior(),
-                                                child: SingleChildScrollView(
-                                                  child: Column(
-                                                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                                                    children: [
-                                                      if (!showTabBar && showPasskeyCard)
-                                                        const SizedBox(height: 6),
-                                                      MainHomeContentList(
-                                                        groups: widget.groups,
-                                                        newsletters: widget.newsletters,
-                                                        communities: widget.communities,
-                                                        users: _tabController.index == 1 ? unreadChats : widget.users,
-                                                        supports: widget.supports,
-                                                        infosApp: widget.infosApp,
-                                                        bots: widget.bot,
-                                                        isSearching: widget.isSearching,
-                                                        isTabsVisible: showTabBar,
-                                                        isAccessKeyVisible: showPasskeyCard,
-                                                        searchList: widget.searchList,
-                                                        onUserSelected: widget.onUserSelected,
-                                                        pinnedChats: widget.pinnedChats,
-                                                        mutedChats: widget.mutedChats,
-                                                        isSelectionMode: widget.selectionType != SelectionType.none,
-                                                        onNewsletterSelected: widget.onNewsletterSelected,
-                                                        selectionType: widget.selectionType,
-                                                        selectedUserIds: widget.selectedChats,
-                                                        selectedNewsletterIds: widget.selectedNewsletterIds,
-                                                        selectedCommunityIds: widget.selectedCommunityIds,
-                                                        selectedGroupIds: widget.selectedGroupIds,
-                                                        selectedSupportIds: widget.selectedSupportIds,
-                                                        selectedInfoAppIds: widget.selectedInfoAppIds,
-                                                        selectedBotIds: widget.selectedBotIds,
-                                                        onCommunitySelected: widget.onCommunitySelected,
-                                                        onGroupSelected: widget.onGroupSelected,
-                                                        onBotSelected: widget.onBotSelected,
-                                                        aiAssistants: _aiAssistants,
-                                                        lastMessageTimes: widget.lastMessageTimes,
-                                                        onAiAssistantSelected: (assistant) {
-                                                          widget.onAiAssistantSelected(assistant);
-                                                        },
-                                                        onSupportSelected: widget.onSupportSelected,
-                                                        onInfoAppSelected: widget.onInfoAppSelected,
-                                                        onNavigateToTab: widget.onItemTapped,
-                                                      ),
-                                                      StreamBuilder<int>(
-                                                        stream: ChatApi.getArchivedUsersCount(widget.user.id),
-                                                        builder: (context, snapshot) {
-                                                          final count = snapshot.data ?? 0;
-
-                                                          if (count == 0) {
-                                                            return const SizedBox.shrink();
-                                                          }
-
-                                                          return ArchivePrivacySection(user: widget.user);
-                                                        },
-                                                      ),
-                                                      if (hasChats)
-                                                        ChatInfoSection(),
-                                                    ],
-                                                  ),
-                                                ),
+                                                  Navigator.push(context, createPageRoute(InfoAppChatScreen(infoApp: infoApp, initialMessageId: 'chatify-survey-2026')));
+                                                },
+                                                onClose: _dismissSurveysBanner,
                                               ),
-                                              for (final item in listsController.lists)
-                                                _buildListContent(item),
-                                              Container(),
-                                            ],
-                                          )),
-                                        ),
-                                      ),
-                                    ],
+                                            ),
+                                          if (showStorageWarningBanner)
+                                            SliverToBoxAdapter(
+                                              child: InfoBannerCard(
+                                                title: 'Хранилище устройства почти заполнено',
+                                                subtitle: 'Освободите место в хранилище, чтобы продолжить пользоваться Chatify. ',
+                                                actionText: 'Управление хранилищем',
+                                                padding: EdgeInsetsGeometry.only(left: 8, right: 8, top: 2, bottom: 6),
+                                                backgroundColor: const Color(0xFF332C21),
+                                                iconColor: const Color(0xFFF3D285),
+                                                icon: Icons.warning_amber_outlined,
+                                                onActionTap: () async {
+                                                  Navigator.push(context, createPageRoute(StorageManagementScreen()));
+                                                },
+                                                onClose: _dismissStorageManagerBanner,
+                                              ),
+                                            ),
+                                          if (hasChats)
+                                            SliverToBoxAdapter(child: _buildCategoryMessages()),
+                                        ];
+                                      },
+                                      body: Obx(() => TabBarView(
+                                        controller: _tabController,
+                                        physics: const NeverScrollableScrollPhysics(),
+                                        children: [
+                                          ScrollConfiguration(
+                                            behavior: NoGlowScrollBehavior(),
+                                            child: SingleChildScrollView(
+                                              child: Column(
+                                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                                children: [
+                                                  if (!showTabBar && showPasskeyCard)
+                                                    const SizedBox(height: 6),
+                                                  MainHomeContentList(
+                                                    groups: widget.groups,
+                                                    newsletters: widget.newsletters,
+                                                    communities: widget.communities,
+                                                    users: _tabController.index == 1 ? unreadChats : widget.users,
+                                                    supports: widget.supports,
+                                                    infosApp: widget.infosApp,
+                                                    bots: widget.bot,
+                                                    isSearching: widget.isSearching,
+                                                    isTabsVisible: showTabBar,
+                                                    isAccessKeyVisible: showPasskeyCard,
+                                                    searchList: widget.searchList,
+                                                    onUserSelected: widget.onUserSelected,
+                                                    pinnedChats: widget.pinnedChats,
+                                                    mutedChats: widget.mutedChats,
+                                                    isSelectionMode: widget.selectionType != SelectionType.none,
+                                                    onNewsletterSelected: widget.onNewsletterSelected,
+                                                    selectionType: widget.selectionType,
+                                                    selectedUserIds: widget.selectedChats,
+                                                    selectedNewsletterIds: widget.selectedNewsletterIds,
+                                                    selectedCommunityIds: widget.selectedCommunityIds,
+                                                    selectedGroupIds: widget.selectedGroupIds,
+                                                    selectedSupportIds: widget.selectedSupportIds,
+                                                    selectedInfoAppIds: widget.selectedInfoAppIds,
+                                                    selectedBotIds: widget.selectedBotIds,
+                                                    onCommunitySelected: widget.onCommunitySelected,
+                                                    onGroupSelected: widget.onGroupSelected,
+                                                    onBotSelected: widget.onBotSelected,
+                                                    aiAssistants: _aiAssistants,
+                                                    lastMessageTimes: widget.lastMessageTimes,
+                                                    onAiAssistantSelected: (assistant) {
+                                                      widget.onAiAssistantSelected(assistant);
+                                                    },
+                                                    onSupportSelected: widget.onSupportSelected,
+                                                    onInfoAppSelected: widget.onInfoAppSelected,
+                                                    onNavigateToTab: widget.onItemTapped,
+                                                  ),
+                                                  StreamBuilder<int>(
+                                                    stream: ChatApi.getArchivedUsersCount(widget.user.id),
+                                                    builder: (context, snapshot) {
+                                                      final count = snapshot.data ?? 0;
+
+                                                      if (count == 0) {
+                                                        return const SizedBox.shrink();
+                                                      }
+
+                                                      return ArchivePrivacySection(user: widget.user);
+                                                    },
+                                                  ),
+                                                  if (hasChats)
+                                                    ChatInfoSection(),
+                                                ],
+                                              ),
+                                            ),
+                                          ),
+                                          for (final item in listsController.lists)
+                                            _buildListContent(item),
+                                          Container(),
+                                        ],
+                                      )),
+                                    ),
                                   ),
-                                  UpdatesScreen(user: userController.currentUser),
-                                  CommunitiesScreen(user: userController.currentUser),
-                                  CallsScreen(user: userController.currentUser),
                                 ],
                               ),
                             ),
-                            UpdatesScreen(user: userController.currentUser),
-                            CommunitiesScreen(user: userController.currentUser),
-                            CallsScreen(user: userController.currentUser),
+                            UpdatesScreen(key: const PageStorageKey('updates_page'), user: userController.currentUser),
+                            CommunitiesScreen(key: const PageStorageKey('communities_page'), user: userController.currentUser),
+                            CallsScreen(key: const PageStorageKey('calls_page'), user: userController.currentUser),
                           ],
                         ),
                   ),
-                  if (widget.selectedIndex == 0 && isEmpty)
+                  if (widget.selectedIndex == 0 && shouldShowEmptyContent)
                     Positioned.fill(child: _buildEmptyContent()),
                   Positioned(
                     top: widget.isHomeScreen ? 0 : 85,
@@ -978,10 +999,17 @@ class _HomeScreenWidgetState extends State<HomeScreenWidget> with TickerProvider
 
     final item = lists[listIndex];
 
-    return _buildTab(text: item.type == ChatListType.custom ? item.title : getTabTitle(item.type), index: index, isAddTab: false, isFavorite: item.type == ChatListType.favorite, canEdit: true);
+    return _buildTab(
+      text: item.type == ChatListType.custom ? item.title : getTabTitle(item.type),
+      index: index,
+      isAddTab: false,
+      isFavorite: item.type == ChatListType.favorite,
+      canEdit: true,
+      count: item.type == ChatListType.unread ? unreadChats.length : null,
+    );
   }
 
-  Widget _buildTab({required String text, required int index, required bool isAddTab, required bool isFavorite, required bool canEdit}) {
+  Widget _buildTab({required String text, required int index, required bool isAddTab, required bool isFavorite, required bool canEdit, int? count}) {
     final isSelected = _tabController.index == index;
     final primaryColor = colorsController.getColor(colorsController.selectedColorScheme.value);
 
@@ -1015,17 +1043,28 @@ class _HomeScreenWidgetState extends State<HomeScreenWidget> with TickerProvider
             decoration: BoxDecoration(
               color: isSelected ? primaryColor.withAlpha((0.2 * 255).toInt()) : ChatifyColors.transparent,
               borderRadius: BorderRadius.circular(30),
-              border: Border.all(color: isSelected ? primaryColor.withAlpha((0.1 * 255).toInt(),) : (context.isDarkMode ? ChatifyColors.mildNight : ChatifyColors.grey), width: 1,),
+              border: Border.all(color: isSelected ? primaryColor.withAlpha((0.1 * 255).toInt()) : (context.isDarkMode ? ChatifyColors.mildNight : ChatifyColors.grey), width: 1,),
             ),
             child: Center(
               child: isAddTab
                 ? Icon(Icons.add, color: context.isDarkMode ? ChatifyColors.white : ChatifyColors.black, size: 20)
-                : Text(
-                  text,
-                  textAlign: TextAlign.center,
-                  style: TextStyle(fontSize: ChatifySizes.fontSizeSm, fontWeight: FontWeight.w400, color: isSelected ? context.isDarkMode ? ChatifyColors.white : ChatifyColors.black : ChatifyColors.darkGrey,
-                ),
-              ),
+                : Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        text,
+                        textAlign: TextAlign.center,
+                        style: TextStyle(fontSize: ChatifySizes.fontSizeSm, fontWeight: FontWeight.w400, color: isSelected ? context.isDarkMode ? ChatifyColors.white : ChatifyColors.black : ChatifyColors.darkGrey),
+                      ),
+                      if (count != null && count > 0) ...[
+                        const SizedBox(width: 6),
+                        Text(
+                          count.toString(),
+                          style: TextStyle(color: isSelected ? (context.isDarkMode ? ChatifyColors.white : ChatifyColors.black) : ChatifyColors.darkGrey, fontSize: ChatifySizes.fontSizeSm, fontWeight: FontWeight.w400),
+                        ),
+                      ],
+                    ],
+                  ),
             ),
           ),
         ),

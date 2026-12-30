@@ -29,8 +29,6 @@ class ChatifyColorAssets {
 }
 
 class ChatifyColorAssetsList {
-  ChatifyColorAssetsList._();
-
   static const strongbox = ChatifyColorAssets(
     red: ChatifyVectors.strongboxRed,
     green: ChatifyVectors.strongboxGreen,
@@ -57,5 +55,12 @@ class ChatifyColorAssetsList {
     green: ChatifyVectors.createGroupGreen,
     blue: ChatifyVectors.createGroupBlue,
     orange: ChatifyVectors.createGroupOrange,
+  );
+
+  static final addEvent = ChatifyColorAssets(
+    red: ChatifyVectors.eventRed,
+    green: ChatifyVectors.eventGreen,
+    blue: ChatifyVectors.eventBlue,
+    orange: ChatifyVectors.eventOrange,
   );
 }

@@ -21,8 +21,8 @@ class InfoMessage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Align(
-      child: ConstrainedBox(
-        constraints: BoxConstraints(maxWidth: maxWidth),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 12),
         child: Material(
           color: ChatifyColors.transparent,
           child: InkWell(

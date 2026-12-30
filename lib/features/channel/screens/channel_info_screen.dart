@@ -3,7 +3,9 @@ import 'package:chatify/api/apis.dart';
 import 'package:chatify/common/widgets/switches/custom_switch.dart';
 import 'package:chatify/features/calls/widgets/popups/items/app_popup_menu_item.dart';
 import 'package:chatify/features/channel/models/channel_model.dart';
+import 'package:chatify/features/channel/screens/channel_alerts_screen.dart';
 import 'package:chatify/features/channel/screens/channel_image_viewer_screen.dart';
+import 'package:chatify/features/channel/screens/channel_settings_screen.dart';
 import 'package:chatify/features/channel/widgets/dialogs/create_channel_bottom_sheet_dialog.dart';
 import 'package:chatify/features/channel/widgets/images/placeholder_channel_image.dart';
 import 'package:chatify/features/chat/models/user_model.dart';
@@ -38,6 +40,7 @@ class ChannelInfoScreen extends StatefulWidget {
 }
 
 class _ChannelInfoScreenState extends State<ChannelInfoScreen> {
+  late final Stream<DocumentSnapshot<Map<String, dynamic>>> _channelStream;
   late final Stream<List<UserModel>> _ownerStream;
   final ScrollController _scrollController = ScrollController();
   final GlobalKey _channelAvatarKey = GlobalKey();
@@ -45,6 +48,25 @@ class _ChannelInfoScreenState extends State<ChannelInfoScreen> {
   final ValueNotifier<double> _headerProgress = ValueNotifier(0);
   bool _translateEnabled = false;
   bool _isSavingTranslation = false;
+
+  String _getSubscribersText(int count) {
+    final lastTwoDigits = count % 100;
+    final lastDigit = count % 10;
+
+    String word;
+
+    if (lastTwoDigits >= 11 && lastTwoDigits <= 14) {
+      word = 'подписчиков';
+    } else if (lastDigit == 1) {
+      word = 'подписчик';
+    } else if (lastDigit >= 2 && lastDigit <= 4) {
+      word = 'подписчика';
+    } else {
+      word = 'подписчиков';
+    }
+
+    return '$count $word';
+  }
 
   String _formatCreationDate(Timestamp timestamp) {
     final date = timestamp.toDate();
@@ -63,6 +85,7 @@ class _ChannelInfoScreenState extends State<ChannelInfoScreen> {
   void initState() {
     super.initState();
     _ownerStream = _getChannelOwner();
+    _channelStream = FirebaseFirestore.instance.collection('Channels').doc(widget.channel.id).snapshots();
     _scrollController.addListener(_updateHeaderProgress);
     _loadTranslationSetting();
   }
@@ -162,10 +185,24 @@ class _ChannelInfoScreenState extends State<ChannelInfoScreen> {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              _buildChannelInfo(context, widget.channel),
+                              StreamBuilder<DocumentSnapshot<Map<String, dynamic>>>(
+                                stream: _channelStream,
+                                builder: (context, snapshot) {
+                                  final subscribersCount = snapshot.data?.data()?['subscribersCount'] as int? ?? widget.channel.subscribersCount;
+
+                                  return _buildChannelInfo(context, widget.channel, subscribersCount);
+                                },
+                              ),
                               _buildChannelSettings(),
-                              CustomDivider(indent: 0, endIndent: 0, left: 0, right: 0, top: 15, bottom: 20),
-                              _buildChannelManagement(widget.channel),
+                              CustomDivider(indent: 0, endIndent: 0, left: 0, right: 0, top: 10, bottom: 20),
+                              StreamBuilder<DocumentSnapshot<Map<String, dynamic>>>(
+                                stream: _channelStream,
+                                builder: (context, snapshot) {
+                                  final subscribersCount = snapshot.data?.data()?['subscribersCount'] as int? ?? widget.channel.subscribersCount;
+
+                                  return _buildChannelManagement(widget.channel, subscribersCount);
+                                },
+                              ),
                               StreamBuilder<List<UserModel>>(
                                 stream: _ownerStream,
                                 builder: (context, snapshot) {
@@ -254,11 +291,19 @@ class _ChannelInfoScreenState extends State<ChannelInfoScreen> {
                                     style: TextStyle(color: context.isDarkMode ? ChatifyColors.white : ChatifyColors.black, fontSize: ChatifySizes.fontSizeMd, fontWeight: FontWeight.w500),
                                   ),
                                   const SizedBox(height: 2),
-                                  Text(
-                                    'Канал · ${widget.channel.subscribersCount} подписчика',
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: TextStyle(color: ChatifyColors.darkGrey, fontSize: ChatifySizes.fontSizeSm, fontWeight: FontWeight.w400),
+                                  StreamBuilder<DocumentSnapshot<Map<String, dynamic>>>(
+                                    stream: _channelStream,
+                                    initialData: null,
+                                    builder: (context, snapshot) {
+                                      final subscribersCount = snapshot.data?.data()?['subscribersCount'] as int? ?? widget.channel.subscribersCount;
+
+                                      return Text(
+                                        'Канал · ${_getSubscribersText(subscribersCount)}',
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: TextStyle(color: ChatifyColors.darkGrey, fontSize: ChatifySizes.fontSizeSm, fontWeight: FontWeight.w400),
+                                      );
+                                    },
                                   ),
                                 ],
                               ),
@@ -343,7 +388,7 @@ class _ChannelInfoScreenState extends State<ChannelInfoScreen> {
     );
   }
 
-  Widget _buildChannelInfo(BuildContext context, ChannelModel channel) {
+  Widget _buildChannelInfo(BuildContext context, ChannelModel channel, int subscribersCount) {
     List<Widget> channelInfoWidgets = [];
 
     channelInfoWidgets.add(SizedBox(height: MediaQuery.of(context).size.height * .01));
@@ -383,7 +428,7 @@ class _ChannelInfoScreenState extends State<ChannelInfoScreen> {
     channelInfoWidgets.add(
       Center(
         child: Text(
-          'Канал · ${widget.channel.subscribersCount} подписчика',
+          'Канал · ${_getSubscribersText(subscribersCount)}',
           style: TextStyle(color: ChatifyColors.darkGrey, fontSize: ChatifySizes.fontSizeSm, fontWeight: FontWeight.w400),
         ),
       ),
@@ -465,7 +510,7 @@ class _ChannelInfoScreenState extends State<ChannelInfoScreen> {
               children: [
                 Expanded(child: _buildInsightCard(value: '_ _', title: 'Достигли счёта')),
                 const SizedBox(width: 12),
-                Expanded(child: _buildInsightCard(value: '_ _', title: 'Подписчики')),
+                Expanded(child: _buildInsightCard(value: subscribersCount > 1 ? subscribersCount.toString() : '_ _', title: 'Подписчики')),
               ],
             ),
             const SizedBox(height: 12),
@@ -538,20 +583,24 @@ class _ChannelInfoScreenState extends State<ChannelInfoScreen> {
             icon: SvgPicture.asset(ChatifyVectors.settingsOutline, colorFilter: ColorFilter.mode(ChatifyColors.darkGrey, BlendMode.srcIn), width: 25, height: 25),
             title: 'Настройки канала',
             padding: EdgeInsets.symmetric(horizontal: 20, vertical: 16),
-            onTap: () {},
+            onTap: () {
+              Navigator.push(context, createPageRoute(ChannelSettingsScreen(channel: widget.channel)));
+            },
           ),
           ProfileSettingsItem(
             icon: Icon(Icons.warning_amber_outlined, size: 25, color: ChatifyColors.darkGrey),
             title: 'Предупреждения канала',
             padding: EdgeInsets.symmetric(horizontal: 20, vertical: 16),
-            onTap: () {},
+            onTap: () {
+              Navigator.push(context, createPageRoute(ChannelAlertsScreen(channel: widget.channel)));
+            },
           ),
         ],
       ),
     );
   }
 
-  Widget _buildChannelManagement(ChannelModel channel) {
+  Widget _buildChannelManagement(ChannelModel channel, int subscribersCount) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -560,7 +609,7 @@ class _ChannelInfoScreenState extends State<ChannelInfoScreen> {
           child: Row(
             children: [
               Text(
-                '${channel.subscribersCount} подписчиков',
+                '${_getSubscribersText(subscribersCount)}',
                 style: TextStyle(color: context.isDarkMode ? ChatifyColors.darkGrey : ChatifyColors.black, fontSize: 15, fontWeight: FontWeight.w400),
               ),
               const Spacer(),
@@ -569,48 +618,46 @@ class _ChannelInfoScreenState extends State<ChannelInfoScreen> {
           ),
         ),
         SizedBox(height: 4),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 12),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const SizedBox(height: 20),
-              _buildChannelAction(icon: Icons.person_add_alt_1_rounded, title: 'Пригласить подписчиков'),
-              const SizedBox(height: 22),
-              _buildChannelAction(icon: Icons.add_rounded, iconSize: 28, title: 'Пригласить админов'),
-              const SizedBox(height: 22),
-              _buildChannelAction(icon: Icons.link_rounded, iconSize: 28, title: 'Ссылка на канал'),
-              const SizedBox(height: 10),
-            ],
-          ),
+        Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const SizedBox(height: 10),
+            _buildChannelAction(icon: Icons.person_add_alt_1_rounded, title: 'Пригласить подписчиков', onTap: () {}),
+            _buildChannelAction(icon: Icons.add_rounded, iconSize: 28, title: 'Пригласить админов', onTap: () {}),
+            _buildChannelAction(icon: Icons.link_rounded, iconSize: 28, title: 'Ссылка на канал', onTap: () {}),
+            const SizedBox(height: 3),
+          ],
         ),
       ],
     );
   }
 
-  Widget _buildChannelAction({required IconData icon, required String title, double iconSize = 25,}) {
-    return Row(
-      children: [
-        Material(
-          color: ChatifyColors.transparent,
-          child: InkWell(
-            splashFactory: NoSplash.splashFactory,
-            splashColor: context.isDarkMode ? ChatifyColors.darkerGrey.withAlpha((0.15 * 255).toInt()) : ChatifyColors.grey,
-            highlightColor: context.isDarkMode ? ChatifyColors.darkerGrey.withAlpha((0.15 * 255).toInt()) : ChatifyColors.grey,
-            hoverColor: context.isDarkMode ? ChatifyColors.darkerGrey.withAlpha((0.15 * 255).toInt()) : ChatifyColors.grey,
-            onTap: () {},
-            child: Container(
-              width: 46,
-              height: 46,
-              decoration: BoxDecoration(color: colorsController.getColor(colorsController.selectedColorScheme.value), shape: BoxShape.circle),
-              child: Icon(icon, size: iconSize, color: ChatifyColors.black),
-            ),
+  Widget _buildChannelAction({required IconData icon, required String title, required VoidCallback onTap, double iconSize = 25}) {
+    return Material(
+      color: ChatifyColors.transparent,
+      child: InkWell(
+        splashFactory: NoSplash.splashFactory,
+        splashColor: context.isDarkMode ? ChatifyColors.darkerGrey.withAlpha((0.15 * 255).toInt()) : ChatifyColors.grey,
+        highlightColor: context.isDarkMode ? ChatifyColors.darkerGrey.withAlpha((0.15 * 255).toInt()) : ChatifyColors.grey,
+        hoverColor: context.isDarkMode ? ChatifyColors.darkerGrey.withAlpha((0.15 * 255).toInt()) : ChatifyColors.grey,
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+          child: Row(
+            children: [
+              Container(
+                width: 48,
+                height: 48,
+                decoration: BoxDecoration(color: colorsController.getColor(colorsController.selectedColorScheme.value), shape: BoxShape.circle),
+                child: Icon(icon, size: iconSize, color: ChatifyColors.black),
+              ),
+              const SizedBox(width: 14),
+              Text(title, style: TextStyle(fontSize: ChatifySizes.fontSizeMd, fontWeight: FontWeight.w400)),
+            ],
           ),
         ),
-        const SizedBox(width: 14),
-        Text(title, style: TextStyle(color: context.isDarkMode ? ChatifyColors.white : ChatifyColors.black, fontSize: ChatifySizes.fontSizeMd, fontWeight: FontWeight.w400)),
-      ],
+      ),
     );
   }
 
@@ -626,7 +673,7 @@ class _ChannelInfoScreenState extends State<ChannelInfoScreen> {
         hoverColor: context.isDarkMode ? ChatifyColors.darkerGrey.withAlpha((0.15 * 255).toInt()) : ChatifyColors.grey,
         onTap: () {},
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
           child: Row(
             children: [
               PlaceholderGroupImage(image: member.image, size: 48, placeholderIcon: SvgPicture.asset(ChatifyVectors.profile, width: 48, height: 48)),
@@ -654,7 +701,7 @@ class _ChannelInfoScreenState extends State<ChannelInfoScreen> {
                           ),
                           child: Text(
                             isOwner ? 'Владелец' : 'Админ',
-                            style: TextStyle(color: ChatifyColors.white.withValues(alpha: 0.35), fontSize: ChatifySizes.fontSizeXs, fontWeight: FontWeight.w500),
+                            style: TextStyle(color: ChatifyColors.white.withValues(alpha: 0.4), fontSize: ChatifySizes.fontSizeXs, fontWeight: FontWeight.w500),
                           ),
                         ),
                       ],
@@ -756,17 +803,18 @@ class _ChannelInfoScreenState extends State<ChannelInfoScreen> {
             ),
           ),
         ),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-          child: Material(
-            color: ChatifyColors.transparent,
-            child: InkWell(
-              mouseCursor: SystemMouseCursors.basic,
-              splashFactory: NoSplash.splashFactory,
-              splashColor: context.isDarkMode ? ChatifyColors.darkerGrey.withAlpha((0.15 * 255).toInt()) : ChatifyColors.grey,
-              highlightColor: context.isDarkMode ? ChatifyColors.darkerGrey.withAlpha((0.15 * 255).toInt()) : ChatifyColors.grey,
-              hoverColor: context.isDarkMode ? ChatifyColors.darkerGrey.withAlpha((0.15 * 255).toInt()) : ChatifyColors.grey,
-              onTap: () {},
+        SizedBox(height: 10),
+        Material(
+          color: ChatifyColors.transparent,
+          child: InkWell(
+            mouseCursor: SystemMouseCursors.basic,
+            splashFactory: NoSplash.splashFactory,
+            splashColor: context.isDarkMode ? ChatifyColors.darkerGrey.withAlpha((0.15 * 255).toInt()) : ChatifyColors.grey,
+            highlightColor: context.isDarkMode ? ChatifyColors.darkerGrey.withAlpha((0.15 * 255).toInt()) : ChatifyColors.grey,
+            hoverColor: context.isDarkMode ? ChatifyColors.darkerGrey.withAlpha((0.15 * 255).toInt()) : ChatifyColors.grey,
+            onTap: () {},
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
               child: Row(
                 children: [
                   SvgPicture.asset(ChatifyVectors.delete, width: 25, height: 25, colorFilter: ColorFilter.mode(ChatifyColors.danger, BlendMode.srcIn)),
@@ -782,17 +830,18 @@ class _ChannelInfoScreenState extends State<ChannelInfoScreen> {
             ),
           ),
         ),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-          child: Material(
-            color: ChatifyColors.transparent,
-            child: InkWell(
-              mouseCursor: SystemMouseCursors.basic,
-              splashFactory: NoSplash.splashFactory,
-              splashColor: context.isDarkMode ? ChatifyColors.darkerGrey.withAlpha((0.15 * 255).toInt()) : ChatifyColors.grey,
-              highlightColor: context.isDarkMode ? ChatifyColors.darkerGrey.withAlpha((0.15 * 255).toInt()) : ChatifyColors.grey,
-              hoverColor: context.isDarkMode ? ChatifyColors.darkerGrey.withAlpha((0.15 * 255).toInt()) : ChatifyColors.grey,
-              onTap: () {},
+        SizedBox(height: 10),
+        Material(
+          color: ChatifyColors.transparent,
+          child: InkWell(
+            mouseCursor: SystemMouseCursors.basic,
+            splashFactory: NoSplash.splashFactory,
+            splashColor: context.isDarkMode ? ChatifyColors.darkerGrey.withAlpha((0.15 * 255).toInt()) : ChatifyColors.grey,
+            highlightColor: context.isDarkMode ? ChatifyColors.darkerGrey.withAlpha((0.15 * 255).toInt()) : ChatifyColors.grey,
+            hoverColor: context.isDarkMode ? ChatifyColors.darkerGrey.withAlpha((0.15 * 255).toInt()) : ChatifyColors.grey,
+            onTap: () {},
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
               child: Row(
                 children: [
                   SvgPicture.asset(ChatifyVectors.dislike, width: 25, height: 25, colorFilter: ColorFilter.mode(ChatifyColors.danger, BlendMode.srcIn)),

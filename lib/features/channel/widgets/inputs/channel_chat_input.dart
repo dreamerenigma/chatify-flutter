@@ -1,5 +1,10 @@
 import 'dart:developer';
+import 'dart:io';
 import 'package:audioplayers/audioplayers.dart';
+import 'package:chatify/domain/targets/chat_target.dart';
+import 'package:chatify/features/channel/models/channel_model.dart';
+import 'package:chatify/features/chat/widgets/input/buttons/camera_button.dart';
+import 'package:chatify/features/chat/widgets/input/buttons/chat_input_attachments_button.dart';
 import 'package:emoji_picker_flutter/emoji_picker_flutter.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -13,14 +18,18 @@ import '../../../../utils/devices/device_utility.dart';
 import '../../../personalization/widgets/dialogs/light_dialog.dart';
 
 class ChannelChatInput extends StatefulWidget {
+  final ChannelModel channel;
   final FocusNode focusNode;
+  final ChatTarget chatTarget;
   final Future<void> Function(String text) onSendMessage;
   final bool showAppsButton;
 
   const ChannelChatInput({
     super.key,
+    required this.channel,
     required this.focusNode,
     required this.onSendMessage,
+    required this.chatTarget,
     this.showAppsButton = true,
   });
 
@@ -34,6 +43,8 @@ class _ChannelChatInputState extends State<ChannelChatInput> {
   bool showEmoji = false;
   bool isSending = false;
   bool isUploading = false;
+
+  ChatTarget get chatTarget => widget.chatTarget;
 
   bool get hasText => textController.text.trim().isNotEmpty;
 
@@ -54,6 +65,18 @@ class _ChannelChatInputState extends State<ChannelChatInput> {
   void _onTextChanged() {
     if (mounted) {
       setState(() {});
+    }
+  }
+
+  Future<void> handleImagePicked(File image) async {
+    setState(() => isUploading = true);
+
+    try {
+      await widget.chatTarget.sendImage(image);
+    } finally {
+      if (mounted) {
+        setState(() => isUploading = false);
+      }
     }
   }
 
@@ -141,7 +164,7 @@ class _ChannelChatInputState extends State<ChannelChatInput> {
                                 cursorColor: primaryColor,
                                 style: TextStyle(color: context.isDarkMode ? ChatifyColors.grey : ChatifyColors.black, fontSize: ChatifySizes.fontSizeLg, fontWeight: FontWeight.w400, height: 1.2),
                                 decoration: InputDecoration(
-                                  hintText: 'Напишите обновление',
+                                  hintText: 'Новое сообщение...',
                                   hintStyle: TextStyle(color: ChatifyColors.textSecondary, fontSize: ChatifySizes.fontSizeLg, fontWeight: FontWeight.w400),
                                   border: InputBorder.none,
                                   enabledBorder: InputBorder.none,
@@ -158,6 +181,51 @@ class _ChannelChatInputState extends State<ChannelChatInput> {
                                 onSubmitted: (_) => sendMessage(),
                               ),
                             ),
+                          ),
+                        ),
+                        Padding(
+                          padding: const EdgeInsets.only(bottom: 8, right: 8),
+                          child: Row(
+                            crossAxisAlignment: CrossAxisAlignment.center,
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              ChatInputAttachments(
+                                chatTarget: widget.chatTarget,
+                                channel: widget.channel,
+                                isUploading: isUploading,
+                                setUploading: (value) {
+                                  setState(() {
+                                    isUploading = value;
+                                  });
+                                },
+                              ),
+                              SizedBox(width: 2),
+                              AnimatedSwitcher(
+                                duration: const Duration(milliseconds: 220),
+                                reverseDuration: const Duration(milliseconds: 180),
+                                switchInCurve: Curves.easeOutCubic,
+                                switchOutCurve: Curves.easeInCubic,
+                                transitionBuilder: (child, animation) {
+                                  final offsetAnimation = Tween<Offset>(begin: const Offset(0.6, 0), end: Offset.zero).animate(CurvedAnimation(parent: animation, curve: Curves.easeOutCubic));
+
+                                  return FadeTransition(opacity: animation, child: SlideTransition(position: offsetAnimation, child: child));
+                                },
+                              ),
+                              AnimatedSwitcher(
+                                duration: const Duration(milliseconds: 220),
+                                reverseDuration: const Duration(milliseconds: 180),
+                                switchInCurve: Curves.easeOutCubic,
+                                switchOutCurve: Curves.easeInCubic,
+                                transitionBuilder: (child, animation) {
+                                  final offsetAnimation = Tween<Offset>(begin: const Offset(0.6, 0), end: Offset.zero).animate(CurvedAnimation(parent: animation, curve: Curves.easeOutCubic));
+
+                                  return FadeTransition(opacity: animation, child: SlideTransition(position: offsetAnimation, child: child));
+                                },
+                                child: (!hasText)
+                                  ? CameraButton(key: const ValueKey('camera-visible'), onImagePicked: handleImagePicked, chatTarget: chatTarget)
+                                  : const SizedBox(key: ValueKey('camera-hidden'), width: 0),
+                              ),
+                            ],
                           ),
                         ),
                       ],

@@ -3,6 +3,7 @@ import 'dart:developer';
 import 'package:chatify/api/channel_api.dart';
 import 'package:chatify/data/channels_data.dart';
 import 'package:chatify/features/channel/screens/channel_screen.dart';
+import 'package:chatify/features/channel/screens/channels_screen.dart';
 import 'package:chatify/features/home/widgets/cards/info_banner_card.dart';
 import 'package:chatify/features/utils/widgets/dividers/custom_divider.dart';
 import 'package:chatify/routes/custom_page_route.dart';
@@ -169,19 +170,24 @@ class UpdatesScreenState extends State<UpdatesScreen> {
     try {
       final result = await ChannelApi.getChannels();
 
+      for (final channel in result) {
+        log('Channel: ${channel.name}, ownerId: ${channel.ownerId}');
+      }
+
       if (!mounted) return;
 
       setState(() {
         allChannels = result;
+        isLoadingChannels = false;
       });
     } catch (e) {
       log('Ошибка загрузки каналов: $e');
-    } finally {
-      if (mounted) {
-        setState(() {
-          isLoadingChannels = false;
-        });
-      }
+
+      if (!mounted) return;
+
+      setState(() {
+        isLoadingChannels = false;
+      });
     }
   }
 
@@ -447,12 +453,27 @@ class UpdatesScreenState extends State<UpdatesScreen> {
                               ),
                             ),
                           if (!isLoadingChannels && myChannels.isNotEmpty) ...[
-                            Text(
-                              'Смотреть',
-                              style: TextStyle(color: colorsController.getColor(colorsController.selectedColorScheme.value), fontSize: ChatifySizes.fontSizeMd, fontWeight: FontWeight.w400),
+                            Padding(
+                              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+                              child: Material(
+                                color: ChatifyColors.transparent,
+                                child: InkWell(
+                                  splashFactory: NoSplash.splashFactory,
+                                  borderRadius: BorderRadius.circular(35),
+                                  splashColor: context.isDarkMode ? ChatifyColors.darkerGrey.withAlpha((0.15 * 255).toInt()) : ChatifyColors.grey,
+                                  highlightColor: context.isDarkMode ? ChatifyColors.darkerGrey.withAlpha((0.15 * 255).toInt()) : ChatifyColors.grey,
+                                  hoverColor: context.isDarkMode ? ChatifyColors.darkerGrey.withAlpha((0.15 * 255).toInt()) : ChatifyColors.grey,
+                                  onTap: () {
+                                    Navigator.push(context, createPageRoute(ChannelsScreen(user: widget.user)));
+                                  },
+                                  child: Ink(
+                                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+                                    decoration: BoxDecoration(color: context.isDarkMode ? ChatifyColors.deepNight : ChatifyColors.grey, borderRadius: BorderRadius.circular(35)),
+                                    child: const Text('Смотреть', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w400)),
+                                  ),
+                                ),
+                              ),
                             ),
-                            const SizedBox(width: 4),
-                            Icon(Icons.keyboard_arrow_right_rounded, size: 25, color: colorsController.getColor(colorsController.selectedColorScheme.value)),
                           ],
                         ],
                       ),
@@ -487,7 +508,7 @@ class UpdatesScreenState extends State<UpdatesScreen> {
                               channel: channel,
                               currentUserId: widget.user.id,
                               onTap: () {
-                                Navigator.push(context, MaterialPageRoute(builder: (context) => ChannelScreen(channel: channel)));
+                                Navigator.push(context, MaterialPageRoute(builder: (context) => ChannelScreen(channel: channel, user: widget.user)));
                               },
                             );
                           },

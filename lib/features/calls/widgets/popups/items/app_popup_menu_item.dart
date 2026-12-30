@@ -31,9 +31,9 @@ class AppPopupMenuItem extends StatelessWidget {
       child: InkWell(
         splashFactory: NoSplash.splashFactory,
         borderRadius: BorderRadius.circular(ChatifySizes.inputFieldRadius),
-        splashColor: context.isDarkMode ? ChatifyColors.darkerGrey.withAlpha((0.15 * 255).toInt()) : ChatifyColors.grey,
-        highlightColor: context.isDarkMode ? ChatifyColors.darkerGrey.withAlpha((0.15 * 255).toInt()) : ChatifyColors.grey,
-        hoverColor: context.isDarkMode ? ChatifyColors.darkerGrey.withAlpha((0.15 * 255).toInt()) : ChatifyColors.grey,
+        splashColor: context.isDarkMode ? ChatifyColors.darkerGrey.withAlpha((0.25 * 255).toInt()) : ChatifyColors.grey,
+        highlightColor: context.isDarkMode ? ChatifyColors.darkerGrey.withAlpha((0.25 * 255).toInt()) : ChatifyColors.grey,
+        hoverColor: context.isDarkMode ? ChatifyColors.darkerGrey.withAlpha((0.25 * 255).toInt()) : ChatifyColors.grey,
         onTap: onTap,
         child: Container(
           width: double.infinity,
@@ -44,7 +44,9 @@ class AppPopupMenuItem extends StatelessWidget {
                 IconTheme(data: IconThemeData(color: itemColor, size: 22), child: icon!),
                 const SizedBox(width: 10),
               ],
-              Expanded(child: Text(text, textAlign: TextAlign.left, style: TextStyle(color: itemColor, fontSize: fontSize ?? 17, fontWeight: FontWeight.w400))),
+              Expanded(
+                child: Text(text, maxLines: 1, overflow: TextOverflow.ellipsis, textAlign: TextAlign.left, style: TextStyle(color: itemColor, fontSize: fontSize ?? 17, fontWeight: FontWeight.w400)),
+              ),
               if (trailing != null) ...[
                 trailing!,
               ]

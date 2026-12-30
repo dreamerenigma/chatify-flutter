@@ -1,4 +1,3 @@
-import 'dart:developer';
 import 'package:chatify/features/utils/widgets/scrolls/no_glow_scroll_behavior.dart';
 import 'package:material_ui/material_ui.dart';
 import '../../models/system_ai_model.dart';
@@ -28,13 +27,12 @@ class AiAssistantList extends StatelessWidget {
       behavior: NoGlowScrollBehavior(),
       child: ListView.separated(
         shrinkWrap: true,
+        padding: EdgeInsets.zero,
         physics: const NeverScrollableScrollPhysics(),
         itemCount: sortedAssistants.length,
         separatorBuilder: (_, _) => const SizedBox(height: 8),
         itemBuilder: (context, index) {
           final assistant = sortedAssistants[index];
-
-          log('[AI ASSISTANT LIST] ''${assistant.name} ''| ID: ${assistant.id} ' '| Time: ${lastMessageTimes[assistant.id]}');
 
           return AiAssistantCard(assistant: assistant, onTap: () => onAssistantSelected(assistant), lastMessageAt: lastMessageTimes[assistant.id]);
         },

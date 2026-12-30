@@ -22,4 +22,8 @@ class AppKeys {
   static const Map<String, int> schemeMap = {'blue': 0, 'red': 1, 'green': 2, 'orange': 3};
   static const double messageWidth = 290;
   static const String updatesInfoBannerDismissedKey = 'updatesInfoBannerDismissed';
+  static const String saveVideosKey = 'backup_save_videos';
+  static const String backupOverMobileDataKey = 'backup_over_mobile_data';
+  static const String channelsCollection = 'Channels';
+  static const int pageSize = 100;
 }

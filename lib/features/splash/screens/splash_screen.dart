@@ -92,8 +92,6 @@ class SplashScreenState extends State<SplashScreen> {
 
       if (!mounted) return;
 
-      log('INITIAL SHARED FILES: ${sharedFiles.length}');
-
       if (sharedFiles.isNotEmpty) {
         log('INITIAL SHARED PATH: ${sharedFiles.first.path}');
 

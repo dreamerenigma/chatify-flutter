@@ -78,7 +78,7 @@ class ReplyMessageWidget extends StatelessWidget {
                 child: Stack(
                   children: [
                     Padding(
-                      padding: const EdgeInsets.only(right: 66, top: 5, bottom: 5),
+                      padding: EdgeInsets.only(right: message.type == MessageType.image || message.type == MessageType.gif ? 66 : 8, top: 5, bottom: 5),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
@@ -115,7 +115,7 @@ class ReplyMessageWidget extends StatelessWidget {
       case MessageType.text:
         return Text(
           message.msg,
-          maxLines: 1,
+          maxLines: 3,
           overflow: TextOverflow.ellipsis,
           style: TextStyle(color: ChatifyColors.borderPrimary, fontSize: ChatifySizes.fontSizeSm, fontWeight: FontWeight.w400),
         );

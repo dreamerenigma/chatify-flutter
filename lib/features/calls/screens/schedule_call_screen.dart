@@ -377,7 +377,7 @@ class _ScheduleCallScreenState extends State<ScheduleCallScreen> {
                 focusedBorder: InputBorder.none,
                 suffixIcon: showClearButton && controller.text.isNotEmpty
                   ? IconButton(
-                      icon: const Icon(Icons.close),
+                      icon: const Icon(Icons.close_rounded, size: 25),
                       onPressed: () {
                         controller.clear();
                         focusNode.requestFocus();

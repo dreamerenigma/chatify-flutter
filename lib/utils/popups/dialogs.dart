@@ -28,11 +28,7 @@ class Dialogs {
 
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text(
-          msg,
-          textAlign: TextAlign.center,
-          style: TextStyle(color: ChatifyColors.white, fontSize: fontSize),
-        ),
+        content: Text(msg, textAlign: TextAlign.center, style: TextStyle(color: ChatifyColors.black, fontSize: fontSize, fontWeight: FontWeight.w400)),
         backgroundColor: ChatifyColors.blue.withAlpha((0.8 * 255).toInt()),
         behavior: SnackBarBehavior.floating,
         margin: margin,
@@ -52,7 +48,7 @@ class Dialogs {
             child: SizedBox(
               width: 40,
               height: 40,
-              child: CircularProgressIndicator(valueColor: AlwaysStoppedAnimation<Color>(colorsController.getColor(colorsController.selectedColorScheme.value))),
+              child: CircularProgressIndicator(valueColor: AlwaysStoppedAnimation<Color>(colorsController.getColor(colorsController.selectedColorScheme.value)), strokeWidth: 3),
             ),
           ),
         );
@@ -90,7 +86,7 @@ class Dialogs {
                 ? Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      SizedBox(width: 38, height: 38, child: CircularProgressIndicator(strokeWidth: 3, valueColor: AlwaysStoppedAnimation<Color>(color))),
+                      SizedBox(width: 38, height: 38, child: CircularProgressIndicator(valueColor: AlwaysStoppedAnimation<Color>(color), strokeWidth: 3)),
                       const SizedBox(width: 16),
                       Flexible(child: Text(title, style: TextStyle(fontSize: ChatifySizes.fontSizeMd, fontWeight: FontWeight.w400))),
                     ],
@@ -109,15 +105,17 @@ class Dialogs {
                             children: [
                               SizedBox(width: 38, height: 38, child: CircularProgressIndicator(valueColor: AlwaysStoppedAnimation<Color>(color))),
                               const SizedBox(width: 22),
-                              Flexible(child: Text(message, style: TextStyle(color: ChatifyColors.darkGrey, fontSize: ChatifySizes.fontSizeMd, fontWeight: FontWeight.w400), textAlign: TextAlign.left)),
+                              Flexible(
+                                child: Text(message, style: TextStyle(color: ChatifyColors.darkGrey, fontSize: ChatifySizes.fontSizeMd, fontWeight: FontWeight.w400), textAlign: TextAlign.left),
+                              ),
                             ],
                           ),
                         ],
                       ),
                     )
                   : Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 8),
-                    child: Row(
+                      padding: const EdgeInsets.symmetric(vertical: 8),
+                      child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           const SizedBox(width: 8),
@@ -131,7 +129,7 @@ class Dialogs {
                           ),
                         ],
                       ),
-                  ),
+                    ),
             ),
           ),
         );

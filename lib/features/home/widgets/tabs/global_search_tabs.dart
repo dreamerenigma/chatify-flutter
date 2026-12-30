@@ -89,4 +89,3 @@ class _GlobalSearchTabsState extends State<GlobalSearchTabs> {
     );
   }
 }
-

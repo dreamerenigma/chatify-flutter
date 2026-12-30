@@ -31,9 +31,11 @@ class MessageModel {
   late final int? audioDuration;
   late final int? videoDuration;
   late final int? documentPagesCount;
+  late final int? fileSizeBytes;
   late final SurveyModel? survey;
   late final EventModel? event;
   late final LocationModel? location;
+  late final InfoAppCardModel? infoCard;
   late final String? caption;
   late final String? uploadStatus;
   late final String? localPath;
@@ -43,11 +45,11 @@ class MessageModel {
   late final String? assistantId;
   late final String? miniAppId;
   late final String? miniAppInstanceId;
+  late final String? aiModel;
   late final MessageSenderRoleType? senderRole;
   late final AiGenerationStatusType? generationStatus;
-  late final String? aiModel;
   late final Map<String, dynamic>? aiMetadata;
-  late final InfoAppCardModel? infoCard;
+
 
   MessageModel({
     required this.id,
@@ -69,6 +71,7 @@ class MessageModel {
     this.audioDuration,
     this.videoDuration,
     this.documentPagesCount,
+    this.fileSizeBytes,
     this.survey,
     this.event,
     this.location,
@@ -176,6 +179,11 @@ class MessageModel {
 
     documentName = json['documentName'] as String?;
     fileSize = json['fileSize'] as String?;
+
+    final fileSizeBytesValue = json['fileSizeBytes'];
+
+    fileSizeBytes = fileSizeBytesValue is num ? fileSizeBytesValue.toInt() : int.tryParse(fileSizeBytesValue?.toString() ?? '');
+
     replyToMessageId = json['replyToMessageId']?.toString();
     deletedBy = List<String>.from(json['deletedBy'] ?? []);
     mentions = (json['mentions'] as List<dynamic>? ?? []).map((e) => MentionDataModel.fromJson(Map<String, dynamic>.from(e as Map))).toList();
@@ -310,6 +318,9 @@ class MessageModel {
     if (fileSize != null) {
       data['fileSize'] = fileSize;
     }
+    if (fileSizeBytes != null) {
+      data['fileSizeBytes'] = fileSizeBytes;
+    }
     if (replyToMessageId != null) {
       data['replyToMessageId'] = replyToMessageId;
     }
@@ -340,47 +351,36 @@ class MessageModel {
     if (infoCard != null) {
       data['infoCard'] = infoCard!.toJson();
     }
-
     if (uploadStatus != null) {
       data['uploadStatus'] = uploadStatus;
     }
-
     if (waveform.isNotEmpty) {
       data['waveform'] = waveform;
     }
-
     if (mediaPaths.isNotEmpty) {
       data['mediaPaths'] = mediaPaths;
     }
-
     if (conversationId != null) {
       data['conversationId'] = conversationId;
     }
-
     if (assistantId != null) {
       data['assistantId'] = assistantId;
     }
-
     if (miniAppId != null) {
       data['miniAppId'] = miniAppId;
     }
-
     if (miniAppInstanceId != null) {
       data['miniAppInstanceId'] = miniAppInstanceId;
     }
-
     if (senderRole != null) {
       data['senderRole'] = senderRole!.name;
     }
-
     if (generationStatus != null) {
       data['generationStatus'] = generationStatus!.name;
     }
-
     if (aiModel != null) {
       data['aiModel'] = aiModel;
     }
-
     if (aiMetadata != null && aiMetadata!.isNotEmpty) {
       data['aiMetadata'] = aiMetadata;
     }

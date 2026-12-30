@@ -1,6 +1,7 @@
 import 'package:bootstrap_icons/bootstrap_icons.dart';
 import 'package:chatify/core/enums/snack_bar_position_type.dart';
 import 'package:chatify/features/channel/models/channel_model.dart';
+import 'package:chatify/features/channel/screens/qr_code_channel_screen.dart';
 import 'package:chatify/features/group/widgets/images/placeholder_group_image.dart';
 import 'package:chatify/features/personalization/screens/send/send_file_screen.dart';
 import 'package:chatify/features/personalization/widgets/dialogs/light_dialog.dart';
@@ -52,8 +53,6 @@ class _ChannelLinkScreenState extends State<ChannelLinkScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final accentColor = colorsController.getColor(colorsController.selectedColorScheme.value);
-
     return Scaffold(
       appBar: PreferredSize(
         preferredSize: const Size.fromHeight(kToolbarHeight),
@@ -65,7 +64,7 @@ class _ChannelLinkScreenState extends State<ChannelLinkScreen> {
           child: Column(
             children: [
               AppBar(
-                title: Text('Channel link', style: TextStyle(fontSize: ChatifySizes.fontSizeMg, fontWeight: FontWeight.w400)),
+                title: Text('Ссылка на канал', style: TextStyle(fontSize: ChatifySizes.fontSizeMg, fontWeight: FontWeight.w400)),
                 titleSpacing: 0,
                 backgroundColor: context.isDarkMode ? ChatifyColors.blackGrey : ChatifyColors.white,
                 leading: IconButton(
@@ -115,7 +114,10 @@ class _ChannelLinkScreenState extends State<ChannelLinkScreen> {
                               onTap: () {
                                 Clipboard.setData(ClipboardData(text: _channelLink));
                               },
-                              child: Text(_channelLink, style: TextStyle(color: accentColor, fontSize: 15, fontWeight: FontWeight.w400)),
+                              child: Text(
+                                _channelLink,
+                                style: TextStyle(color: colorsController.getColor(colorsController.selectedColorScheme.value), fontSize: 15, fontWeight: FontWeight.w400),
+                              ),
                             ),
                           ],
                         ),
@@ -149,8 +151,6 @@ class _ChannelLinkScreenState extends State<ChannelLinkScreen> {
                   icon: const Icon(Icons.share_outlined, size: 23, color: ChatifyColors.darkGrey),
                   title: 'Поделиться ссылкой',
                   onTap: () async {
-                    Navigator.pop(context);
-
                     final text = 'Подписывайтесь на ${widget.channel.name} канал в Chatify: ''https://chatify.ru/p.ru/channel/${widget.channel.id}';
 
                     await SharePlus.instance.share(ShareParams(text: text, title: widget.channel.name));
@@ -159,7 +159,9 @@ class _ChannelLinkScreenState extends State<ChannelLinkScreen> {
                 _buildChannelLinkOption(
                   icon: const Icon(Icons.qr_code, size: 23, color: ChatifyColors.darkGrey),
                   title: 'QR код',
-                  onTap: () {},
+                  onTap: () {
+                    Navigator.push(context, createPageRoute(QrCodeChannelScreen(channel: widget.channel)));
+                  },
                 ),
               ],
             ),

@@ -31,6 +31,7 @@ class SupportList extends StatelessWidget {
         itemCount: supports.length,
         shrinkWrap: true,
         physics: const NeverScrollableScrollPhysics(),
+        padding: EdgeInsets.zero,
         itemBuilder: (context, index) {
           final support = supports[index];
           final isSelected = selectedSupportIds.contains(support.id);

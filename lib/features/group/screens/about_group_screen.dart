@@ -219,7 +219,7 @@ class AboutGroupScreenState extends State<AboutGroupScreen> {
                     child: Row(
                       children: [
                         const SizedBox(height: 14),
-                        PlaceholderGroupImage(image: widget.group.groupImage, size: 52),
+                        PlaceholderGroupImage(image: widget.group.groupImage, iconSize: 25, size: 38),
                         const SizedBox(width: 14),
                         Expanded(
                           child: Text(
@@ -234,14 +234,14 @@ class AboutGroupScreenState extends State<AboutGroupScreen> {
                   ),
                 ),
                 Positioned(
-                  right: 25,
+                  right: 20,
                   child: Padding(
                     padding: const EdgeInsets.only(right: 25),
                     child: IconButton(icon: Icon(Icons.qr_code_rounded, size: 25, color: context.isDarkMode ? ChatifyColors.white : ChatifyColors.black), onPressed: () => Navigator.push(context, createPageRoute(const LinkGroupScreen()))),
                   ),
                 ),
                 Positioned(
-                  right: 2,
+                  right: 0,
                   child: PopupMenuButton<int>(
                     tooltip: S.of(context).more,
                     position: PopupMenuPosition.under,
@@ -378,7 +378,7 @@ class AboutGroupScreenState extends State<AboutGroupScreen> {
             );
           }
         },
-        child: Center(child: PlaceholderGroupImage(image: group.groupImage, size: 120)),
+        child: Center(child: PlaceholderGroupImage(image: group.groupImage, iconSize: 75, size: 120)),
       ),
     );
     groupInfoWidgets.add(SizedBox(height: MediaQuery.of(context).size.height * .008));

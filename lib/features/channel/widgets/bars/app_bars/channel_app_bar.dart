@@ -6,8 +6,10 @@ import 'package:chatify/utils/constants/app_vectors.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:getxify/getxify.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:shimmer/shimmer.dart';
 
-class ChannelAppBar extends StatelessWidget implements PreferredSizeWidget {
+class ChannelAppBar extends StatefulWidget implements PreferredSizeWidget {
+  final GlobalKey? moreButtonKey;
   final ChannelModel channel;
   final bool isPublic;
   final VoidCallback? onLinkPressed;
@@ -21,15 +23,37 @@ class ChannelAppBar extends StatelessWidget implements PreferredSizeWidget {
     this.onLinkPressed,
     this.onMorePressed,
     this.onTitlePressed,
+    this.moreButtonKey,
   });
 
   @override
   Size get preferredSize => const Size.fromHeight(kToolbarHeight);
 
-  Future<String?> _getChannelImageUrl() async {
-    if (channel.image.trim().isEmpty) return null;
+  @override
+  State<ChannelAppBar> createState() => _ChannelAppBarState();
+}
 
-    return APIs.mediaService.getUrl(channel.image);
+class _ChannelAppBarState extends State<ChannelAppBar> {
+  late Future<String?> _channelImageFuture;
+
+  @override
+  void initState() {
+    super.initState();
+    _channelImageFuture = _getChannelImageUrl();
+  }
+
+  @override
+  void didUpdateWidget(covariant ChannelAppBar oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.channel.image != widget.channel.image) {
+      _channelImageFuture = _getChannelImageUrl();
+    }
+  }
+
+  Future<String?> _getChannelImageUrl() async {
+    if (widget.channel.image.trim().isEmpty) return null;
+
+    return APIs.mediaService.getUrl(widget.channel.image);
   }
 
   Widget _buildChannelImage(BuildContext context) {
@@ -48,12 +72,16 @@ class ChannelAppBar extends StatelessWidget implements PreferredSizeWidget {
       backgroundColor: context.isDarkMode ? ChatifyColors.textSecondary : ChatifyColors.grey,
       child: ClipOval(
         child: FutureBuilder<String?>(
-          future: _getChannelImageUrl(),
+          future: _channelImageFuture,
           builder: (context, snapshot) {
             final imageUrl = snapshot.data;
 
             if (snapshot.connectionState == ConnectionState.waiting) {
-              return const SizedBox(width: 42, height: 42, child: Center(child: CircularProgressIndicator(strokeWidth: 2)));
+              return Shimmer.fromColors(
+                baseColor: context.isDarkMode ? ChatifyColors.youngNight : ChatifyColors.grey,
+                highlightColor: context.isDarkMode ? ChatifyColors.lightSoftNight : ChatifyColors.grey,
+                child: const SizedBox(width: 42, height: 42, child: ColoredBox(color: ChatifyColors.darkGrey)),
+              );
             }
 
             if (imageUrl == null || imageUrl.isEmpty) {
@@ -83,7 +111,7 @@ class ChannelAppBar extends StatelessWidget implements PreferredSizeWidget {
           splashColor: context.isDarkMode ? ChatifyColors.darkerGrey.withAlpha((0.15 * 255).toInt()) : ChatifyColors.grey,
           highlightColor: context.isDarkMode ? ChatifyColors.darkerGrey.withAlpha((0.15 * 255).toInt()) : ChatifyColors.grey,
           hoverColor: context.isDarkMode ? ChatifyColors.darkerGrey.withAlpha((0.15 * 255).toInt()) : ChatifyColors.grey,
-          onTap: onTitlePressed,
+          onTap: widget.onTitlePressed,
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 6),
             child: Row(
@@ -95,10 +123,10 @@ class ChannelAppBar extends StatelessWidget implements PreferredSizeWidget {
                     mainAxisSize: MainAxisSize.min,
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(channel.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 17, fontWeight: FontWeight.w400)),
+                      Text(widget.channel.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 17, fontWeight: FontWeight.w400)),
                       const SizedBox(height: 3),
                       Text(
-                        isPublic ? 'Публичный канал' : 'Приватный канал',
+                        widget.isPublic ? 'Публичный канал' : 'Приватный канал',
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(fontSize: ChatifySizes.fontSizeSm, fontWeight: FontWeight.w400),
@@ -112,15 +140,8 @@ class ChannelAppBar extends StatelessWidget implements PreferredSizeWidget {
         ),
       ),
       actions: [
-        IconButton(
-          onPressed: onLinkPressed,
-          icon: const Icon(Icons.link, size: 25),
-        ),
-        IconButton(
-          onPressed: onMorePressed,
-          icon: const Icon(Icons.more_vert_rounded, size: 25),
-        ),
-        const SizedBox(width: 4),
+        IconButton(onPressed: widget.onLinkPressed, icon: const Icon(Icons.link, size: 25)),
+        IconButton(key: widget.moreButtonKey, onPressed: widget.onMorePressed, icon: const Icon(Icons.more_vert_rounded, size: 25)),
       ],
     );
   }

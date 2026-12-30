@@ -373,7 +373,7 @@ class GroupApi {
   static Future<String?> uploadGroupImage(String groupId, File file) async {
     try {
       final ext = file.path.split('.').last.toLowerCase();
-      final path = 'groups/$groupId.$ext';
+      final path = 'groups/images/$groupId.$ext';
       final imagePath = await mediaService.uploadFile(file: file, path: path);
 
       if (imagePath == null) {
@@ -394,7 +394,7 @@ class GroupApi {
   static Future<String?> updateGroupPicture(String groupId, File file) async {
     try {
       final ext = file.path.split('.').last.toLowerCase();
-      final path = 'groups/$groupId.$ext';
+      final path = 'groups/images/$groupId.$ext';
 
       log('Uploading group picture: $path');
 
@@ -435,4 +435,3 @@ class GroupApi {
     }
   }
 }
-

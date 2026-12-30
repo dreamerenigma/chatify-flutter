@@ -1031,8 +1031,7 @@ class _ChatScreenState extends State<ChatScreen> with SingleTickerProviderStateM
                             top: 0,
                             child: ReplyUserAvatarPreviewWidget(user: user),
                           ),
-                        if (message.type == MessageType.image &&
-                            message.mediaPaths.length > 1)
+                        if (message.type == MessageType.image && message.mediaPaths.length > 1)
                           Positioned(
                             top: -2,
                             right: -2,
@@ -1046,11 +1045,7 @@ class _ChatScreenState extends State<ChatScreen> with SingleTickerProviderStateM
                               child: const SizedBox(
                                 width: 32,
                                 height: 32,
-                                child: Icon(
-                                  Icons.close_rounded,
-                                  size: 17,
-                                  color: ChatifyColors.darkGrey,
-                                ),
+                                child: Icon(Icons.close_rounded, size: 17, color: ChatifyColors.darkGrey),
                               ),
                             ),
                           )

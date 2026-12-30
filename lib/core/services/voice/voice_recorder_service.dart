@@ -7,6 +7,14 @@ class VoiceRecorderService {
   String? _recordedFilePath;
   String? get recordedFilePath => _recordedFilePath;
 
+  Stream<double> amplitudeStream({Duration interval = const Duration(milliseconds: 80)}) {
+    return _recorder.onAmplitudeChanged(interval).map((amplitude) {
+      final db = amplitude.current;
+
+      return ((db + 60.0) / 60.0).clamp(0.0, 1.0);
+    });
+  }
+
   Future<String> start() async {
     final voiceDirectory = await AppDirectories.getVoiceDirectory();
 

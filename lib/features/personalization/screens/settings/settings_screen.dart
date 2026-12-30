@@ -4,7 +4,6 @@ import 'package:chatify/features/personalization/screens/account/access_keys_scr
 import 'package:chatify/features/personalization/screens/account/email_address_screen.dart';
 import 'package:chatify/utils/constants/app_sizes.dart';
 import 'package:fluentui_system_icons/fluentui_system_icons.dart';
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/gestures.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_svg/svg.dart';
@@ -60,6 +59,7 @@ class SettingsScreenState extends State<SettingsScreen> {
     'Lists',
     'Favorite',
     'Chats',
+    'Events',
     'Notifications',
     'Data storage',
     'Parental controls',
@@ -192,7 +192,7 @@ class SettingsScreenState extends State<SettingsScreen> {
             : Text(S.of(context).settings, style: TextStyle(fontSize: ChatifySizes.fontSizeMg, fontWeight: FontWeight.w400)),
           actions: [
             IconButton(
-              icon: Icon(isSearching ? CupertinoIcons.clear_circled_solid : Icons.search, size: 25),
+              icon: Icon(isSearching ? Icons.close_rounded : Icons.search, size: 25),
               onPressed: toggleSearch,
             ),
           ],

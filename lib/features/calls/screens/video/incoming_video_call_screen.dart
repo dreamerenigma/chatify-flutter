@@ -20,7 +20,7 @@ class IncomingCallScreen extends StatelessWidget {
           ),
           Center(
             child: IconButton(
-              icon: const Icon(Icons.close, color: ChatifyColors.red, size: 35.0),
+              icon: const Icon(Icons.close, color: ChatifyColors.red, size: 35),
               onPressed: () {
                 Navigator.pop(context);
               },

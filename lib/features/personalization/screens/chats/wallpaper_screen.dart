@@ -277,4 +277,3 @@ class _WallpaperScreenState extends State<WallpaperScreen> {
     );
   }
 }
-

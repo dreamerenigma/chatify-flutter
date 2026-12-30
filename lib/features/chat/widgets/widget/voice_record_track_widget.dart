@@ -7,7 +7,7 @@ import '../../../../utils/constants/app_sizes.dart';
 import '../../../../utils/constants/app_vectors.dart';
 import '../painters/moving_dots_painter.dart';
 
-class VoiceRecordTrack extends StatefulWidget {
+class VoiceRecordTrackWidget extends StatefulWidget {
   final bool isPaused;
   final bool isPlaying;
   final bool isTimerActive;
@@ -21,7 +21,7 @@ class VoiceRecordTrack extends StatefulWidget {
   final ValueChanged<double> onTrackChanged;
   final VoidCallback onTimerTap;
 
-  const VoiceRecordTrack({
+  const VoiceRecordTrackWidget({
     super.key,
     required this.isPaused,
     required this.isPlaying,
@@ -38,10 +38,10 @@ class VoiceRecordTrack extends StatefulWidget {
   });
 
   @override
-  State<VoiceRecordTrack> createState() => _VoiceRecordTrackState();
+  State<VoiceRecordTrackWidget> createState() => _VoiceRecordTrackWidgetState();
 }
 
-class _VoiceRecordTrackState extends State<VoiceRecordTrack> {
+class _VoiceRecordTrackWidgetState extends State<VoiceRecordTrackWidget> {
   Color get _splashColor {
     return context.isDarkMode ? ChatifyColors.darkerGrey.withAlpha((0.15 * 255).toInt()) : ChatifyColors.grey;
   }
@@ -170,4 +170,3 @@ class _VoiceRecordTrackState extends State<VoiceRecordTrack> {
     );
   }
 }
-

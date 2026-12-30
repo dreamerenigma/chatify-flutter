@@ -144,6 +144,7 @@ class DetailImageInputState extends State<DetailImageInput> {
                                 focusNode: focusNode,
                                 keyboardType: TextInputType.multiline,
                                 maxLines: null,
+                                textCapitalization: TextCapitalization.sentences,
                                 cursorColor: colorsController.getColor(colorsController.selectedColorScheme.value),
                                 decoration: InputDecoration(
                                   hintText: S.of(context).addSignature,
@@ -152,7 +153,6 @@ class DetailImageInputState extends State<DetailImageInput> {
                                   enabledBorder: InputBorder.none,
                                   focusedBorder: InputBorder.none,
                                 ),
-                                textCapitalization: TextCapitalization.sentences,
                                 style: TextStyle(fontSize: ChatifySizes.fontSizeMd, fontWeight: FontWeight.w400),
                                 onTap: () {
                                   if (showEmoji) {

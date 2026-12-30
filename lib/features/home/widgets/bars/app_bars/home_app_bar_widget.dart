@@ -3,7 +3,6 @@ import 'package:chatify/features/personalization/screens/settings/events_screen.
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:getxify/getxify.dart';
-import '../../../../../api/apis.dart';
 import '../../../../../generated/l10n/l10n.dart';
 import '../../../../../routes/custom_page_route.dart';
 import '../../../../../utils/constants/app_colors.dart';
@@ -228,7 +227,7 @@ class HomeAppBarWidget extends StatelessWidget implements PreferredSizeWidget {
                     text: S.of(context).events,
                     onTap: () {
                       Navigator.pop(context);
-                      Navigator.push(context, createPageRoute(EventsScreen()));
+                      Navigator.push(context, createPageRoute(EventsScreen(user: user)));
                     },
                   ),
                 ),
@@ -239,7 +238,7 @@ class HomeAppBarWidget extends StatelessWidget implements PreferredSizeWidget {
                     text: S.of(context).settings,
                     onTap: () {
                       Navigator.pop(context);
-                      Navigator.push(context, createPageRoute(SettingsScreen(user: APIs.me)));
+                      Navigator.push(context, createPageRoute(SettingsScreen(user: user)));
                     },
                   ),
                 ),

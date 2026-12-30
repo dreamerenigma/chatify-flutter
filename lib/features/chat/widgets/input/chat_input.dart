@@ -101,6 +101,7 @@ class ChatInputState extends State<ChatInput> {
   bool isLoadingProfileImage = false;
   bool isLoadingStickers = false;
   bool showMentionBotCommands = false;
+  bool isVoiceSheetOpening = false;
   int selectedEmojiMode = 0;
   int selectedStickerPack = 0;
   String? stickerError;
@@ -120,7 +121,6 @@ class ChatInputState extends State<ChatInput> {
   LinkPreviewModel? _linkPreview;
 
   bool get hasText => textController.text.trim().isNotEmpty;
-
   bool get isBotChat => chatTarget is BotChatTarget;
 
   ChatTarget get chatTarget => widget.chatTarget;
@@ -1047,6 +1047,18 @@ class ChatInputState extends State<ChatInput> {
     }
   }
 
+  Future<void> _openVoiceRecordSheet() async {
+    if (isVoiceSheetOpening) return;
+
+    isVoiceSheetOpening = true;
+
+    try {
+      showVoiceRecordBottomSheetDialog(context, widget.user, widget.chatTarget);
+    } finally {
+      isVoiceSheetOpening = false;
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final hasTopContent = widget.isReplyVisible || isLoadingLinkPreview || _linkPreview != null;
@@ -1198,38 +1210,35 @@ class ChatInputState extends State<ChatInput> {
               ),
               SizedBox(width: 8),
               GestureDetector(
+                onTap: () {
+                  if (!hasText) {
+                    _openVoiceRecordSheet();
+                  } else {
+                    sendMessage();
+                  }
+                },
                 onPanStart: (_) {
                   _dragOffset = 0;
                 },
                 onPanUpdate: (details) {
-                  if (!hasText) {
-                    if (details.delta.dy < 0) {
-                      _dragOffset += -details.delta.dy;
-                    }
+                  if (!hasText && details.delta.dy < 0) {
+                    _dragOffset += -details.delta.dy;
                   }
                 },
                 onPanEnd: (_) {
-                  if (hasText) {
-                    sendMessage();
-                    return;
-                  }
+                  if (hasText) return;
 
-                  if (_dragOffset >= 80) {
-                    _dragOffset = 0;
-
-                    showVoiceRecordBottomSheetDialog(context, widget.user, widget.chatTarget);
-
-                    return;
-                  }
                   _dragOffset = 0;
-                  Dialogs.showSnackbarMargin(context, S.of(context).holdRecord, fontSize: ChatifySizes.fontSizeLm, margin: const EdgeInsets.only(bottom: 65, left: 10, right: 10));
+                  _openVoiceRecordSheet();
                 },
                 child: Padding(
                   padding: const EdgeInsets.only(bottom: 6),
                   child: CircleAvatar(
                     backgroundColor: colorsController.getColor(colorsController.selectedColorScheme.value),
                     radius: 24,
-                    child: hasText ? Icon(Icons.send, color: context.isDarkMode ? ChatifyColors.black : ChatifyColors.white, size: 21) : const Icon(Icons.mic, color: ChatifyColors.black, size: 25),
+                    child: hasText
+                      ? Icon(Icons.send, size: 21, color: context.isDarkMode ? ChatifyColors.black : ChatifyColors.white)
+                      : const Icon(Icons.mic, size: 25, color: ChatifyColors.black),
                   ),
                 ),
               ),

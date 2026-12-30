@@ -69,7 +69,7 @@ class CommunityApi {
   static Future<String?> uploadCommunityImage(String communityId, File file) async {
     try {
       final ext = file.path.split('.').last.toLowerCase();
-      final path = 'communities/$communityId.$ext';
+      final path = 'communities/images/$communityId.$ext';
       final imagePath = await mediaService.uploadFile(file: file, path: path);
 
       if (imagePath == null) {

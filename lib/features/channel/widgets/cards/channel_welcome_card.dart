@@ -16,6 +16,7 @@ class ChannelWelcomeCard extends StatefulWidget {
   final VoidCallback? onShowMore;
   final VoidCallback? onShareLink;
   final VoidCallback? onShareStatus;
+  final VoidCallback? onInviteAdmin;
   final bool hasAdmins;
 
   const ChannelWelcomeCard({
@@ -25,6 +26,7 @@ class ChannelWelcomeCard extends StatefulWidget {
     this.onShowMore,
     this.onShareLink,
     this.onShareStatus,
+    this.onInviteAdmin,
     this.hasAdmins = false,
   });
 
@@ -161,8 +163,8 @@ class _ChannelWelcomeCardState extends State<ChannelWelcomeCard> {
   @override
   Widget build(BuildContext context) {
     return Container(
-      width: 320,
-      margin: const EdgeInsets.only(left: 30, right: 30, bottom: 12),
+      width: double.infinity,
+      margin: const EdgeInsets.only(left: 12, right: 12),
       padding: const EdgeInsets.symmetric(horizontal: 25, vertical: 20),
       decoration: BoxDecoration(
         color: context.isDarkMode ? ChatifyColors.blackGrey : ChatifyColors.white,
@@ -213,7 +215,7 @@ class _ChannelWelcomeCardState extends State<ChannelWelcomeCard> {
             _buildActionButton(
               label: 'Пригласить админов',
               icon: Icon(Icons.add_rounded, size: 25, color: colorsController.getColor(colorsController.selectedColorScheme.value)),
-              onPressed: widget.onShareStatus,
+              onPressed: widget.onInviteAdmin,
             ),
           ],
         ],

@@ -23,6 +23,7 @@ class BotList extends StatelessWidget {
   Widget build(BuildContext context) {
     return ListView.builder(
       shrinkWrap: true,
+      padding: EdgeInsets.zero,
       physics: const NeverScrollableScrollPhysics(),
       itemCount: bots.length,
       itemBuilder: (context, index) {

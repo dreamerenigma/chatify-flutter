@@ -6022,7 +6022,7 @@ class S {
   /// `Other groups added to the community will be displayed here. Community members can join these groups`
   String get groupsAddedCommunityDisplayed {
     return Intl.message(
-      'Other groups added to the community will be displayed here. Community members can join these groups',
+      'Other groups added to the community will be displayed here. Community members can join these groups.',
       name: 'groupsAddedCommunityDisplayed',
       desc: '',
       args: [],

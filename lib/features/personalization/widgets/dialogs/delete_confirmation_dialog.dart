@@ -44,4 +44,3 @@ void showDeleteConfirmationDialog(BuildContext context, Function(String?) onImag
     },
   );
 }
-

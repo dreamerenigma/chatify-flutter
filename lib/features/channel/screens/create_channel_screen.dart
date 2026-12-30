@@ -105,7 +105,7 @@ class _CreateChannelScreenState extends State<CreateChannelScreen> {
 
       log('CHANNEL CREATE: step 5 — opening ChannelScreen');
 
-      await Navigator.push(context, MaterialPageRoute(builder: (context) => ChannelScreen(channel: channel)));
+      await Navigator.push(context, MaterialPageRoute(builder: (context) => ChannelScreen(channel: channel, user: widget.user)));
 
       if (!mounted) return;
 
